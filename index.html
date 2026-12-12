@@ -70,8 +70,11 @@
     box-shadow:0 24px 44px rgba(0,0,0,.55), 0 6px 14px rgba(0,0,0,.45),
       inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 6px rgba(120,90,40,.25);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:4% 6%; text-align:center; overflow:hidden;
+    padding:3% 6%; text-align:center; overflow:hidden;
   }
+  /* Stack children never shrink: a compressed fullname used to slide
+     under the style line on iOS. Sizes are budgeted in JS instead. */
+  .plate > * { flex:none; }
   .plate::before {
     content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
@@ -86,17 +89,19 @@
     letter-spacing:.04em; line-height:1.02; white-space:nowrap;
     text-shadow:0 1px 0 rgba(255,255,255,.65), 0 -1px 1px rgba(60,40,10,.35);
   }
-  .plate .rule { display:flex; align-items:center; gap:12px; width:72%; margin:2.2% 0 1.6%; }
+  .plate .rule { display:flex; align-items:center; gap:12px; width:72%; margin:1.6% 0 1.2%; }
   .plate .rule::before,.plate .rule::after { content:""; flex:1; height:1px; background:currentColor; opacity:.65; }
   .plate .rule span { font-size:13px; }
-  .plate .fullname { font-style:italic; font-weight:600; letter-spacing:.06em; line-height:1.15; max-width:88%; text-align:center; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  /* Fixed width (not shrink-to-fit): with a shrink-to-fit box Chrome
+     clips the tail silently; a definite width ellipsises properly. */
+  .plate .fullname { font-style:italic; font-weight:600; letter-spacing:.06em; line-height:1.15; width:92%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .plate .styleline {
     margin-top:1.4%; font-family:"MGC Display",serif; font-weight:700; letter-spacing:.20em; text-indent:.20em; max-width:90%; overflow:hidden; text-overflow:ellipsis;
     opacity:.85; white-space:nowrap;
   }
   .plate .noteline {
     margin-top:1.1%; font-style:italic; font-weight:600; letter-spacing:.05em;
-    opacity:.78; white-space:nowrap; max-width:62%; overflow:hidden; text-overflow:ellipsis;
+    opacity:.78; white-space:nowrap; width:84%; overflow:hidden; text-overflow:ellipsis;
     text-align:center; line-height:1.25;
   }
   /* Hole-card count + split-pot marks: small engraved-style marks in
@@ -119,10 +124,11 @@
     transform:rotate(-2deg); opacity:.85; pointer-events:none;
     white-space:nowrap; line-height:1.25;
   }
-  /* Shop/club logo: small crest above the abbreviation, like a printed
-     emblem. Hidden until a logo is set in Settings. */
+  /* Shop/club logo: crest in its own reserved row above the
+     abbreviation (in flow, so it can never overlap the type).
+     Hidden until a logo is set in Settings. */
   .plate .logomark { display:none; z-index:4; pointer-events:none;
-    position:absolute; top:24px; left:50%; transform:translateX(-50%);
+    position:relative; line-height:0;
     filter:drop-shadow(0 2px 5px rgba(80,58,20,.4)); }
   .plate .logomark img {
     display:block; object-fit:cover; background:#fffdf6;
@@ -444,8 +450,7 @@ body[data-theme="felt"] #stage{background:
   radial-gradient(130% 115% at 50% 48%, #1d6a4c 0%, #14503a 42%, #0b3828 75%, #06231a 100%)}
 body[data-theme="felt"] #stage::before{opacity:.85}
 body[data-theme="felt"] .plate{background:
-  radial-gradient(circle at 88% 12%, rgba(201,162,79,.20) 0 34px, rgba(201,162,79,0) 35px),
-  radial-gradient(circle at 88% 12%, rgba(0,0,0,0) 0 24px, rgba(245,237,214,.35) 25px 27px, rgba(0,0,0,0) 28px),
+  radial-gradient(120% 90% at 50% 0%, rgba(255,226,150,.13), rgba(0,0,0,0) 55%),
   linear-gradient(165deg,#14503a 0%,#0d3d2c 55%,#082b1f 100%);
   border:2px solid rgba(217,185,106,.75);border-radius:18px;
   box-shadow:0 28px 52px rgba(0,0,0,.65),inset 0 0 0 6px rgba(6,35,26,.55),
@@ -503,6 +508,258 @@ body[data-theme="felt"] #toast{background:#0d3d2c;color:#fbf3dd;border-color:#d9
 body[data-theme="felt"] #logoPreview{background:#0d3d2c;border-color:#d9b96a}
 body[data-theme="felt"] #gameMeta{color:rgba(245,237,214,.95)}
 body[data-theme="felt"] #gameMeta .next{color:#fbf3dd}
+/* ===== Materials & light (depth pass) =====
+   The three themes are three physical objects under one overhead
+   light, not three colourways:
+     modern  : blackened brushed-metal plaque, gold-foil type
+     classic : letterpress-printed thick card stock on a felt table
+     felt    : padded felt panel inside a polished wooden rail,
+               gilt stitching, chip counter
+   One texture family per theme (brushed grain / paper fibre / felt
+   nap), richness spent on the plate, chrome kept quiet. Light comes
+   from above everywhere: bright top edge, shaded bottom edge, cast
+   shadow below, engraved type lit on its lower lip. */
+.plate::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  pointer-events:none;z-index:3;
+  background:linear-gradient(180deg,rgba(255,250,235,.10),rgba(255,250,235,0) 26%,
+    rgba(0,0,0,0) 72%,rgba(0,0,0,.16) 100%)}
+.plate-wrap.peek .plate::after{
+  background:linear-gradient(180deg,rgba(0,0,0,.20),rgba(0,0,0,.28) 55%,rgba(0,0,0,.38))}
+#counter:active{transform:translate(var(--shiftX),calc(var(--shiftY) + 1px))}
+.tb-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),
+  0 3px 8px rgba(0,0,0,.4)}
+.tb-btn:active{transform:translateY(1px);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.4)}
+.mini-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 5px rgba(0,0,0,.28)}
+.mini-btn:active{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
+.plate .splitmark{background:rgba(0,0,0,.14);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.14)}
+.plate .holemark .minicard{
+  background:linear-gradient(165deg,#fffdf4 0%,#f6ecd2 70%,#e9dcbc 100%);
+  box-shadow:1px 2px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+
+/* --- A: Modern — blackened brushed metal, gold foil --- */
+body[data-theme="modern"] #stage{background:
+  radial-gradient(90% 75% at 50% 26%,rgba(255,240,205,.09),rgba(0,0,0,0) 55%),
+  radial-gradient(130% 115% at 50% 42%,#1a2320 0%,#0c1110 52%,#040606 100%)}
+body[data-theme="modern"] #stage::after{
+  background:radial-gradient(92% 92% at 50% 46%,rgba(0,0,0,0) 55%,rgba(0,0,0,.62) 100%)}
+body[data-theme="modern"] .plate{background:
+  linear-gradient(112deg,rgba(255,255,255,0) 38%,rgba(255,246,220,.05) 47%,
+    rgba(255,255,255,0) 57%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,0) 1px 3px),
+  linear-gradient(168deg,#232b28 0%,#141a18 42%,#0c100f 78%,#090c0b 100%);
+  border:1px solid rgba(201,162,79,.42);border-radius:7px;
+  box-shadow:0 2px 0 rgba(0,0,0,.85),0 4px 0 rgba(28,34,31,.9),
+    0 26px 48px rgba(0,0,0,.78),0 8px 18px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,248,225,.16),inset 0 -1px 0 rgba(0,0,0,.9),
+    inset 1px 0 0 rgba(255,248,225,.05),inset -1px 0 0 rgba(0,0,0,.55)}
+body[data-theme="modern"] .plate::before{opacity:.10}
+body[data-theme="modern"] .plate .frame{border-color:rgba(201,162,79,.55);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,240,205,.10)}
+body[data-theme="modern"] .plate .frame::after{border-color:rgba(201,162,79,.26)}
+body[data-theme="modern"] .plate .abbr{
+  background:linear-gradient(180deg,#f7e7bd 0%,#e6c87e 34%,#b98f3e 52%,
+    #e9d193 68%,#c9a24f 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.75))
+    drop-shadow(0 -1px 0 rgba(255,244,205,.18))}
+body[data-theme="modern"] .plate .rule{color:#c9a24f}
+body[data-theme="modern"] .plate .rule::before,
+body[data-theme="modern"] .plate .rule::after{
+  background:linear-gradient(90deg,rgba(201,162,79,0),rgba(201,162,79,.85),rgba(201,162,79,0));
+  box-shadow:0 1px 0 rgba(0,0,0,.8)}
+body[data-theme="modern"] .plate .rule span{text-shadow:0 1px 2px rgba(0,0,0,.8)}
+body[data-theme="modern"] .plate .fullname{color:rgba(242,234,216,.88);
+  text-shadow:0 1px 0 rgba(0,0,0,.85),0 -1px 0 rgba(255,244,205,.10)}
+body[data-theme="modern"] .plate .styleline{color:#d9b96a;
+  text-shadow:0 1px 0 rgba(0,0,0,.85)}
+body[data-theme="modern"] .plate .noteline{color:rgba(242,234,216,.74);
+  text-shadow:0 1px 0 rgba(0,0,0,.8)}
+body[data-theme="modern"] .plate .holemark .minicard{border-color:rgba(201,162,79,.9)}
+body[data-theme="modern"] .plate .logomark{
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.7))}
+body[data-theme="modern"] .plate .logomark img{border-color:rgba(217,185,106,.85);
+  box-shadow:0 0 0 2px rgba(9,12,11,.9),0 0 0 3px rgba(201,162,79,.45),
+    inset 0 1px 0 rgba(255,255,255,.35)}
+body[data-theme="modern"] #counter{background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,0) 1px 3px),
+  linear-gradient(168deg,#262e2a 0%,#151b19 55%,#0d1110 100%);
+  border:1px solid rgba(201,162,79,.65);border-radius:7px;
+  box-shadow:0 3px 0 rgba(0,0,0,.85),0 16px 30px rgba(0,0,0,.68),
+    inset 0 1px 0 rgba(255,248,225,.18),inset 0 -2px 5px rgba(0,0,0,.7),
+    inset 0 0 0 3px rgba(0,0,0,.28),inset 0 0 0 4px rgba(201,162,79,.22)}
+body[data-theme="modern"] #counter:active{
+  box-shadow:0 1px 0 rgba(0,0,0,.85),0 7px 16px rgba(0,0,0,.68),
+    inset 0 2px 7px rgba(0,0,0,.75),inset 0 0 0 3px rgba(0,0,0,.28),
+    inset 0 0 0 4px rgba(201,162,79,.22)}
+body[data-theme="modern"] #counter .num{color:#f2ead8;
+  text-shadow:0 2px 3px rgba(0,0,0,.8),0 -1px 0 rgba(255,244,205,.14)}
+body[data-theme="modern"] #counterMinus{background:
+  radial-gradient(circle at 36% 28%,#39423d 0%,#1c2320 55%,#101514 100%);
+  border:1px solid rgba(201,162,79,.65);
+  box-shadow:0 3px 0 rgba(0,0,0,.85),0 12px 22px rgba(0,0,0,.62),
+    inset 0 1px 0 rgba(255,248,225,.22),inset 0 -3px 6px rgba(0,0,0,.7)}
+body[data-theme="modern"] #counterMinus:active{transform:translateY(2px);
+  box-shadow:0 1px 0 rgba(0,0,0,.85),0 5px 12px rgba(0,0,0,.62),
+    inset 0 3px 7px rgba(0,0,0,.75)}
+body[data-theme="modern"] .tab{background:linear-gradient(180deg,#222a27,#141a18);
+  box-shadow:inset 0 1px 0 rgba(255,248,225,.12),0 -4px 12px rgba(0,0,0,.5)}
+body[data-theme="modern"] .tab.active{background:linear-gradient(180deg,#2c3531,#1b2220);
+  box-shadow:inset 0 1px 0 rgba(255,248,225,.2),0 -6px 16px rgba(0,0,0,.6)}
+body[data-theme="modern"] .sheet .panel{background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,rgba(0,0,0,0) 1px 3px),
+  linear-gradient(168deg,#1d2421,#101514 70%);
+  box-shadow:0 34px 64px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,248,225,.14)}
+body[data-theme="modern"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.45),
+  0 1px 0 rgba(255,248,225,.05)}
+
+/* --- B: Classic — letterpress card stock on felt --- */
+body[data-theme="classic"] #stage{background:
+  radial-gradient(95% 80% at 50% 28%,rgba(255,240,200,.15),rgba(0,0,0,0) 55%),
+  radial-gradient(135% 120% at 50% 46%,#1a5c41 0%,#10422f 48%,#082a1e 82%,#051f16 100%)}
+body[data-theme="classic"] #stage::after{
+  background:radial-gradient(92% 92% at 50% 46%,rgba(0,0,0,0) 56%,rgba(0,0,0,.55) 100%)}
+body[data-theme="classic"] .plate{background:
+  radial-gradient(115% 95% at 50% -12%,rgba(255,255,255,.65),rgba(255,255,255,0) 52%),
+  linear-gradient(163deg,#f9f1de 0%,#f2e6cb 52%,#e6d5ae 88%,#dcc79c 100%);
+  border-radius:13px;
+  box-shadow:0 2px 0 #e2d0a6,0 4px 0 #cdb583,0 6px 0 #b89f6b,
+    0 28px 46px rgba(0,0,0,.62),0 10px 20px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 8px rgba(120,90,40,.28),
+    inset 2px 0 5px rgba(120,90,40,.10),inset -2px 0 5px rgba(120,90,40,.14)}
+body[data-theme="classic"] .plate::before{opacity:.22}
+body[data-theme="classic"] .plate .frame{opacity:.8;
+  box-shadow:inset 0 1px 2px rgba(90,64,16,.4),0 1px 0 rgba(255,255,255,.75)}
+body[data-theme="classic"] .plate .frame::after{
+  box-shadow:inset 0 1px 1px rgba(90,64,16,.3),0 1px 0 rgba(255,255,255,.6)}
+body[data-theme="classic"] .plate .corner{opacity:.75;
+  text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 1px rgba(60,40,10,.35)}
+body[data-theme="classic"] .plate .abbr{
+  text-shadow:0 1px 0 rgba(255,255,255,.75),0 2px 2px rgba(120,90,40,.18),
+    0 -1px 1px rgba(60,40,10,.4)}
+body[data-theme="classic"] .plate .rule::before,
+body[data-theme="classic"] .plate .rule::after{
+  box-shadow:0 1px 0 rgba(255,255,255,.75)}
+body[data-theme="classic"] .plate .rule span{
+  text-shadow:0 1px 0 rgba(255,255,255,.75)}
+body[data-theme="classic"] .plate .fullname,
+body[data-theme="classic"] .plate .styleline,
+body[data-theme="classic"] .plate .noteline{
+  text-shadow:0 1px 0 rgba(255,255,255,.65)}
+body[data-theme="classic"] .plate .splitmark{background:rgba(255,252,244,.35);
+  box-shadow:inset 0 1px 3px rgba(90,64,16,.3),0 1px 0 rgba(255,255,255,.7)}
+body[data-theme="classic"] .plate .logomark{
+  filter:drop-shadow(0 3px 5px rgba(80,58,20,.45))}
+body[data-theme="classic"] .plate .logomark img{
+  box-shadow:0 0 0 3px #fffdf6,0 0 0 4px rgba(120,90,40,.55),
+    inset 0 1px 0 rgba(255,255,255,.8)}
+body[data-theme="classic"] #counter{background:
+  linear-gradient(168deg,#f0d99c 0%,#d9b96a 30%,#b98f3e 58%,#8a6524 82%,#c9a24f 100%);
+  box-shadow:0 3px 0 #6d501c,0 16px 30px rgba(0,0,0,.58),
+    inset 0 1px 0 rgba(255,246,214,.95),inset 0 -3px 6px rgba(90,64,16,.6),
+    inset 0 0 0 3px rgba(125,95,34,.35),inset 0 0 0 4px rgba(255,246,214,.35)}
+body[data-theme="classic"] #counter:active{
+  box-shadow:0 1px 0 #6d501c,0 7px 16px rgba(0,0,0,.58),
+    inset 0 3px 8px rgba(90,64,16,.65),
+    inset 0 0 0 3px rgba(125,95,34,.35),inset 0 0 0 4px rgba(255,246,214,.3)}
+body[data-theme="classic"] #counter .num{
+  text-shadow:0 1px 0 rgba(255,246,214,.85),0 -1px 1px rgba(90,64,16,.5)}
+body[data-theme="classic"] #counterMinus{
+  box-shadow:0 3px 0 #6d501c,0 12px 22px rgba(0,0,0,.55),
+    inset 0 1px 0 rgba(255,246,214,.95),inset 0 -3px 6px rgba(90,64,16,.6)}
+body[data-theme="classic"] #counterMinus:active{transform:translateY(2px);
+  box-shadow:0 1px 0 #6d501c,0 5px 12px rgba(0,0,0,.55),
+    inset 0 3px 7px rgba(90,64,16,.65)}
+body[data-theme="classic"] .tab{
+  box-shadow:0 -3px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.8),
+    inset 0 -2px 4px rgba(120,90,40,.25)}
+body[data-theme="classic"] .sheet .panel{
+  box-shadow:0 3px 0 #d8c69c,0 34px 60px rgba(0,0,0,.62),
+    inset 0 1px 0 rgba(255,255,255,.9)}
+body[data-theme="classic"] .row{box-shadow:inset 0 1px 3px rgba(120,90,40,.18),
+  0 1px 0 rgba(255,255,255,.6)}
+
+/* --- C: Felt — padded felt in a wooden rail, gilt stitching --- */
+body[data-theme="felt"] #stage{background:
+  radial-gradient(95% 80% at 50% 26%,rgba(255,226,150,.18),rgba(0,0,0,0) 55%),
+  radial-gradient(135% 120% at 50% 46%,#1f7050 0%,#14503a 46%,#0a3527 80%,#052016 100%)}
+body[data-theme="felt"] #stage::after{
+  background:radial-gradient(92% 92% at 50% 46%,rgba(0,0,0,0) 54%,rgba(0,0,0,.6) 100%)}
+body[data-theme="felt"] .plate{background:
+  radial-gradient(115% 95% at 50% -10%,rgba(255,232,170,.16),rgba(0,0,0,0) 52%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 1px,rgba(0,0,0,0) 1px 3px),
+  linear-gradient(168deg,#17573d 0%,#0f4230 52%,#082b1f 100%);
+  border:2px solid rgba(217,185,106,.8);border-radius:18px;
+  box-shadow:0 0 0 5px #3a2413,0 0 0 7px #5a3a1e,0 0 0 9px #241708,
+    0 30px 52px rgba(0,0,0,.72),0 10px 22px rgba(0,0,0,.55),
+    inset 0 3px 14px rgba(0,0,0,.6),inset 0 -3px 10px rgba(255,226,150,.10),
+    inset 3px 0 10px rgba(0,0,0,.35),inset -3px 0 10px rgba(0,0,0,.35)}
+body[data-theme="felt"] .plate::before{opacity:.42}
+body[data-theme="felt"] .plate .frame{border-color:rgba(232,200,119,.9);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.65),0 1px 0 rgba(255,240,205,.16)}
+body[data-theme="felt"] .plate .frame::after{border-color:rgba(232,200,119,.6)}
+body[data-theme="felt"] .plate .corner{color:#e8c877;
+  text-shadow:0 2px 3px rgba(0,0,0,.65)}
+body[data-theme="felt"] .plate .abbr{
+  background:linear-gradient(180deg,#fdf3d3 0%,#eed28c 36%,#c39a45 54%,
+    #f0d996 70%,#d9b96a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.65))
+    drop-shadow(0 -1px 0 rgba(255,244,205,.22))}
+body[data-theme="felt"] .plate .rule{color:#e8c877}
+body[data-theme="felt"] .plate .rule::before,
+body[data-theme="felt"] .plate .rule::after{
+  background:linear-gradient(90deg,rgba(232,200,119,0),rgba(232,200,119,.9),rgba(232,200,119,0));
+  box-shadow:0 1px 0 rgba(0,0,0,.7)}
+body[data-theme="felt"] .plate .rule span{text-shadow:0 2px 3px rgba(0,0,0,.65)}
+body[data-theme="felt"] .plate .fullname{color:rgba(248,240,219,.94);
+  text-shadow:0 2px 3px rgba(0,0,0,.6)}
+body[data-theme="felt"] .plate .styleline{color:#eecf83;
+  text-shadow:0 1px 2px rgba(0,0,0,.7)}
+body[data-theme="felt"] .plate .noteline{color:rgba(245,237,214,.84);
+  text-shadow:0 1px 2px rgba(0,0,0,.65)}
+body[data-theme="felt"] .plate .holemark .minicard{border-color:#d9b96a}
+body[data-theme="felt"] .plate .logomark{
+  filter:drop-shadow(0 4px 7px rgba(0,0,0,.65))}
+body[data-theme="felt"] .plate .logomark img{border-color:#e8c877;
+  box-shadow:0 0 0 2px rgba(8,43,31,.95),0 0 0 3px rgba(217,185,106,.6),
+    inset 0 1px 0 rgba(255,255,255,.35)}
+body[data-theme="felt"] #counter{
+  /* chip edge spots along the top/bottom rims only — a full conic
+     sunburst read as cheap rays */
+  background:
+    repeating-linear-gradient(90deg,rgba(245,237,214,.28) 0 12px,rgba(0,0,0,0) 12px 30px)
+      top / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg,rgba(245,237,214,.22) 0 12px,rgba(0,0,0,0) 12px 30px)
+      bottom / 100% 7px no-repeat,
+    radial-gradient(120% 130% at 50% 30%,#1d6a4c 0%,#0f4230 62%,#082b1f 100%);
+  box-shadow:0 3px 0 #06231a,0 6px 0 rgba(6,35,26,.75),0 18px 32px rgba(0,0,0,.65),
+    inset 0 1px 0 rgba(255,244,214,.4),inset 0 -3px 7px rgba(0,0,0,.55),
+    inset 0 0 0 4px rgba(6,35,26,.5)}
+body[data-theme="felt"] #counter:active{
+  box-shadow:0 1px 0 #06231a,0 3px 0 rgba(6,35,26,.75),0 8px 18px rgba(0,0,0,.65),
+    inset 0 3px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(6,35,26,.5)}
+body[data-theme="felt"] #counter .num{text-shadow:0 2px 3px rgba(0,0,0,.65)}
+body[data-theme="felt"] #counterMinus{
+  /* red chip: edge spots on the rim, solid centre */
+  background:
+    radial-gradient(circle at 50% 44%,#b03a30 0%,#8c2b23 56%,rgba(140,43,35,0) 57%),
+    repeating-conic-gradient(from 15deg,rgba(245,237,214,.85) 0 18deg,#8c2b23 18deg 45deg);
+  box-shadow:0 3px 0 #4c1611,0 6px 0 rgba(76,22,17,.7),0 14px 24px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,240,220,.45),inset 0 -3px 6px rgba(0,0,0,.5)}
+body[data-theme="felt"] #counterMinus:active{transform:translateY(2px);
+  box-shadow:0 1px 0 #4c1611,0 3px 0 rgba(76,22,17,.7),0 6px 14px rgba(0,0,0,.6),
+    inset 0 3px 7px rgba(0,0,0,.55)}
+body[data-theme="felt"] .tab{
+  box-shadow:inset 0 1px 0 rgba(255,244,214,.18),0 -4px 12px rgba(0,0,0,.5)}
+body[data-theme="felt"] .tab.active{
+  box-shadow:inset 0 1px 0 rgba(255,244,214,.3),0 -6px 16px rgba(0,0,0,.55)}
+body[data-theme="felt"] .sheet .panel{
+  box-shadow:0 34px 64px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,244,214,.18),
+    inset 0 0 0 1px rgba(217,185,106,.25)}
+body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
+  0 1px 0 rgba(255,244,214,.06)}
 /* Locked export/import controls must look and be unusable while free. */
 .lockable.locked textarea,.lockable.locked button{cursor:not-allowed}
 .sheet textarea:disabled,.sheet button:disabled{opacity:.55}
@@ -676,7 +933,7 @@ body[data-theme="felt"] #gameMeta .next{color:#fbf3dd}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 4;
+const APP_VERSION = 5;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1589,27 +1846,99 @@ function setText(el, text){ if (el.textContent !== text) el.textContent = text; 
    measureText), not a per-character estimate — wide glyphs like W/M
    in DRAWMAHA used to overflow the plate. */
 const measureCtx = document.createElement("canvas").getContext("2d");
-function fitSize(text, baseSize, maxWidth, font){
-  if (!text) return baseSize;
+/* Rendered width at 100px, including CSS letter-spacing (canvas
+   measureText alone ignores it, which used to wrap/overflow lines). */
+function textWidth100(text, font, spacingEm){
   measureCtx.font = font.replace("{s}", "100");
-  const w = measureCtx.measureText(text).width;
+  return measureCtx.measureText(text).width + (spacingEm || 0) * 100 * text.length;
+}
+function fitSize(text, baseSize, maxWidth, font, spacingEm){
+  if (!text) return baseSize;
+  const w = textWidth100(text, font, spacingEm);
   if (!w) return baseSize;
   return Math.min(baseSize, 100 * maxWidth / w);
 }
 function updateSlot(wrap, card, isCurrent){
   const showNote = !!(card.noteShow && card.note);
   const logo = effectiveLogo();
-  const abbrSize = fitSize(card.abbr,
-    cardH * ((logo ? 0.27 : 0.34) - (showNote ? 0.03 : 0)), cardW * 0.78,
-    "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif");
-  const nameSize = Math.max(15, fitSize(card.name, cardH * 0.105, cardW * 0.86,
-    "italic 600 {s}px 'MGC Serif', 'Hiragino Mincho ProN', serif"));
-  const styleSize = Math.max(13, cardH * 0.068);
-  const noteSize = Math.max(12, cardH * 0.062);
-  const showStamp = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
+  const styleText = [GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]]
+    .filter(Boolean).join(" \u00b7 ").toUpperCase();
+  /* One line each for abbreviation and full name: shrink by measured
+     width instead of wrapping. Ellipsis (CSS) only at the floor size. */
+  /* Fit widths carry a safety margin: canvas measureText can read a
+     few percent narrower than the rendered serif (weight synthesis),
+     which used to clip the last letters instead of ellipsising. */
+  let abbrSize = fitSize(card.abbr,
+    cardH * ((logo ? 0.25 : 0.34) - (showNote ? 0.03 : 0)), cardW * 0.75,
+    "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06);
+  let nameSize = Math.max(10.5, fitSize(card.name, cardH * 0.105, cardW * 0.76,
+    "italic 600 {s}px 'MGC Serif', 'Hiragino Mincho ProN', serif", 0.06));
+  let styleSize = Math.max(11, fitSize(styleText, Math.max(13, cardH * 0.068),
+    cardW * 0.76, "700 {s}px 'MGC Display', serif", 0.20));
+  let noteSize = Math.max(12, cardH * 0.062);
+  let logoSize = logo ? Math.max(40, Math.min(74, cardH * 0.21)) : 0;
+  const logoGap = logo ? Math.max(4, cardH * 0.018) : 0;
+  /* Note wraps to at most two centred lines when long. */
+  const noteLines = showNote
+    ? Math.min(2, Math.max(1, Math.ceil(
+        textWidth100(card.note, "italic 600 {s}px 'MGC Serif', serif", 0.05) * noteSize / 100
+        / (cardW * 0.84))))
+    : 0;
+  if (noteLines > 1) noteSize = Math.max(10.5, cardH * 0.052);
+  /* Height budget: the whole stack (logo row + type + note) must fit
+     the plate's content box, with a reserved band at the bottom for
+     the SPLIT POT badge. If it does not fit, scale every size down
+     together — nothing overlaps, nothing is clipped. */
+  /* Badge top sits ~48px above the plate's bottom edge (22px offset +
+     ~26px badge height); reserve 58px so a two-line note keeps a
+     clear gap above it. */
+  const splitReserve = card.split ? 58 : 0;
+  const fixedH = logoGap + cardW * 0.028 + 13
+    + (styleText ? cardW * 0.014 : 0) + (showNote ? cardW * 0.011 : 0);
+  const scalableH = logoSize + abbrSize * 1.02 + nameSize * 1.15
+    + (styleText ? styleSize * 1.25 : 0) + noteLines * noteSize * 1.25;
+  /* Hole-card icons sit top-left. A short abbreviation at full size
+     (STUD) can reach them horizontally while the centred stack's
+     top is still above the icons' bottom edge, so shift the stack
+     down by exactly the intrusion (paddingTop moves a centred stack
+     half its value). Judge intrusion with the budget-scaled sizes:
+     a wide logo beside 10 hole cards looks intruding before scaling
+     but clears once scaled, and an uncapped shift there used to
+     push the stack into the SPLIT POT badge. The shift is also
+     capped so the scaled stack always still fits the plate. */
   const hole = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
+  const inner0 = cardH - cardW * 0.06 - splitReserve;
+  const scaleFor = innerH => (fixedH + scalableH > innerH && scalableH > 0)
+    ? Math.max(0.55, (innerH - fixedH) / scalableH) : 1;
+  let holePad = 0;
+  if (hole > 0) {
+    const k0 = scaleFor(inner0);
+    const miniH = Math.max(18, cardH * 0.098), miniW = miniH * 0.72;
+    const holeRight = 52 + miniW + (hole - 1) * miniW * 0.58;
+    const firstRowW = logo
+      ? Math.max(32, logoSize * k0) * logoShape(logo.shape).aspect
+      : textWidth100(card.abbr,
+          "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06)
+          * abbrSize * k0 / 100;
+    const stackH = fixedH + scalableH * k0;
+    const topEst = cardW * 0.03 + Math.max(0, (inner0 - stackH) / 2);
+    if ((cardW - firstRowW) / 2 < holeRight + 4 && topEst < 30 + miniH + 8) {
+      holePad = Math.round(Math.min(
+        (30 + miniH + 8 - topEst) * 2,
+        Math.max(0, inner0 - fixedH - scalableH * 0.55)));
+    }
+  }
+  const k = scaleFor(inner0 - holePad);
+  if (k < 1) {
+    logoSize = logo ? Math.max(32, logoSize * k) : 0;
+    abbrSize *= k;
+    nameSize = Math.max(10, nameSize * k);
+    styleSize = Math.max(10.5, styleSize * k);
+    noteSize = Math.max(10, noteSize * k);
+  }
+  const showStamp = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
   const logoKey = logo ? logo.shape + ":" + (logo.ver || 0) + ":" + logo.src.length : "";
-  const key = [card.id, card.abbr, card.name, card.gameStyle, card.limitStyle, lang(),
+  const key = [card.id, card.abbr, card.name, card.gameStyle, card.limitStyle, lang(), S.theme,
                showNote ? card.note : "", card.ink, hole,
                card.split ? 1 : 0, logoKey,
                Math.round(cardW), Math.round(cardH), showStamp ? 1 : 0].join("|");
@@ -1617,62 +1946,37 @@ function updateSlot(wrap, card, isCurrent){
   wrap._key = key;
   wrap._plate.style.color = card.ink;
   /* shop/club logo crest: update src/style in place only (no rebuild) */
+  wrap._plate.style.paddingBottom = splitReserve ? splitReserve + "px" : "";
+  wrap._plate.style.paddingTop = holePad ? (cardW * 0.03 + holePad) + "px" : "";
   if (logo) {
-    const logoSize = Math.max(40, Math.min(74, cardH * 0.23));
     wrap._logo.style.display = "block";
-    wrap._abbr.style.marginTop = Math.round(logoSize * 0.72) + "px";
+    wrap._logo.style.marginBottom = Math.round(logoGap) + "px";
     if (wrap._logoSrc !== logo.src) { wrap._logoSrc = logo.src; wrap._logoImg.src = logo.src; }
-    applyLogoStyle(wrap._logoImg, logo.shape, logoSize);
+    applyLogoStyle(wrap._logoImg, logo.shape, Math.round(logoSize));
   } else {
     wrap._logo.style.display = "none";
-    wrap._abbr.style.marginTop = "0";
   }
   setText(wrap._abbr, card.abbr);
   wrap._abbr.style.fontSize = abbrSize + "px";
   setText(wrap._name, card.name);
   wrap._name.style.fontSize = nameSize + "px";
-  const styleText = [GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]]
-    .filter(Boolean).join(" \u00b7 ").toUpperCase();
   setText(wrap._style, styleText);
-  wrap._style.style.fontSize = fitSize(styleText, styleSize, cardW * 0.82,
-    "700 {s}px 'MGC Display', serif") + "px";
+  wrap._style.style.fontSize = styleSize + "px";
   wrap._style.style.display = styleText ? "" : "none";
   /* split-pot mark: small engraved SPLIT POT badge, bottom-right corner.
      Sized before the note so the note can keep clear of it (below). */
   wrap._split.style.display = card.split ? "" : "none";
   if (card.split) wrap._split.style.fontSize = Math.max(12, cardH * 0.058) + "px";
-  /* Note line: centred under the style line. When the SPLIT POT badge is
-     present it sits in the same bottom band, so the note moves into the
-     free space to the badge's left, wraps to at most two lines, and
-     shrinks a little when long — its right edge never reaches the badge. */
+  /* Note line: centred under the style line, wrapping to at most
+     two lines when long. The SPLIT POT badge sits in the reserved
+     band below the stack, so the note never reaches it. */
   setText(wrap._note, showNote ? card.note : "");
-  if (showNote && card.split) {
-    const badgeW = wrap._split.offsetWidth || cardW * 0.28;
-    /* content box is cardW*0.88 wide (6% plate padding each side);
-       reserve the badge plus its 46px right offset and a clear gap */
-    const reserve = badgeW + 46 - cardW * 0.06 + 14;
-    const noteMax = Math.max(72, cardW * 0.88 - reserve - 16);
-    const longNote = card.note.length > 30;
-    wrap._note.style.fontSize = (longNote ? Math.max(10.5, cardH * 0.052) : noteSize) + "px";
-    wrap._note.style.alignSelf = "flex-start";
-    wrap._note.style.marginLeft = "16px";
-    wrap._note.style.width = noteMax + "px";
-    wrap._note.style.maxWidth = noteMax + "px";
-    wrap._note.style.whiteSpace = "normal";
-    wrap._note.style.display = "-webkit-box";
-    wrap._note.style.webkitBoxOrient = "vertical";
-    wrap._note.style.webkitLineClamp = "2";
-  } else {
-    wrap._note.style.fontSize = noteSize + "px";
-    wrap._note.style.alignSelf = "";
-    wrap._note.style.marginLeft = "";
-    wrap._note.style.width = "";
-    wrap._note.style.maxWidth = "";
-    wrap._note.style.whiteSpace = "";
-    wrap._note.style.display = showNote ? "" : "none";
-    wrap._note.style.webkitBoxOrient = "";
-    wrap._note.style.webkitLineClamp = "";
-  }
+  wrap._note.style.fontSize = noteSize + "px";
+  wrap._note.style.maxWidth = "84%";
+  wrap._note.style.whiteSpace = "normal";
+  wrap._note.style.display = showNote ? "-webkit-box" : "none";
+  wrap._note.style.webkitBoxOrient = "vertical";
+  wrap._note.style.webkitLineClamp = "2";
   /* starting-hand count: fanned mini cards only, top-left corner */
   wrap._hole.style.display = hole > 0 ? "" : "none";
   if (hole > 0) {
@@ -1705,6 +2009,10 @@ function renderCarousel(){
     wrap.style.left = (stageW / 2 + slot * step - cardW / 2) + "px";
     wrap.style.top = (stageH / 2 - cardH * 0.57) + "px";
     wrap.style.opacity = slot === 0 ? "1" : "0.92";
+    /* Peek cards sit behind the centre plate: a shading overlay on
+       the plate (not a transform/filter on the wrap, which iOS used
+       to cull) pushes them back in depth. */
+    wrap.classList.toggle("peek", slot !== 0);
     if (!n) {
       wrap.style.display = slot === 0 ? "" : "none";
       if (slot === 0) updateSlot(wrap,
