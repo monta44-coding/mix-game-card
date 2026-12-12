@@ -951,7 +951,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 8;
+const APP_VERSION = 9;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2125,7 +2125,16 @@ function pickVoice(langCode){
   });
   return { voice: hit || pool[0] || null, matched: !!hit };
 }
-function speak(text, langCode){
+/* iOS unlocks speechSynthesis only for an utterance started inside
+   a user gesture, and silently drops later non-gesture calls until
+   then. Every announce() path therefore runs synchronously inside
+   its gesture handler (pointerup decision, click, keydown) — never
+   from the swipe spring's completion callback. voiceUnlocked flips
+   once an utterance actually starts; a phrase the OS refused
+   ("not-allowed") is retried inside the next gesture. */
+let voiceUnlocked = false;
+let voiceRetryKey = null;
+function speak(text, langCode, phraseKey){
   if (!S.voiceOn || !window.speechSynthesis || !text) return;
   const picked = pickVoice(langCode);
   const u = new SpeechSynthesisUtterance(text);
@@ -2136,31 +2145,57 @@ function speak(text, langCode){
   /* No recognisable gendered voice on this device: shift pitch so
      the male/female choice still makes an audible difference. */
   u.pitch = picked.matched ? 1 : (S.voiceGender === "male" ? 0.8 : 1.1);
+  u.onstart = () => { voiceUnlocked = true; voiceRetryKey = null; };
+  u.onerror = ev => {
+    if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
+      voiceUnlocked = false;
+      if (phraseKey) voiceRetryKey = phraseKey;
+    }
+  };
+  /* iOS can leave the synthesiser paused after a cancel or a
+     background/foreground cycle; resume() is a no-op otherwise. */
+  try { speechSynthesis.resume(); } catch(e){}
   speechSynthesis.speak(u);
 }
 function announce(phraseKey){
   if (!S.voiceOn || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); } catch(e){}
-  speak((VOICE_PHRASES[lang()] || VOICE_PHRASES.en)[phraseKey], lang());
+  const say = () =>
+    speak((VOICE_PHRASES[lang()] || VOICE_PHRASES.en)[phraseKey], lang(), phraseKey);
+  if (speechSynthesis.speaking || speechSynthesis.pending) {
+    /* A phrase is still playing: cut it off. An utterance queued in
+       the same tick as cancel() is dropped by iOS, so wait a beat.
+       This branch implies speech already started once, so leaving
+       the gesture context for 80ms is safe. The first-ever phrase
+       never takes this branch (nothing is playing yet) and is spoken
+       synchronously inside the gesture, which is what unlocks iOS. */
+    try { speechSynthesis.cancel(); } catch(e){}
+    setTimeout(say, 80);
+  } else {
+    say();
+  }
 }
 function announceGameChange(){ announce("gameChange"); }
 function announceHandProgress(){
   if (S.targetHands > 0 && S.handCount === S.targetHands) announce("nextGame");
   else announce("nextHand");
 }
-/* iOS only lets speech start from a user gesture: prime it silently
-   on the first tap so later calls (e.g. after a swipe animation)
-   are allowed to speak. */
-let voicePrimed = false;
+/* No silent priming utterance: iOS ignores a whitespace/volume-0
+   utterance, so it never unlocked anything, and the announce()
+   cancel() then killed it anyway — the first real phrase, spoken
+   after the swipe animation outside any gesture, was dropped.
+   Instead the first real phrase itself is spoken inside the
+   gesture (see announce call sites). This handler only warms the
+   voice list, un-pauses the synthesiser, and retries a phrase the
+   OS refused earlier, still inside the gesture. */
 document.addEventListener("pointerdown", () => {
-  if (voicePrimed || !S.voiceOn || !window.speechSynthesis) return;
-  voicePrimed = true;
+  if (!window.speechSynthesis) return;
   refreshVoices();
-  try {
-    const u = new SpeechSynthesisUtterance(" ");
-    u.volume = 0;
-    speechSynthesis.speak(u);
-  } catch(e){}
+  try { speechSynthesis.resume(); } catch(e){}
+  if (voiceRetryKey && S.voiceOn) {
+    const key = voiceRetryKey;
+    voiceRetryKey = null;
+    announce(key);
+  }
 }, { passive:true });
 document.querySelectorAll("[data-voice]").forEach(b =>
   b.addEventListener("click", () => {
@@ -2212,12 +2247,17 @@ function commitMove(delta, targetIndex){
   if (typeof targetIndex === "number") S.index = targetIndex;
   else S.index = S.index + delta;
   clampIndex();
-  if (S.index !== prevIndex) { resetHandCount(); announceGameChange(); }
+  /* No announce here: commitMove runs from the spring's rAF callback,
+     outside the user gesture, where iOS drops speech until unlocked.
+     The phrase is announced at the decision point instead
+     (moveBy / goTo / endDrag), synchronously inside the gesture. */
+  if (S.index !== prevIndex) resetHandCount();
   save();
 }
 function moveBy(delta){
   const items = setItems();
   if (items.length < 2) { springTo(0, 0, null); return; }
+  announceGameChange(); // index always changes (wraps) with 2+ games
   springTo(-delta * step, -delta * step * 3.2, () => commitMove(delta));
 }
 function goTo(i){
@@ -2226,6 +2266,7 @@ function goTo(i){
   const n = items.length;
   let diff = ((i - S.index) % n + n) % n;
   const dir = diff <= n / 2 ? 1 : -1;
+  announceGameChange();
   springTo(-dir * step, -dir * step * 3.2, () => commitMove(0, i));
 }
 $("prevBtn").addEventListener("click", () => moveBy(-1));
@@ -2270,7 +2311,12 @@ function endDrag(e){
   if (projected < -step * 0.32 || (dx < -24 && v < -650)) delta = 1;       // swipe left = next
   else if (projected > step * 0.32 || (dx > 24 && v > 650)) delta = -1;    // swipe right = prev
   if (delta === 0) springTo(0, v, null);
-  else springTo(-delta * step, v, () => commitMove(delta));
+  else {
+    /* Announce now, inside the pointerup gesture — not after the
+       spring settles, where iOS would drop the first phrase. */
+    announceGameChange();
+    springTo(-delta * step, v, () => commitMove(delta));
+  }
 }
 carousel.addEventListener("pointerup", endDrag);
 carousel.addEventListener("pointercancel", endDrag);
