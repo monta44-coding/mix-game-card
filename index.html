@@ -202,10 +202,16 @@
   .mini-btn.primary { background:linear-gradient(180deg,#1d6a4c,#124c36); color:#f3ead8; border-color:#0d3a29; }
   .mini-btn.sel { box-shadow:inset 0 0 0 2px #a37c2e; }
   .handle { cursor:grab; padding:4px 6px; font-size:18px; opacity:.6; touch-action:none; flex:0 0 auto; }
-  .sheet input[type=text], .sheet input[type=number], .sheet select {
+  .sheet input[type=text], .sheet input[type=number], .sheet select, .sheet textarea {
     font-family:inherit; font-size:16px; padding:8px 10px; border:1px solid rgba(120,90,40,.55);
     border-radius:8px; background:#fffdf6; color:#3c2f16; width:100%;
   }
+  .sheet textarea { font-family:ui-monospace,Menlo,monospace; font-size:11px; line-height:1.45;
+    height:74px; resize:vertical; word-break:break-all; }
+  .io-note { font-size:13px; opacity:.75; margin-top:6px; }
+  .io-error { display:none; font-size:14px; color:#a52a21; margin-top:8px;
+    border:1px solid rgba(165,42,33,.5); border-radius:8px; padding:8px 10px;
+    background:rgba(165,42,33,.07); }
   .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .form-grid label { font-size:13px; letter-spacing:.08em; display:block; margin-bottom:4px; opacity:.8; }
   .sheet .actions { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
@@ -325,6 +331,18 @@
       <button class="mini-btn" id="handMinusBtn">ハンド −1</button>
       <button class="mini-btn" id="resetCountBtn">カウントをリセット</button>
     </div>
+    <h3>設定の書き出し／取り込み</h3>
+    <p class="sub" style="margin-bottom:8px">セット・カード・表示設定をテキスト化します。コピーして他の端末の設定画面に貼り付けると移行できます。ロゴ画像は移行対象外です（取り込んでも今のロゴはそのまま残ります）。</p>
+    <textarea id="exportText" readonly aria-label="書き出した設定テキスト"></textarea>
+    <div class="actions" style="margin-top:8px">
+      <button class="mini-btn primary" id="copyExportBtn">設定テキストをコピー</button>
+      <span class="io-note" id="exportNote"></span>
+    </div>
+    <textarea id="importText" style="margin-top:14px" placeholder="他の端末で書き出した設定テキストをここに貼り付け" aria-label="取り込む設定テキスト"></textarea>
+    <div class="io-error" id="importError"></div>
+    <div class="actions" style="margin-top:8px">
+      <button class="mini-btn" id="importBtn">貼り付けた設定を取り込む</button>
+    </div>
     <p class="sub" id="wakeNote" style="margin-top:16px"></p>
   </div></div>
   <div class="sheet" id="logoSheet" style="z-index:60"><div class="panel" style="width:min(660px,96%)">
@@ -428,39 +446,62 @@ function defaultState(){
   };
 }
 let S = loadState();
+/* Validate + backfill a state object (from localStorage or an imported
+   settings text). Returns null when the shape is unusable. */
+function normalizeState(s){
+  if (!s || typeof s !== "object" || !Array.isArray(s.cards) || !Array.isArray(s.sets) || !s.sets.length)
+    return null;
+  const state = Object.assign(defaultState(), s);
+  delete state.gameNo; // legacy cumulative counter, removed
+  state.cards = state.cards.filter(c => c && typeof c === "object" && typeof c.id === "string" && c.id);
+  state.sets = state.sets.filter(set => set && typeof set === "object" &&
+    typeof set.id === "string" && set.id && Array.isArray(set.items));
+  if (!state.cards.length || !state.sets.length) return null;
+  state.sets.forEach(set => {
+    if (typeof set.name !== "string" || !set.name) set.name = "セット";
+    set.items = set.items.filter(id => typeof id === "string");
+  });
+  if (!state.sets.some(set => set.id === state.currentSetId))
+    state.currentSetId = state.sets[0].id;
+  if (typeof state.index !== "number" || !isFinite(state.index)) state.index = 0;
+  state.index = Math.max(0, Math.round(state.index));
+  if (typeof state.targetHands !== "number" || !isFinite(state.targetHands)) state.targetHands = 0;
+  state.targetHands = Math.max(0, Math.min(99, Math.round(state.targetHands)));
+  if (["cw","ccw","portrait"].indexOf(state.rotation) < 0) state.rotation = "cw";
+  /* Hand count is the current hand number: starts at 1, never zero. */
+  if (typeof state.handCount !== "number" || !isFinite(state.handCount) || state.handCount < 1)
+    state.handCount = 1;
+  state.handCount = Math.round(state.handCount);
+  /* Backfill fields added after a card was saved (holeCards / split):
+     known games take their correct defaults, custom cards start blank. */
+  state.cards.forEach(card => {
+    const dc = DEFAULT_CARDS.find(d => d.id === card.id);
+    ["abbr","name","structure","ink"].forEach(k => {
+      if (typeof card[k] !== "string") card[k] = dc ? dc[k] : "";
+    });
+    if (typeof card.holeCards !== "number" || !isFinite(card.holeCards))
+      card.holeCards = dc ? dc.holeCards : 0;
+    card.holeCards = Math.max(0, Math.min(10, Math.round(card.holeCards)));
+    /* Stud family counts starting (down) cards = 2; 7 was the old default. */
+    if (dc && (card.id === "razz" || card.id === "stud" || card.id === "stud8") && card.holeCards === 7)
+      card.holeCards = 2;
+    if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
+  });
+  /* Logo added later: keep only a well-formed saved value. */
+  if (!state.logo || typeof state.logo.src !== "string" ||
+      state.logo.src.indexOf("data:image/") !== 0)
+    state.logo = null;
+  else {
+    if (state.logo.shape === "square") state.logo.shape = "rounded"; // old 四角 was rounded
+    if (!LOGO_SHAPES[state.logo.shape]) state.logo.shape = "circle";
+  }
+  return state;
+}
 function loadState(){
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return defaultState();
-    const s = JSON.parse(raw);
-    if (!s || !Array.isArray(s.cards) || !Array.isArray(s.sets) || !s.sets.length) return defaultState();
-    const state = Object.assign(defaultState(), s);
-    delete state.gameNo; // legacy cumulative counter, removed
-    /* Hand count is the current hand number: starts at 1, never zero. */
-    if (typeof state.handCount !== "number" || !isFinite(state.handCount) || state.handCount < 1)
-      state.handCount = 1;
-    state.handCount = Math.round(state.handCount);
-    /* Backfill fields added after a card was saved (holeCards / split):
-       known games take their correct defaults, custom cards start blank. */
-    state.cards.forEach(card => {
-      const dc = DEFAULT_CARDS.find(d => d.id === card.id);
-      if (typeof card.holeCards !== "number" || !isFinite(card.holeCards))
-        card.holeCards = dc ? dc.holeCards : 0;
-      card.holeCards = Math.max(0, Math.min(10, Math.round(card.holeCards)));
-      /* Stud family counts starting (down) cards = 2; 7 was the old default. */
-      if (dc && (card.id === "razz" || card.id === "stud" || card.id === "stud8") && card.holeCards === 7)
-        card.holeCards = 2;
-      if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
-    });
-    /* Logo added later: keep only a well-formed saved value. */
-    if (!state.logo || typeof state.logo.src !== "string" ||
-        state.logo.src.indexOf("data:image/") !== 0)
-      state.logo = null;
-    else {
-      if (state.logo.shape === "square") state.logo.shape = "rounded"; // old 四角 was rounded
-      if (!LOGO_SHAPES[state.logo.shape]) state.logo.shape = "circle";
-    }
-    return state;
+    return normalizeState(JSON.parse(raw)) || defaultState();
   } catch(e){ return defaultState(); }
 }
 function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){} }
@@ -1124,6 +1165,7 @@ function renderCardEditor(){
 /* ===== Settings ===== */
 function renderSettings(){
   $("targetHandsInput").value = S.targetHands;
+  updateExportText();
   document.querySelectorAll("[data-rot]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-rot") === S.rotation));
   renderLogoSettings();
@@ -1152,6 +1194,97 @@ $("handMinusBtn").addEventListener("click", () => {
 $("resetCountBtn").addEventListener("click", () => {
   S.handCount = 1; save(); renderAll();
   toast("カウントをリセットしました");
+});
+
+/* ===== Settings export / import (text transfer between devices) =====
+   Format: "MGC1:" + base64url(UTF-8 JSON {app, version, exportedAt, state}).
+   The logo image is NOT included; importing keeps the current logo. */
+const EXPORT_PREFIX = "MGC1:";
+const EXPORT_VERSION = 1;
+function b64urlEncode(str){
+  return btoa(unescape(encodeURIComponent(str)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlDecode(str){
+  let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  return decodeURIComponent(escape(atob(b64)));
+}
+function exportSettingsText(){
+  const state = JSON.parse(JSON.stringify(S));
+  delete state.logo; // logo image stays on this device only
+  return EXPORT_PREFIX + b64urlEncode(JSON.stringify({
+    app: "mix-game-card", version: EXPORT_VERSION,
+    exportedAt: new Date().toISOString(), state
+  }));
+}
+function updateExportText(){
+  const text = exportSettingsText();
+  $("exportText").value = text;
+  $("exportNote").textContent = text.length.toLocaleString() + "文字";
+}
+function parseSettingsText(raw){
+  const text = String(raw || "").replace(/\s+/g, "");
+  if (!text) throw new Error("テキストが空です。書き出した設定テキストを貼り付けてください。");
+  let obj = null;
+  try {
+    if (text.indexOf(EXPORT_PREFIX) === 0)
+      obj = JSON.parse(b64urlDecode(text.slice(EXPORT_PREFIX.length)));
+    else if (text.charAt(0) === "{")
+      obj = JSON.parse(text); // raw JSON also accepted
+    else
+      obj = JSON.parse(b64urlDecode(text));
+  } catch(e){
+    throw new Error("テキストを読み取れませんでした。全文がコピーできているか確認してください（途中で切れている可能性があります）。");
+  }
+  if (!obj || typeof obj !== "object")
+    throw new Error("設定テキストの形式が違います。");
+  let stateRaw = obj;
+  if (obj.app || obj.state) {
+    if (obj.app !== "mix-game-card" || !obj.state)
+      throw new Error("このアプリの設定テキストではありません。");
+    if (typeof obj.version === "number" && obj.version > EXPORT_VERSION)
+      throw new Error("新しい形式の設定テキストです。先にこのページを再読み込みして最新版にしてください。");
+    stateRaw = obj.state;
+  }
+  const state = normalizeState(JSON.parse(JSON.stringify(stateRaw)));
+  if (!state)
+    throw new Error("設定の中身が壊れています（セットやカードが見つかりません）。書き出し直してください。");
+  return state;
+}
+$("copyExportBtn").addEventListener("click", async () => {
+  updateExportText();
+  const box = $("exportText");
+  try {
+    await navigator.clipboard.writeText(box.value);
+    toast("設定テキストをコピーしました");
+  } catch(e){
+    box.focus(); box.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch(e2){}
+    toast(ok ? "設定テキストをコピーしました" : "選択したので長押しでコピーしてください");
+  }
+});
+$("importBtn").addEventListener("click", () => {
+  const errBox = $("importError");
+  errBox.style.display = "none"; errBox.textContent = "";
+  let state;
+  try {
+    state = parseSettingsText($("importText").value);
+  } catch(e){
+    errBox.textContent = e.message;
+    errBox.style.display = "block";
+    return; // current settings untouched
+  }
+  const summary = "セット" + state.sets.length + "件・カード" + state.cards.length + "件";
+  if (!confirm(summary + "の設定を取り込みます。\n現在の設定は上書きされます（ロゴはそのまま残ります）。よろしいですか？"))
+    return;
+  state.logo = S.logo; // logo is not part of the transfer; keep this device's
+  S = state;
+  editingSetId = null; editingCardId = null;
+  clampIndex(); save(); applyLayout(); renderAll(); renderSettings();
+  $("importText").value = "";
+  toast("設定を取り込みました");
 });
 
 /* ===== Shop/club logo: pick, crop (drag + pinch), save ===== */
