@@ -81,9 +81,13 @@
   }
   .plate .frame { position:absolute; inset:12px; border:2px solid currentColor; border-radius:9px; opacity:.75; pointer-events:none; }
   .plate .frame::after { content:""; position:absolute; inset:4px; border:1px solid currentColor; border-radius:6px; opacity:.8; }
-  .plate .corner { position:absolute; font-size:15px; line-height:1; opacity:.8; }
+  /* Corner suits: one suit per corner (spade/heart/diamond/club),
+     small and quiet like the indices on a printed card. */
+  .plate .corner { position:absolute; font-size:15px; line-height:1; opacity:.62;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif; pointer-events:none; }
   .plate .corner.tl{top:20px;left:24px} .plate .corner.tr{top:20px;right:24px}
   .plate .corner.bl{bottom:20px;left:24px} .plate .corner.br{bottom:20px;right:24px}
+  .plate .corner.red { color:#a52a21; }
   .plate .abbr {
     font-family:"MGC Display","Hiragino Mincho ProN","Yu Mincho",serif; font-weight:900;
     letter-spacing:.04em; line-height:1.02; white-space:nowrap;
@@ -124,17 +128,17 @@
     transform:rotate(-2deg); opacity:.85; pointer-events:none;
     white-space:nowrap; line-height:1.25;
   }
-  /* Shop/club logo: crest in its own reserved row above the
-     abbreviation (in flow, so it can never overlap the type).
-     Hidden until a logo is set in Settings. */
-  .plate .logomark { display:none; z-index:4; pointer-events:none;
-    position:relative; line-height:0;
-    filter:drop-shadow(0 2px 5px rgba(80,58,20,.4)); }
-  .plate .logomark img {
+  /* Shop/club logo: crest in the top bar, left of the set name —
+     outside the card, so it never crowds the game name. Hidden
+     until a logo is set in Settings (and while free). */
+  #logoCrest { display:none; flex:0 0 auto; line-height:0; pointer-events:none;
+    filter:drop-shadow(0 2px 5px rgba(0,0,0,.5)); }
+  #logoCrest img {
     display:block; object-fit:cover; background:#fffdf6;
-    border:1.5px solid currentColor;
-    box-shadow:0 2px 6px rgba(80,58,20,.35), inset 0 0 0 2px rgba(255,253,246,.7);
+    border:1.5px solid rgba(212,175,105,.8);
+    box-shadow:0 2px 6px rgba(0,0,0,.4), inset 0 0 0 2px rgba(255,253,246,.7);
   }
+  #setNameBtn { max-width:38vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stamp {
     position:absolute; right:6%; top:9%; z-index:5;
     font-family:"MGC Display",serif; font-weight:900; letter-spacing:.14em;
@@ -323,7 +327,8 @@ body{color:#f2ead8}
 .plate::before{opacity:.14}
 .plate .frame{inset:14px;border:1px solid rgba(201,162,79,.5);border-radius:3px;opacity:1}
 .plate .frame::after{inset:5px;border-color:rgba(201,162,79,.28);border-radius:2px;opacity:1}
-.plate .corner{display:none}
+.plate .corner{display:block;color:#c9a24f;opacity:.55}
+.plate .corner.red{color:#c0564a;opacity:.6}
 .plate .abbr{color:#f2ead8;text-shadow:none;letter-spacing:.06em}
 .plate .rule{color:#c9a24f}
 .plate .fullname{color:rgba(242,234,216,.84)}
@@ -332,7 +337,7 @@ body{color:#f2ead8}
 .plate .holemark{color:rgba(242,234,216,.9)}
 .plate .holemark .minicard{background:rgba(242,234,216,.08);border-color:rgba(201,162,79,.85);box-shadow:none}
 .plate .splitmark{color:#d9b96a;border-color:rgba(201,162,79,.8)}
-.plate .logomark img{background:#101512;border-color:rgba(201,162,79,.7)}
+#logoCrest img{background:#101512;border-color:rgba(201,162,79,.7)}
 .tb-btn{background:rgba(10,14,12,.5);border-color:rgba(201,162,79,.45);border-radius:999px}
 #counter{background:linear-gradient(165deg,#1a201d,#101512);border:1px solid rgba(201,162,79,.6);
   color:#f2ead8;border-radius:5px;box-shadow:0 14px 30px rgba(0,0,0,.62)}
@@ -392,7 +397,8 @@ body[data-theme="classic"] .plate{background:
 body[data-theme="classic"] .plate::before{opacity:.35}
 body[data-theme="classic"] .plate .frame{inset:12px;border:2px solid currentColor;border-radius:9px;opacity:.75}
 body[data-theme="classic"] .plate .frame::after{inset:4px;border:1px solid currentColor;border-radius:6px;opacity:.8}
-body[data-theme="classic"] .plate .corner{display:block}
+body[data-theme="classic"] .plate .corner{display:block;color:inherit;opacity:.55}
+body[data-theme="classic"] .plate .corner.red{color:#a52a21;opacity:.7}
 body[data-theme="classic"] .plate .abbr{color:inherit;letter-spacing:.04em;
   text-shadow:0 1px 0 rgba(255,255,255,.65),0 -1px 1px rgba(60,40,10,.35)}
 body[data-theme="classic"] .plate .rule{color:inherit}
@@ -403,7 +409,7 @@ body[data-theme="classic"] .plate .holemark{color:inherit}
 body[data-theme="classic"] .plate .holemark .minicard{background:linear-gradient(160deg,#fdf8ea,#eee0c0);
   border-color:currentColor;box-shadow:1px 1px 2px rgba(80,58,20,.35)}
 body[data-theme="classic"] .plate .splitmark{color:inherit;border-color:currentColor}
-body[data-theme="classic"] .plate .logomark img{background:#fffdf6;border-color:currentColor}
+body[data-theme="classic"] #logoCrest img{background:#fffdf6;border-color:rgba(212,175,105,.85)}
 body[data-theme="classic"] .tb-btn{background:linear-gradient(180deg,rgba(243,234,216,.14),rgba(243,234,216,.05));
   border-color:rgba(212,175,105,.55);color:#f3ead8}
 body[data-theme="classic"] #counter{background:linear-gradient(165deg,#e9cf8f 0%,#c9a24f 38%,#a37c2e 62%,#d9b96a 100%);
@@ -458,7 +464,8 @@ body[data-theme="felt"] .plate{background:
 body[data-theme="felt"] .plate::before{opacity:.5}
 body[data-theme="felt"] .plate .frame{inset:13px;border:2px solid rgba(217,185,106,.85);border-radius:12px;opacity:1}
 body[data-theme="felt"] .plate .frame::after{inset:5px;border:1px dashed rgba(217,185,106,.55);border-radius:8px;opacity:1}
-body[data-theme="felt"] .plate .corner{display:block;color:#d9b96a;font-size:17px}
+body[data-theme="felt"] .plate .corner{display:block;color:#d9b96a;font-size:16px;opacity:.7}
+body[data-theme="felt"] .plate .corner.red{color:#e08a7d;opacity:.75}
 body[data-theme="felt"] .plate .abbr{color:#fbf3dd;letter-spacing:.05em;
   text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 22px rgba(217,185,106,.25)}
 body[data-theme="felt"] .plate .rule{color:#d9b96a}
@@ -469,7 +476,7 @@ body[data-theme="felt"] .plate .holemark{color:#f5edd6}
 body[data-theme="felt"] .plate .holemark .minicard{background:linear-gradient(160deg,#fdf8ea,#e9dcbc);
   border-color:#d9b96a;box-shadow:1px 2px 4px rgba(0,0,0,.45)}
 body[data-theme="felt"] .plate .splitmark{color:#e8c877;border-color:rgba(232,200,119,.9)}
-body[data-theme="felt"] .plate .logomark img{background:#0d3d2c;border-color:#d9b96a}
+body[data-theme="felt"] #logoCrest img{background:#0d3d2c;border-color:#d9b96a}
 body[data-theme="felt"] .tb-btn{background:rgba(6,35,26,.55);border-color:rgba(217,185,106,.6);color:#f5edd6}
 body[data-theme="felt"] #counter{background:
   repeating-conic-gradient(from 0deg, rgba(245,237,214,.20) 0 12deg, rgba(0,0,0,0) 12deg 30deg),
@@ -577,9 +584,9 @@ body[data-theme="modern"] .plate .styleline{color:#d9b96a;
 body[data-theme="modern"] .plate .noteline{color:rgba(242,234,216,.74);
   text-shadow:0 1px 0 rgba(0,0,0,.8)}
 body[data-theme="modern"] .plate .holemark .minicard{border-color:rgba(201,162,79,.9)}
-body[data-theme="modern"] .plate .logomark{
+body[data-theme="modern"] #logoCrest{
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.7))}
-body[data-theme="modern"] .plate .logomark img{border-color:rgba(217,185,106,.85);
+body[data-theme="modern"] #logoCrest img{border-color:rgba(217,185,106,.85);
   box-shadow:0 0 0 2px rgba(9,12,11,.9),0 0 0 3px rgba(201,162,79,.45),
     inset 0 1px 0 rgba(255,255,255,.35)}
 body[data-theme="modern"] #counter{background:
@@ -633,8 +640,9 @@ body[data-theme="classic"] .plate .frame{opacity:.8;
   box-shadow:inset 0 1px 2px rgba(90,64,16,.4),0 1px 0 rgba(255,255,255,.75)}
 body[data-theme="classic"] .plate .frame::after{
   box-shadow:inset 0 1px 1px rgba(90,64,16,.3),0 1px 0 rgba(255,255,255,.6)}
-body[data-theme="classic"] .plate .corner{opacity:.75;
+body[data-theme="classic"] .plate .corner{opacity:.7;
   text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 1px rgba(60,40,10,.35)}
+body[data-theme="classic"] .plate .corner.red{opacity:.72}
 body[data-theme="classic"] .plate .abbr{
   text-shadow:0 1px 0 rgba(255,255,255,.75),0 2px 2px rgba(120,90,40,.18),
     0 -1px 1px rgba(60,40,10,.4)}
@@ -649,9 +657,9 @@ body[data-theme="classic"] .plate .noteline{
   text-shadow:0 1px 0 rgba(255,255,255,.65)}
 body[data-theme="classic"] .plate .splitmark{background:rgba(255,252,244,.35);
   box-shadow:inset 0 1px 3px rgba(90,64,16,.3),0 1px 0 rgba(255,255,255,.7)}
-body[data-theme="classic"] .plate .logomark{
-  filter:drop-shadow(0 3px 5px rgba(80,58,20,.45))}
-body[data-theme="classic"] .plate .logomark img{
+body[data-theme="classic"] #logoCrest{
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+body[data-theme="classic"] #logoCrest img{
   box-shadow:0 0 0 3px #fffdf6,0 0 0 4px rgba(120,90,40,.55),
     inset 0 1px 0 rgba(255,255,255,.8)}
 body[data-theme="classic"] #counter{background:
@@ -701,6 +709,7 @@ body[data-theme="felt"] .plate .frame{border-color:rgba(232,200,119,.9);
 body[data-theme="felt"] .plate .frame::after{border-color:rgba(232,200,119,.6)}
 body[data-theme="felt"] .plate .corner{color:#e8c877;
   text-shadow:0 2px 3px rgba(0,0,0,.65)}
+body[data-theme="felt"] .plate .corner.red{color:#e89a8d}
 body[data-theme="felt"] .plate .abbr{
   background:linear-gradient(180deg,#fdf3d3 0%,#eed28c 36%,#c39a45 54%,
     #f0d996 70%,#d9b96a 100%);
@@ -720,9 +729,9 @@ body[data-theme="felt"] .plate .styleline{color:#eecf83;
 body[data-theme="felt"] .plate .noteline{color:rgba(245,237,214,.84);
   text-shadow:0 1px 2px rgba(0,0,0,.65)}
 body[data-theme="felt"] .plate .holemark .minicard{border-color:#d9b96a}
-body[data-theme="felt"] .plate .logomark{
+body[data-theme="felt"] #logoCrest{
   filter:drop-shadow(0 4px 7px rgba(0,0,0,.65))}
-body[data-theme="felt"] .plate .logomark img{border-color:#e8c877;
+body[data-theme="felt"] #logoCrest img{border-color:#e8c877;
   box-shadow:0 0 0 2px rgba(8,43,31,.95),0 0 0 3px rgba(217,185,106,.6),
     inset 0 1px 0 rgba(255,255,255,.35)}
 body[data-theme="felt"] #counter{
@@ -769,6 +778,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
 <div id="stage">
   <div id="carousel"><div id="track"></div></div>
   <div id="topbar">
+    <span id="logoCrest"><img alt=""></span>
     <button class="tb-btn" id="setNameBtn" title="セット切替" data-i18n-title="setSwitch">HORSE</button>
     <button class="tb-btn" id="setsBtn" data-i18n="setsEdit">セット編集</button>
     <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード</button>
@@ -837,6 +847,14 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
       <button class="mini-btn" data-theme-choice="classic" data-i18n="themeClassic">クラシック・プレート</button>
       <button class="mini-btn" data-theme-choice="felt" data-i18n="themeFelt">フェルト＆カジノ</button>
     </div>
+    <h3 data-i18n="voiceHeading">音声アナウンス</h3>
+    <div class="actions" style="margin-top:0">
+      <button class="mini-btn" data-voice="on" data-i18n="voiceOnBtn">オン</button>
+      <button class="mini-btn" data-voice="off" data-i18n="voiceOffBtn">オフ</button>
+      <button class="mini-btn" data-voice-gender="female" data-i18n="voiceFemale">女性の声</button>
+      <button class="mini-btn" data-voice-gender="male" data-i18n="voiceMale">男性の声</button>
+    </div>
+    <p class="sub" style="margin-top:8px" data-i18n="voiceNote">ゲーム切替とハンド進行を音声で知らせます。</p>
     <div class="lock-banner" id="logoLockBanner"></div>
     <div class="lockable" id="logoSection">
     <h3 data-i18n="logoHeading">店・クラブのロゴ</h3>
@@ -933,7 +951,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1085,6 +1103,7 @@ function defaultState(){
     targetHands: 0, rotation: "cw", language: "ja",
     paid: true, handCounts: {},
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
+    voiceOn: true, voiceGender: "female",
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
   };
 }
@@ -1129,6 +1148,8 @@ function normalizeState(s){
   if (["modern","classic","felt"].indexOf(state.theme) < 0) state.theme = "modern";
   if ([0,1,3,5,10].indexOf(state.autoDimMin) < 0) state.autoDimMin = 5;
   if (typeof state.wakeOn !== "boolean") state.wakeOn = true;
+  if (typeof state.voiceOn !== "boolean") state.voiceOn = true;
+  if (["female","male"].indexOf(state.voiceGender) < 0) state.voiceGender = "female";
   /* Hand count is the current hand number: starts at 1, never zero. */
   if (typeof state.handCount !== "number" || !isFinite(state.handCount) || state.handCount < 1)
     state.handCount = 1;
@@ -1165,6 +1186,7 @@ function normalizeState(s){
         : /LIMIT/.test(up) ? "fixedlimit"
         : dc ? dc.limitStyle : "";
     }
+    delete card.announce; // spoken-name readings were dropped: fixed phrases only
     if (typeof card.note !== "string") card.note = "";
     card.note = card.note.slice(0, 60);
     if (typeof card.noteShow !== "boolean") card.noteShow = !!card.note;
@@ -1278,6 +1300,7 @@ const I18N = {
   ja: {
     title:"ミックスゲーム カード", displayHeading:"表示モード（長時間表示対策）", modeNormal:"通常", modeNight:"夜間（減光）", modeNormalOn:"通常表示にしました", modeNightOn:"夜間（減光）表示にしました", autoDimHeading:"自動減光（無操作で暗く、タップで復帰）", autoDimOff:"オフ", autoDimUnit:"分", autoDimSet:"{n}分で自動減光します", autoDimOffToast:"自動減光をオフにしました", wakeToggleHeading:"常時点灯", wakeOnBtn:"オン", wakeOffBtn:"オフ", wakeOnToast:"常時点灯をオンにしました", wakeOffToast:"常時点灯をオフにしました", wakeOffState:"常時点灯 オフ", pixelShiftNote:"焼き付き対策として、表示位置を数分ごとに数ピクセル自動でずらします。",
     themeHeading:"デザイン", themeModern:"モダン・ラグジュアリー", themeClassic:"クラシック・プレート", themeFelt:"フェルト＆カジノ", themeChanged:"デザインを変更しました", ioLockedNote:"🔒 設定の書き出し／取り込みは有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。",
+    voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました",
     protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"🔒 有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"🔒 カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", lockedToast:"有料機能です", confirmRestore:"プリセットを初期内容に戻しますか？編集したプリセットは上書きされます。", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（長押しで解除）", displayUnlocked:"表示ロックを解除しました", unlockHint:"長押しで解除できます",
     setSwitch:"セット切替", setsEdit:"セット編集",
     cards:"カード", settings:"設定", rotateTitle:"表示回転",
@@ -1341,6 +1364,7 @@ const I18N = {
   en: {
     title:"Mix Game Card", displayHeading:"Display mode (long sessions)", modeNormal:"Normal", modeNight:"Night (dim)", modeNormalOn:"Normal display", modeNightOn:"Night (dim) display", autoDimHeading:"Auto-dim (dims when idle, tap to wake)", autoDimOff:"Off", autoDimUnit:"min", autoDimSet:"Auto-dim after {n} min", autoDimOffToast:"Auto-dim off", wakeToggleHeading:"Keep screen on", wakeOnBtn:"On", wakeOffBtn:"Off", wakeOnToast:"Keep screen on: on", wakeOffToast:"Keep screen on: off", wakeOffState:"Screen lock allowed", pixelShiftNote:"To prevent burn-in, the display shifts by a few pixels every few minutes.",
     themeHeading:"Design", themeModern:"Modern Luxury", themeClassic:"Classic Plate", themeFelt:"Felt & Casino", themeChanged:"Design changed", ioLockedNote:"🔒 Export / import settings is a paid feature. Purchase to unlock (in the prototype, use the switch above).",
+    voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected",
     protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"🔒 Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"🔒 Adding/editing cards is a paid feature. Free view shows the free games only.", lockedToast:"Paid feature", confirmRestore:"Restore presets to their defaults? Edited presets will be overwritten.", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (long-press to unlock)", displayUnlocked:"Display unlocked", unlockHint:"Long-press to unlock",
     setSwitch:"Switch set", setsEdit:"Edit Sets",
     cards:"Cards", settings:"Settings", rotateTitle:"Rotate display",
@@ -1405,6 +1429,7 @@ const I18N = {
   es: {
     title:"Tarjeta de Juegos Mixtos", displayHeading:"Modo de pantalla (sesiones largas)", modeNormal:"Normal", modeNight:"Noche (atenuado)", modeNormalOn:"Pantalla normal", modeNightOn:"Pantalla nocturna atenuada", autoDimHeading:"Atenuación automática (toca para despertar)", autoDimOff:"No", autoDimUnit:"min", autoDimSet:"Atenuar tras {n} min", autoDimOffToast:"Atenuación automática desactivada", wakeToggleHeading:"Mantener pantalla encendida", wakeOnBtn:"Sí", wakeOffBtn:"No", wakeOnToast:"Pantalla siempre encendida: sí", wakeOffToast:"Pantalla siempre encendida: no", wakeOffState:"Bloqueo permitido", pixelShiftNote:"Para evitar quemado de pantalla, la imagen se desplaza unos píxeles cada pocos minutos.",
     themeHeading:"Diseño", themeModern:"Lujo moderno", themeClassic:"Placa clásica", themeFelt:"Fieltro y casino", themeChanged:"Diseño cambiado", ioLockedNote:"🔒 Exportar / importar ajustes es una función de pago. Compra para desbloquearla (en el prototipo, usa el interruptor de arriba).",
+    voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada",
     protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"🔒 Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"🔒 Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", lockedToast:"Función de pago", confirmRestore:"¿Restablecer los preajustes? Los editados se sobrescribirán.", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (mantén pulsado para desbloquear)", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Mantén pulsado para desbloquear",
     setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
     cards:"Tarjetas", settings:"Ajustes", rotateTitle:"Girar pantalla",
@@ -1469,6 +1494,7 @@ const I18N = {
   pt: {
     title:"Cartão de Jogos Mistos", displayHeading:"Modo de ecrã (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Ecrã normal", modeNightOn:"Ecrã noturno reduzido", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter ecrã ligado", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter ecrã ligado: sim", wakeOffToast:"Manter ecrã ligado: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, o ecrã desloca-se alguns píxeis a cada poucos minutos.",
     themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e casino", themeChanged:"Design alterado", ioLockedNote:"🔒 Exportar / importar definições é uma função paga. Compre para desbloquear (no protótipo, use o interruptor acima).",
+    voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada",
     protoTitle:"Protótipo: estado da compra", protoNote:"Interruptor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita ativada", protoPaidOn:"Vista comprada ativada", lockedNote:"🔒 Recurso pago. Compre para desbloquear (use o interruptor do protótipo).", cardsLockedNote:"🔒 Adicionar/editar cartas é recurso pago. A vista gratuita mostra só os jogos grátis.", lockedToast:"Recurso pago", confirmRestore:"Restaurar os predefinidos? Os editados serão substituídos.", saveFailed:"Não foi possível guardar. Verifique o espaço disponível", dataRecovered:"Os dados guardados estavam ilegíveis e foram repostos (original guardado)", displayLocked:"Ecrã bloqueado (pressione longamente para desbloquear)", displayUnlocked:"Ecrã desbloqueado", unlockHint:"Pressione longamente para desbloquear",
     setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
     cards:"Cartões", settings:"Definições", rotateTitle:"Rodar ecrã",
@@ -1533,6 +1559,7 @@ const I18N = {
   ko: {
     title:"믹스 게임 카드", displayHeading:"표시 모드(장시간 표시 대책)", modeNormal:"일반", modeNight:"야간(감광)", modeNormalOn:"일반 표시로 했습니다", modeNightOn:"야간(감광) 표시로 했습니다", autoDimHeading:"자동 감광(미조작 시 어둡게, 탭으로 복귀)", autoDimOff:"끄기", autoDimUnit:"분", autoDimSet:"{n}분 후 자동 감광합니다", autoDimOffToast:"자동 감광을 껐습니다", wakeToggleHeading:"상시 점등", wakeOnBtn:"켜기", wakeOffBtn:"끄기", wakeOnToast:"상시 점등을 켰습니다", wakeOffToast:"상시 점등을 껐습니다", wakeOffState:"상시 점등 꺼짐", pixelShiftNote:"번인 방지를 위해 표시 위치를 몇 분마다 몇 픽셀씩 자동으로 이동합니다.",
     themeHeading:"디자인", themeModern:"모던 럭셔리", themeClassic:"클래식 플레이트", themeFelt:"펠트 & 카지노", themeChanged:"디자인을 변경했습니다", ioLockedNote:"🔒 설정 내보내기 / 가져오기는 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환으로 해제).",
+    voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다",
     protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"🔒 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"🔒 카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", lockedToast:"유료 기능입니다", confirmRestore:"프리셋을 초기 상태로 되돌릴까요? 편집한 프리셋은 덮어씁니다.", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(길게 눌러 해제)", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"길게 눌러 해제할 수 있습니다",
     setSwitch:"세트 전환", setsEdit:"세트 편집",
     cards:"카드", settings:"설정", rotateTitle:"화면 회전",
@@ -1597,6 +1624,7 @@ const I18N = {
   zh: {
     title:"混合游戏卡", displayHeading:"显示模式（长时间显示对策）", modeNormal:"正常", modeNight:"夜间（减光）", modeNormalOn:"已切换为正常显示", modeNightOn:"已切换为夜间减光显示", autoDimHeading:"自动减光（无操作变暗，点按恢复）", autoDimOff:"关", autoDimUnit:"分钟", autoDimSet:"{n}分钟后自动减光", autoDimOffToast:"已关闭自动减光", wakeToggleHeading:"常亮", wakeOnBtn:"开", wakeOffBtn:"关", wakeOnToast:"常亮已开启", wakeOffToast:"常亮已关闭", wakeOffState:"常亮关闭", pixelShiftNote:"为防止烧屏，显示位置每隔几分钟自动移动数像素。",
     themeHeading:"设计", themeModern:"现代奢华", themeClassic:"经典铭牌", themeFelt:"台呢赌场风", themeChanged:"已更改设计", ioLockedNote:"🔒 导出 / 导入设置是付费功能。付费后可用（原型中可用上方开关解锁）。",
+    voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声",
     protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"🔒 付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"🔒 添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", lockedToast:"付费功能", confirmRestore:"要将预设恢复为初始内容吗？已编辑的预设将被覆盖。", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（长按解锁）", displayUnlocked:"显示已解锁", unlockHint:"长按即可解锁",
     setSwitch:"切换组合", setsEdit:"编辑组合",
     cards:"卡片", settings:"设置", rotateTitle:"旋转显示",
@@ -1801,12 +1829,11 @@ function buildSlot(){
   wrap.innerHTML =
     '<div class="plate">' +
     '<div class="frame"></div>' +
-    '<span class="corner tl">\u25c6</span><span class="corner tr">\u25c6</span>' +
-    '<span class="corner bl">\u25c6</span><span class="corner br">\u25c6</span>' +
-    '<div class="logomark"><img alt=""></div>' +
+    '<span class="corner tl">\u2660</span><span class="corner tr red">\u2665</span>' +
+    '<span class="corner bl red">\u2666</span><span class="corner br">\u2663</span>' +
     '<div class="stamp" style="display:none">NEXT GAME</div>' +
     '<div class="abbr"></div>' +
-    '<div class="rule"><span>\u25c6</span></div>' +
+    '<div class="rule"><span>\u2660</span></div>' +
     '<div class="fullname"></div>' +
     '<div class="styleline"></div>' +
     '<div class="noteline" style="display:none"></div>' +
@@ -1815,9 +1842,6 @@ function buildSlot(){
     '</div>';
   wrap._plate = wrap.querySelector(".plate");
   wrap._stamp = wrap.querySelector(".stamp");
-  wrap._logo = wrap.querySelector(".logomark");
-  wrap._logoImg = wrap.querySelector(".logomark img");
-  wrap._logoSrc = "";
   wrap._abbr = wrap.querySelector(".abbr");
   wrap._name = wrap.querySelector(".fullname");
   wrap._style = wrap.querySelector(".styleline");
@@ -1860,7 +1884,6 @@ function fitSize(text, baseSize, maxWidth, font, spacingEm){
 }
 function updateSlot(wrap, card, isCurrent){
   const showNote = !!(card.noteShow && card.note);
-  const logo = effectiveLogo();
   const styleText = [GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]]
     .filter(Boolean).join(" \u00b7 ").toUpperCase();
   /* One line each for abbreviation and full name: shrink by measured
@@ -1869,15 +1892,13 @@ function updateSlot(wrap, card, isCurrent){
      few percent narrower than the rendered serif (weight synthesis),
      which used to clip the last letters instead of ellipsising. */
   let abbrSize = fitSize(card.abbr,
-    cardH * ((logo ? 0.25 : 0.34) - (showNote ? 0.03 : 0)), cardW * 0.75,
+    cardH * (0.34 - (showNote ? 0.03 : 0)), cardW * 0.75,
     "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06);
   let nameSize = Math.max(10.5, fitSize(card.name, cardH * 0.105, cardW * 0.76,
     "italic 600 {s}px 'MGC Serif', 'Hiragino Mincho ProN', serif", 0.06));
   let styleSize = Math.max(11, fitSize(styleText, Math.max(13, cardH * 0.068),
     cardW * 0.76, "700 {s}px 'MGC Display', serif", 0.20));
   let noteSize = Math.max(12, cardH * 0.062);
-  let logoSize = logo ? Math.max(40, Math.min(74, cardH * 0.21)) : 0;
-  const logoGap = logo ? Math.max(4, cardH * 0.018) : 0;
   /* Note wraps to at most two centred lines when long. */
   const noteLines = showNote
     ? Math.min(2, Math.max(1, Math.ceil(
@@ -1885,7 +1906,7 @@ function updateSlot(wrap, card, isCurrent){
         / (cardW * 0.84))))
     : 0;
   if (noteLines > 1) noteSize = Math.max(10.5, cardH * 0.052);
-  /* Height budget: the whole stack (logo row + type + note) must fit
+  /* Height budget: the whole stack (type + note) must fit
      the plate's content box, with a reserved band at the bottom for
      the SPLIT POT badge. If it does not fit, scale every size down
      together — nothing overlaps, nothing is clipped. */
@@ -1893,19 +1914,16 @@ function updateSlot(wrap, card, isCurrent){
      ~26px badge height); reserve 58px so a two-line note keeps a
      clear gap above it. */
   const splitReserve = card.split ? 58 : 0;
-  const fixedH = logoGap + cardW * 0.028 + 13
+  const fixedH = cardW * 0.028 + 13
     + (styleText ? cardW * 0.014 : 0) + (showNote ? cardW * 0.011 : 0);
-  const scalableH = logoSize + abbrSize * 1.02 + nameSize * 1.15
+  const scalableH = abbrSize * 1.02 + nameSize * 1.15
     + (styleText ? styleSize * 1.25 : 0) + noteLines * noteSize * 1.25;
   /* Hole-card icons sit top-left. A short abbreviation at full size
      (STUD) can reach them horizontally while the centred stack's
      top is still above the icons' bottom edge, so shift the stack
      down by exactly the intrusion (paddingTop moves a centred stack
-     half its value). Judge intrusion with the budget-scaled sizes:
-     a wide logo beside 10 hole cards looks intruding before scaling
-     but clears once scaled, and an uncapped shift there used to
-     push the stack into the SPLIT POT badge. The shift is also
-     capped so the scaled stack always still fits the plate. */
+     half its value). Judge intrusion with the budget-scaled sizes,
+     and cap the shift so the scaled stack always still fits. */
   const hole = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
   const inner0 = cardH - cardW * 0.06 - splitReserve;
   const scaleFor = innerH => (fixedH + scalableH > innerH && scalableH > 0)
@@ -1915,9 +1933,7 @@ function updateSlot(wrap, card, isCurrent){
     const k0 = scaleFor(inner0);
     const miniH = Math.max(18, cardH * 0.098), miniW = miniH * 0.72;
     const holeRight = 52 + miniW + (hole - 1) * miniW * 0.58;
-    const firstRowW = logo
-      ? Math.max(32, logoSize * k0) * logoShape(logo.shape).aspect
-      : textWidth100(card.abbr,
+    const firstRowW = textWidth100(card.abbr,
           "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06)
           * abbrSize * k0 / 100;
     const stackH = fixedH + scalableH * k0;
@@ -1930,32 +1946,21 @@ function updateSlot(wrap, card, isCurrent){
   }
   const k = scaleFor(inner0 - holePad);
   if (k < 1) {
-    logoSize = logo ? Math.max(32, logoSize * k) : 0;
     abbrSize *= k;
     nameSize = Math.max(10, nameSize * k);
     styleSize = Math.max(10.5, styleSize * k);
     noteSize = Math.max(10, noteSize * k);
   }
   const showStamp = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
-  const logoKey = logo ? logo.shape + ":" + (logo.ver || 0) + ":" + logo.src.length : "";
   const key = [card.id, card.abbr, card.name, card.gameStyle, card.limitStyle, lang(), S.theme,
                showNote ? card.note : "", card.ink, hole,
-               card.split ? 1 : 0, logoKey,
+               card.split ? 1 : 0,
                Math.round(cardW), Math.round(cardH), showStamp ? 1 : 0].join("|");
   if (wrap._key === key) return;
   wrap._key = key;
   wrap._plate.style.color = card.ink;
-  /* shop/club logo crest: update src/style in place only (no rebuild) */
   wrap._plate.style.paddingBottom = splitReserve ? splitReserve + "px" : "";
   wrap._plate.style.paddingTop = holePad ? (cardW * 0.03 + holePad) + "px" : "";
-  if (logo) {
-    wrap._logo.style.display = "block";
-    wrap._logo.style.marginBottom = Math.round(logoGap) + "px";
-    if (wrap._logoSrc !== logo.src) { wrap._logoSrc = logo.src; wrap._logoImg.src = logo.src; }
-    applyLogoStyle(wrap._logoImg, logo.shape, Math.round(logoSize));
-  } else {
-    wrap._logo.style.display = "none";
-  }
   setText(wrap._abbr, card.abbr);
   wrap._abbr.style.fontSize = abbrSize + "px";
   setText(wrap._name, card.name);
@@ -2026,7 +2031,20 @@ function renderCarousel(){
   track.style.transform = offset ? "translate3d(" + offset + "px,0,0)" : "none";
 }
 let tabsKey = "", dotsKey = -1;
+let crestKey = "";
+function renderLogoCrest(){
+  const logo = effectiveLogo();
+  const key = logo ? logo.shape + ":" + (logo.ver || 0) + ":" + logo.src.length : "";
+  if (key === crestKey) return;
+  crestKey = key;
+  const box = $("logoCrest"), img = box.querySelector("img");
+  if (!logo) { box.style.display = "none"; return; }
+  if (img.getAttribute("src") !== logo.src) img.src = logo.src;
+  applyLogoStyle(img, logo.shape, 38);
+  box.style.display = "block";
+}
 function renderMeta(){
+  renderLogoCrest();
   const set = currentSet();
   const items = setItems();
   clampIndex();
@@ -2073,6 +2091,104 @@ function renderMeta(){
 }
 function renderAll(){ renderCarousel(); renderMeta(); }
 
+/* ===== Voice announcements (Web Speech API) =====
+   Dealer-style fixed phrases only — no game names: "Game change"
+   on a game switch, "Next hand" as the hand count rises, and
+   "Next game" when the hands-per-game target is reached. Phrase
+   follows the UI language. Voice gender is picked from the device
+   voices by name where possible, with a pitch shift as fallback.
+   Short and quiet so it does not disturb the table. */
+const VOICE_PHRASES = {
+  ja:{gameChange:"ゲームチェンジ", nextHand:"ネクストハンド", nextGame:"ネクストゲーム"},
+  en:{gameChange:"Game change", nextHand:"Next hand", nextGame:"Next game"},
+  es:{gameChange:"Cambio de juego", nextHand:"Siguiente mano", nextGame:"Siguiente juego"},
+  pt:{gameChange:"Mudança de jogo", nextHand:"Próxima mão", nextGame:"Próximo jogo"},
+  ko:{gameChange:"게임 체인지", nextHand:"넥스트 핸드", nextGame:"넥스트 게임"},
+  zh:{gameChange:"换游戏", nextHand:"下一手", nextGame:"下一个游戏"}
+};
+const VOICE_LANG_TAG = {ja:"ja-JP", en:"en-US", es:"es-ES", pt:"pt-BR", ko:"ko-KR", zh:"zh-CN"};
+const VOICE_NAME_HINTS = {
+  female:["female","woman","kyoko","samantha","karen","moira","tessa","veena","fiona",
+          "zira","aria","jenny","monica","mónica","paulina","luciana","joana","yuna",
+          "ting-ting","tingting","mei-jia","meijia","sin-ji","sinji"],
+  male:["male","man","otoya","hattori","daniel","alex","fred","david","guy",
+        "christopher","jorge","diego","felipe","li-mu","limu"]
+};
+let cachedVoices = [];
+function refreshVoices(){
+  try { cachedVoices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+  catch(e){ cachedVoices = []; }
+}
+if (window.speechSynthesis && speechSynthesis.addEventListener)
+  speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+refreshVoices();
+function pickVoice(langCode){
+  if (!cachedVoices.length) refreshVoices();
+  const prefix = (VOICE_LANG_TAG[langCode] || "en-US").split("-")[0];
+  let pool = cachedVoices.filter(v =>
+    String(v.lang || "").replace("_", "-").toLowerCase().indexOf(prefix) === 0);
+  if (!pool.length) pool = cachedVoices;
+  const hints = VOICE_NAME_HINTS[S.voiceGender] || [];
+  const hit = pool.find(v => {
+    const name = String(v.name || "").toLowerCase();
+    return hints.some(h =>
+      new RegExp("(^|[^a-z])" + h.replace(/-/g, "\\-") + "([^a-z]|$)").test(name));
+  });
+  return { voice: hit || pool[0] || null, matched: !!hit };
+}
+function speak(text, langCode){
+  if (!S.voiceOn || !window.speechSynthesis || !text) return;
+  const picked = pickVoice(langCode);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = VOICE_LANG_TAG[langCode] || "en-US";
+  if (picked.voice) u.voice = picked.voice;
+  u.rate = 0.95;
+  u.volume = 0.9;
+  /* No recognisable gendered voice on this device: shift pitch so
+     the male/female choice still makes an audible difference. */
+  u.pitch = picked.matched ? 1 : (S.voiceGender === "male" ? 0.8 : 1.1);
+  speechSynthesis.speak(u);
+}
+function announce(phraseKey){
+  if (!S.voiceOn || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); } catch(e){}
+  speak((VOICE_PHRASES[lang()] || VOICE_PHRASES.en)[phraseKey], lang());
+}
+function announceGameChange(){ announce("gameChange"); }
+function announceHandProgress(){
+  if (S.targetHands > 0 && S.handCount === S.targetHands) announce("nextGame");
+  else announce("nextHand");
+}
+/* iOS only lets speech start from a user gesture: prime it silently
+   on the first tap so later calls (e.g. after a swipe animation)
+   are allowed to speak. */
+let voicePrimed = false;
+document.addEventListener("pointerdown", () => {
+  if (voicePrimed || !S.voiceOn || !window.speechSynthesis) return;
+  voicePrimed = true;
+  refreshVoices();
+  try {
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}, { passive:true });
+document.querySelectorAll("[data-voice]").forEach(b =>
+  b.addEventListener("click", () => {
+    const on = b.getAttribute("data-voice") === "on";
+    if (on === S.voiceOn) { if (on) announceGameChange(); return; }
+    S.voiceOn = on; save(); renderSettings();
+    toast(t(on ? "voiceOnToast" : "voiceOffToast"));
+    if (on) announceGameChange(); // sample so the choice is audible
+    else if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch(e){} }
+  }));
+document.querySelectorAll("[data-voice-gender]").forEach(b =>
+  b.addEventListener("click", () => {
+    S.voiceGender = b.getAttribute("data-voice-gender"); save(); renderSettings();
+    toast(t(S.voiceGender === "male" ? "voiceMaleToast" : "voiceFemaleToast"));
+    if (S.voiceOn) announceGameChange(); // sample in the new voice
+  }));
+
 /* ===== Carousel motion (spring, no flicker on commit) ===== */
 let anim = null; // {raf}
 function cancelAnim(){ if (anim) { cancelAnimationFrame(anim.raf); anim = null; } }
@@ -2103,12 +2219,14 @@ function springTo(target, velocity, onDone){
 function commitMove(delta, targetIndex){
   const items = setItems();
   if (!items.length) return;
+  const prevIndex = S.index;
   storeHandCount();
   if (typeof targetIndex === "number") S.index = targetIndex;
   else S.index = S.index + delta;
   clampIndex();
   syncHandCount();
   save();
+  if (S.index !== prevIndex) announceGameChange();
 }
 function moveBy(delta){
   const items = setItems();
@@ -2178,6 +2296,7 @@ document.addEventListener("keydown", e => {
 /* hand counter */
 $("counter").addEventListener("click", () => {
   S.handCount = Math.min(999, S.handCount + 1); storeHandCount(); save(); renderMeta(); renderCarousel();
+  announceHandProgress();
 });
 $("counterMinus").addEventListener("click", e => {
   e.stopPropagation();   // don't let the tap also count as +1 on the plate
@@ -2288,6 +2407,7 @@ function renderSetList(){
       S.currentSetId = set.id; S.index = 0; syncHandCount(); save();
       offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
       toast(t("switchedSet", {name:set.name}));
+      announceGameChange();
     });
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.textContent = t("edit");
@@ -2572,6 +2692,10 @@ function renderSettings(){
     b.classList.toggle("sel", b.getAttribute("data-theme-choice") === S.theme));
   document.querySelectorAll("[data-mode]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-mode") === S.displayMode));
+  document.querySelectorAll("[data-voice]").forEach(b =>
+    b.classList.toggle("sel", (b.getAttribute("data-voice") === "on") === S.voiceOn));
+  document.querySelectorAll("[data-voice-gender]").forEach(b =>
+    b.classList.toggle("sel", b.getAttribute("data-voice-gender") === S.voiceGender));
   document.querySelectorAll("[data-autodim]").forEach(b =>
     b.classList.toggle("sel", parseInt(b.getAttribute("data-autodim"),10) === S.autoDimMin));
   document.querySelectorAll("[data-wake]").forEach(b =>
