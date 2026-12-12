@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ミックスゲーム カード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0b2e22; }
+  body { font-family:"EB Garamond","Hiragino Mincho ProN","Yu Mincho",serif; color:#f3ead8; }
+  button { font-family:inherit; cursor:pointer; }
+  #stage {
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% 38%, rgba(255,244,214,.10), rgba(0,0,0,0) 55%),
+      radial-gradient(140% 120% at 50% 50%, #17573d 0%, #0f4230 45%, #0a2f22 78%, #06231a 100%);
+  }
+  #stage::before {
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  }
+  #stage::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(90% 90% at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%);
+  }
+  #topbar { position:absolute; left:0; right:0; top:0; z-index:30; display:flex; align-items:center; gap:10px; padding:10px 14px; }
+  .tb-btn {
+    background:linear-gradient(180deg, rgba(243,234,216,.14), rgba(243,234,216,.05));
+    border:1px solid rgba(212,175,105,.55); color:#f3ead8; border-radius:999px;
+    padding:6px 14px; font-size:15px; letter-spacing:.08em;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px rgba(0,0,0,.35);
+  }
+  .tb-btn:active { transform:translateY(1px); }
+  #setNameBtn { font-family:Cinzel,"Hiragino Mincho ProN",serif; font-weight:700; }
+  #topbar .spacer { flex:1; }
+  #wakeStatus { font-size:12px; letter-spacing:.12em; color:rgba(243,234,216,.75); white-space:nowrap; }
+  #wakeStatus .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#8a8a7a; margin-right:5px; vertical-align:1px; }
+  #wakeStatus.on .dot { background:#e8c877; box-shadow:0 0 8px rgba(232,200,119,.9); }
+  #carousel { position:absolute; inset:0; z-index:10; touch-action:none; }
+  #track { position:absolute; inset:0; will-change:transform; }
+  .plate-wrap { position:absolute; top:50%; left:50%; transform:translate(-50%,-57%); }
+  .plate {
+    position:relative; width:100%; height:100%;
+    background:
+      radial-gradient(120% 100% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 50%),
+      linear-gradient(160deg, #f7efdb 0%, #f1e5cb 55%, #e7d7b4 100%);
+    border-radius:14px;
+    box-shadow:0 24px 44px rgba(0,0,0,.55), 0 6px 14px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 6px rgba(120,90,40,.25);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:4% 6%; text-align:center; overflow:hidden;
+  }
+  .plate::before {
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.35; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+  }
+  .plate .frame { position:absolute; inset:12px; border:2px solid currentColor; border-radius:9px; opacity:.75; pointer-events:none; }
+  .plate .frame::after { content:""; position:absolute; inset:4px; border:1px solid currentColor; border-radius:6px; opacity:.8; }
+  .plate .corner { position:absolute; font-size:15px; line-height:1; opacity:.8; }
+  .plate .corner.tl{top:20px;left:24px} .plate .corner.tr{top:20px;right:24px}
+  .plate .corner.bl{bottom:20px;left:24px} .plate .corner.br{bottom:20px;right:24px}
+  .plate .abbr {
+    font-family:Cinzel,"Hiragino Mincho ProN","Yu Mincho",serif; font-weight:900;
+    letter-spacing:.04em; line-height:1.02; white-space:nowrap;
+    text-shadow:0 1px 0 rgba(255,255,255,.65), 0 -1px 1px rgba(60,40,10,.35);
+  }
+  .plate .rule { display:flex; align-items:center; gap:12px; width:72%; margin:2.2% 0 1.6%; }
+  .plate .rule::before,.plate .rule::after { content:""; flex:1; height:1px; background:currentColor; opacity:.65; }
+  .plate .rule span { font-size:13px; }
+  .plate .fullname { font-style:italic; font-weight:600; letter-spacing:.06em; line-height:1.15; white-space:nowrap; }
+  .plate .structure {
+    margin-top:1.4%; font-family:Cinzel,serif; font-weight:700; letter-spacing:.42em; text-indent:.42em;
+    opacity:.85; white-space:nowrap;
+  }
+  .stamp {
+    position:absolute; right:6%; top:9%; z-index:5;
+    font-family:Cinzel,serif; font-weight:900; letter-spacing:.14em;
+    color:#a52a21; border:3px double #a52a21; border-radius:6px; padding:4px 12px;
+    transform:rotate(-9deg); opacity:.88; mix-blend-mode:multiply; pointer-events:none;
+  }
+  #counter {
+    position:absolute; right:18px; bottom:64px; z-index:25;
+    min-width:118px; padding:8px 16px 9px; border-radius:10px; text-align:center;
+    background:linear-gradient(165deg,#e9cf8f 0%,#c9a24f 38%,#a37c2e 62%,#d9b96a 100%);
+    border:1px solid #7d5f22; color:#3d2c0d; user-select:none; -webkit-user-select:none;
+    box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,246,214,.9), inset 0 -2px 5px rgba(90,64,16,.55);
+  }
+  #counter:active { transform:translateY(1px); }
+  #counter .rivet { position:absolute; width:7px; height:7px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff3cf, #9a742f 70%); box-shadow:inset 0 -1px 2px rgba(0,0,0,.5); }
+  #counter .rivet.a{left:6px;top:6px} #counter .rivet.b{right:6px;top:6px}
+  #counter .rivet.c{left:6px;bottom:6px} #counter .rivet.d{right:6px;bottom:6px}
+  #counter .label { font-family:Cinzel,serif; font-size:10px; font-weight:700; letter-spacing:.34em; text-indent:.34em; opacity:.85; }
+  #counter .num { font-family:Cinzel,serif; font-size:34px; font-weight:900; line-height:1.05; text-shadow:0 1px 0 rgba(255,246,214,.8); }
+  #counter .dots { display:flex; gap:5px; justify-content:center; margin-top:3px; min-height:8px; flex-wrap:wrap; }
+  #counter .dots i { width:8px; height:8px; border-radius:50%; border:1px solid rgba(61,44,13,.7); }
+  #counter .dots i.fill { background:#3d2c0d; }
+  #gameMeta {
+    position:absolute; left:18px; bottom:64px; z-index:25; color:rgba(243,234,216,.92);
+    font-family:Cinzel,serif; letter-spacing:.18em; font-size:14px; text-shadow:0 2px 6px rgba(0,0,0,.6);
+  }
+  #gameMeta .next { display:block; margin-top:3px; font-family:"EB Garamond",serif; font-style:italic;
+    letter-spacing:.05em; font-size:15px; color:rgba(243,234,216,.75); }
+  .nav-arrow {
+    position:absolute; top:50%; z-index:25; transform:translateY(-50%);
+    width:44px; height:72px; border:none; background:transparent; color:rgba(243,234,216,.85);
+    font-size:34px; text-shadow:0 2px 8px rgba(0,0,0,.7);
+  }
+  #prevBtn{left:2px} #nextBtn{right:2px}
+  #tabs {
+    position:absolute; left:0; right:0; bottom:0; z-index:30;
+    display:flex; gap:8px; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    overflow-x:auto; scrollbar-width:none;
+    background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.38));
+  }
+  #tabs::-webkit-scrollbar { display:none; }
+  .tab {
+    flex:0 0 auto; padding:7px 16px; border-radius:8px 8px 3px 3px;
+    background:linear-gradient(180deg,#e9dcbc,#d9c69a); color:#4a3a1c;
+    border:1px solid rgba(90,64,16,.6); border-bottom:none;
+    font-family:Cinzel,serif; font-weight:700; letter-spacing:.06em; font-size:15px;
+    box-shadow:0 -3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.7); opacity:.72;
+  }
+  .tab.active { opacity:1; background:linear-gradient(180deg,#fbf3dd,#f1e2bd); transform:translateY(-3px); }
+  .sheet { position:absolute; inset:0; z-index:50; display:none; background:rgba(4,20,14,.72); }
+  .sheet.open { display:block; }
+  .sheet .panel {
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(680px,92%); max-height:92%; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background:linear-gradient(165deg,#f8f0dc,#efe2c4); color:#3c2f16; border-radius:14px;
+    box-shadow:0 30px 60px rgba(0,0,0,.6); padding:20px 22px 24px;
+  }
+  .sheet h2 { font-family:Cinzel,serif; font-size:20px; letter-spacing:.14em; margin-bottom:4px; }
+  .sheet h3 { font-family:Cinzel,serif; font-size:14px; letter-spacing:.18em; margin:18px 0 8px; opacity:.85; }
+  .sheet .sub { font-style:italic; opacity:.75; margin-bottom:12px; }
+  .row { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid rgba(120,90,40,.35);
+    border-radius:9px; margin-bottom:7px; background:rgba(255,252,244,.55); }
+  .row .grow { flex:1; min-width:0; }
+  .row .title { font-weight:600; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .desc { font-size:13px; opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row.current { border-color:#a37c2e; box-shadow:inset 0 0 0 1px #a37c2e; }
+  .row.dragging { opacity:.55; }
+  .mini-btn {
+    border:1px solid rgba(120,90,40,.6); background:linear-gradient(180deg,#fffaf0,#f0e2c2);
+    color:#4a3a1c; border-radius:8px; padding:6px 11px; font-size:14px; flex:0 0 auto;
+  }
+  .mini-btn:active { transform:translateY(1px); }
+  .mini-btn.danger { color:#a52a21; border-color:rgba(165,42,33,.55); }
+  .mini-btn.primary { background:linear-gradient(180deg,#1d6a4c,#124c36); color:#f3ead8; border-color:#0d3a29; }
+  .mini-btn.sel { box-shadow:inset 0 0 0 2px #a37c2e; }
+  .handle { cursor:grab; padding:4px 6px; font-size:18px; opacity:.6; touch-action:none; flex:0 0 auto; }
+  .sheet input[type=text], .sheet input[type=number], .sheet select {
+    font-family:inherit; font-size:16px; padding:8px 10px; border:1px solid rgba(120,90,40,.55);
+    border-radius:8px; background:#fffdf6; color:#3c2f16; width:100%;
+  }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .form-grid label { font-size:13px; letter-spacing:.08em; display:block; margin-bottom:4px; opacity:.8; }
+  .sheet .actions { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .swatches { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; align-items:center; }
+  .swatch { width:34px; height:34px; border-radius:50%; border:2px solid rgba(0,0,0,.25); padding:0; }
+  .swatch.sel { border-color:#3c2f16; box-shadow:0 0 0 2px #f8f0dc, 0 0 0 4px #3c2f16; }
+  .close-x { position:absolute; right:14px; top:12px; border:none; background:transparent; font-size:24px; color:#6b5626; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="carousel"><div id="track"></div></div>
+  <div id="topbar">
+    <button class="tb-btn" id="setNameBtn" title="セット切替">HORSE</button>
+    <button class="tb-btn" id="setsBtn">セット編集</button>
+    <button class="tb-btn" id="cardsBtn">カード</button>
+    <div class="spacer"></div>
+    <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
+    <button class="tb-btn" id="rotateBtn" title="表示回転">⟳</button>
+    <button class="tb-btn" id="settingsBtn">設定</button>
+  </div>
+  <button class="nav-arrow" id="prevBtn" aria-label="前のゲーム">‹</button>
+  <button class="nav-arrow" id="nextBtn" aria-label="次のゲーム">›</button>
+  <div id="gameMeta"><span id="gameNo">GAME No. 1</span><span class="next" id="nextName"></span></div>
+  <div id="counter" role="button" aria-label="ハンド数カウント">
+    <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
+    <div class="label">HANDS</div>
+    <div class="num" id="handNum">0</div>
+    <div class="dots" id="handDots"></div>
+  </div>
+  <div id="tabs"></div>
+  <div class="sheet" id="setsSheet"><div class="panel">
+    <button class="close-x" data-close="setsSheet">×</button>
+    <h2>SETS</h2><div class="sub">セットの選択・作成・編集</div>
+    <div id="setList"></div>
+    <div class="actions">
+      <button class="mini-btn primary" id="newSetBtn">＋ 新規セット</button>
+      <button class="mini-btn" id="restoreBtn">プリセットを復元</button>
+    </div>
+    <div id="setEditor"></div>
+  </div></div>
+  <div class="sheet" id="cardsSheet"><div class="panel">
+    <button class="close-x" data-close="cardsSheet">×</button>
+    <h2>GAME CARDS</h2><div class="sub">カードの新規作成・編集</div>
+    <div id="cardList"></div>
+    <div class="actions"><button class="mini-btn primary" id="newCardBtn">＋ 新規カード</button></div>
+    <div id="cardEditor"></div>
+  </div></div>
+  <div class="sheet" id="settingsSheet"><div class="panel">
+    <button class="close-x" data-close="settingsSheet">×</button>
+    <h2>SETTINGS</h2><div class="sub">表示とカウントの設定</div>
+    <h3>1ゲームのハンド数目安（0で無効）</h3>
+    <input type="number" id="targetHandsInput" min="0" max="99" step="1">
+    <h3>表示回転</h3>
+    <div class="actions" style="margin-top:0">
+      <button class="mini-btn" data-rot="cw">横向き（右回転）</button>
+      <button class="mini-btn" data-rot="ccw">横向き（左回転）</button>
+      <button class="mini-btn" data-rot="portrait">縦向き</button>
+    </div>
+    <h3>カウント</h3>
+    <div class="actions" style="margin-top:0">
+      <button class="mini-btn" id="handMinusBtn">ハンド −1</button>
+      <button class="mini-btn" id="resetCountBtn">カウントをリセット</button>
+    </div>
+    <p class="sub" id="wakeNote" style="margin-top:16px"></p>
+  </div></div>
+</div>
+<script>
+"use strict";
+/* ===== Default data ===== */
+const INKS = ["#27364f","#6d1f1a","#1e4d3a","#4a2c5a","#7a4a12","#173f4d","#5c1f33","#333333"];
+function C(id,abbr,name,structure,ink){return{id,abbr,name,structure,ink};}
+const DEFAULT_CARDS = [
+  C("nlhe","NLHE","No Limit Hold'em","NO LIMIT","#27364f"),
+  C("lhe","LHE","Limit Hold'em","FIXED LIMIT","#27364f"),
+  C("o8","O8","Omaha Hi-Lo 8 or Better","FIXED LIMIT","#6d1f1a"),
+  C("razz","RAZZ","Razz","FIXED LIMIT","#1e4d3a"),
+  C("stud","STUD","Seven Card Stud","FIXED LIMIT","#4a2c5a"),
+  C("stud8","STUD 8","Seven Card Stud Hi-Lo","FIXED LIMIT","#4a2c5a"),
+  C("plo","PLO","Pot Limit Omaha","POT LIMIT","#7a4a12"),
+  C("plo8","PLO8","Pot Limit Omaha Hi-Lo","POT LIMIT","#7a4a12"),
+  C("nlo8","NLO8","No Limit Omaha Hi-Lo","NO LIMIT","#6d1f1a"),
+  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo)","POT LIMIT","#173f4d"),
+  C("td27","2-7 TD","2-7 Triple Draw","FIXED LIMIT","#173f4d"),
+  C("sd27","NL 2-7 SD","No Limit 2-7 Single Draw","NO LIMIT","#173f4d"),
+  C("badugi","BADUGI","Badugi","FIXED LIMIT","#5c1f33"),
+  C("badeucey","BADEUCEY","Badeucey","FIXED LIMIT","#5c1f33"),
+  C("badacey","BADACEY","Badacey","FIXED LIMIT","#5c1f33"),
+  C("a5td","A-5 TD","A-5 Triple Draw","FIXED LIMIT","#1e4d3a"),
+  C("drawmaha","DRAWMAHA","Drawmaha","POT LIMIT","#333333"),
+  C("cd5","5CD","Five Card Draw","NO LIMIT","#333333"),
+  C("plo5","PLO5","5-Card Pot Limit Omaha","POT LIMIT","#7a4a12"),
+  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo)","FIXED LIMIT","#6d1f1a")
+];
+function presetSets(){
+  return [
+    {id:"set-horse", name:"HORSE", preset:true, items:["lhe","o8","razz","stud","stud8"]},
+    {id:"set-torse", name:"ToRSE", preset:true, items:["td27","o8","razz","stud","stud8"]},
+    {id:"set-8game", name:"8-Game", preset:true, items:["td27","lhe","o8","razz","stud","stud8","nlhe","plo"]},
+    {id:"set-10game", name:"10-Game", preset:true, items:["td27","lhe","o8","razz","stud","stud8","nlhe","plo","sd27","badugi"]}
+  ];
+}
+const LS_KEY = "mixGameCard.v1";
+let uidSeq = Date.now();
+function uid(p){ return p + "-" + (++uidSeq).toString(36); }
+function defaultState(){
+  return {
+    cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+    sets: presetSets(),
+    currentSetId: "set-horse",
+    index: 0, handCount: 0, gameNo: 1,
+    targetHands: 0, rotation: "cw"
+  };
+}
+let S = loadState();
+function loadState(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return defaultState();
+    const s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.cards) || !Array.isArray(s.sets) || !s.sets.length) return defaultState();
+    return Object.assign(defaultState(), s);
+  } catch(e){ return defaultState(); }
+}
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){} }
+function cardById(id){ return S.cards.find(c => c.id === id) || null; }
+function currentSet(){
+  return S.sets.find(s => s.id === S.currentSetId) || S.sets[0];
+}
+function setItems(){
+  const set = currentSet();
+  return set.items.map(cardById).filter(Boolean);
+}
+function clampIndex(){
+  const n = setItems().length;
+  if (n === 0) { S.index = 0; return; }
+  S.index = ((S.index % n) + n) % n;
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, m =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+const $ = id => document.getElementById(id);
+const stage = $("stage"), track = $("track");
+
+/* ===== Layout / rotation ===== */
+let stageW = 0, stageH = 0, cardW = 0, cardH = 0, step = 0, rotated = null; // null | "cw" | "ccw"
+function applyLayout(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const landscape = vw > vh;
+  if (landscape || S.rotation === "portrait") {
+    rotated = null; stageW = vw; stageH = vh;
+    stage.style.transform = "translate(-50%,-50%)";
+  } else if (S.rotation === "ccw") {
+    rotated = "ccw"; stageW = vh; stageH = vw;
+    stage.style.transform = "translate(-50%,-50%) rotate(-90deg)";
+  } else {
+    rotated = "cw"; stageW = vh; stageH = vw;
+    stage.style.transform = "translate(-50%,-50%) rotate(90deg)";
+  }
+  stage.style.width = stageW + "px";
+  stage.style.height = stageH + "px";
+  cardW = Math.min(stageW * 0.80, stageH * 2.05);
+  cardH = Math.min(stageH * 0.66, cardW * 0.62);
+  step = cardW + Math.max(18, stageW * 0.035);
+  renderCarousel();
+}
+/* physical pointer delta -> content delta */
+function toContent(dx, dy){
+  if (rotated === "cw")  return { x: dy,  y: -dx };
+  if (rotated === "ccw") return { x: -dy, y: dx };
+  return { x: dx, y: dy };
+}
+
+/* ===== Rendering ===== */
+let offset = 0; // carousel track offset in px (content coords)
+function plateHTML(card, isCurrent){
+  const abbrSize = Math.min(cardH * 0.34, (cardW * 0.86) / Math.max(2.2, card.abbr.length * 0.72));
+  const nameSize = Math.max(15, Math.min(cardH * 0.105, (cardW * 0.84) / Math.max(8, card.name.length * 0.46)));
+  const structSize = Math.max(11, cardH * 0.052);
+  const stamp = (isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands)
+    ? '<div class="stamp" style="font-size:' + Math.max(15, cardH*0.07) + 'px">NEXT GAME</div>' : "";
+  return '<div class="plate" style="color:' + esc(card.ink) + '">' +
+    '<div class="frame"></div>' +
+    '<span class="corner tl">◆</span><span class="corner tr">◆</span>' +
+    '<span class="corner bl">◆</span><span class="corner br">◆</span>' + stamp +
+    '<div class="abbr" style="font-size:' + abbrSize + 'px">' + esc(card.abbr) + '</div>' +
+    '<div class="rule"><span>◆</span></div>' +
+    '<div class="fullname" style="font-size:' + nameSize + 'px">' + esc(card.name) + '</div>' +
+    (card.structure ? '<div class="structure" style="font-size:' + structSize + 'px">' + esc(card.structure) + '</div>' : "") +
+    '</div>';
+}
+function renderCarousel(){
+  clampIndex();
+  const items = setItems();
+  track.innerHTML = "";
+  if (!items.length) {
+    track.innerHTML = '<div class="plate-wrap" style="width:' + cardW + 'px;height:' + cardH + 'px">' +
+      plateHTML({abbr:"—",name:"セットにゲームを追加してください",structure:"",ink:"#333333"}, false) + "</div>";
+    track.style.transform = "translateX(0px)";
+    return;
+  }
+  const n = items.length;
+  for (let slot = -1; slot <= 1; slot++) {
+    if (n === 1 && slot !== 0) continue;
+    const card = items[((S.index + slot) % n + n) % n];
+    const wrap = document.createElement("div");
+    wrap.className = "plate-wrap";
+    wrap.style.width = cardW + "px";
+    wrap.style.height = cardH + "px";
+    wrap.style.marginLeft = (slot * step) + "px";
+    if (slot !== 0) wrap.style.opacity = "0.92";
+    wrap.innerHTML = plateHTML(card, slot === 0);
+    track.appendChild(wrap);
+  }
+  track.style.transform = "translateX(" + offset + "px)";
+}
+function renderMeta(){
+  const set = currentSet();
+  const items = setItems();
+  clampIndex();
+  $("setNameBtn").textContent = set.name;
+  $("gameNo").textContent = "GAME No. " + S.gameNo + (items.length ? "　·　" + (S.index + 1) + " / " + items.length : "");
+  const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
+  $("nextName").textContent = next ? "Next: " + next.abbr + " — " + next.name : "";
+  $("handNum").textContent = S.handCount;
+  const dots = $("handDots");
+  dots.innerHTML = "";
+  if (S.targetHands > 0) {
+    const show = Math.min(S.targetHands, 20);
+    for (let i = 0; i < show; i++) {
+      const d = document.createElement("i");
+      if (i < S.handCount) d.className = "fill";
+      dots.appendChild(d);
+    }
+  }
+  const tabs = $("tabs");
+  tabs.innerHTML = "";
+  items.forEach((card, i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === S.index ? " active" : "");
+    b.textContent = card.abbr;
+    b.addEventListener("click", () => goTo(i));
+    tabs.appendChild(b);
+  });
+  const active = tabs.querySelector(".tab.active");
+  if (active) active.scrollIntoView({ block:"nearest", inline:"center", behavior:"smooth" });
+}
+function renderAll(){ renderCarousel(); renderMeta(); }
+
+/* ===== Carousel motion (spring, no flicker on commit) ===== */
+let anim = null; // {raf}
+function cancelAnim(){ if (anim) { cancelAnimationFrame(anim.raf); anim = null; } }
+function setOffset(x){ offset = x; track.style.transform = "translateX(" + x + "px)"; }
+function springTo(target, velocity, onDone){
+  cancelAnim();
+  const omega = 19, zeta = 0.86;
+  let x = offset, v = velocity || 0, last = performance.now();
+  const frame = now => {
+    const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    const a = -omega * omega * (x - target) - 2 * zeta * omega * v;
+    v += a * dt; x += v * dt;
+    if (Math.abs(x - target) < 0.6 && Math.abs(v) < 14) {
+      anim = null;
+      /* Commit index change and reset offset in the SAME frame, before paint,
+         so the previous card never flashes after the snap. */
+      if (onDone) onDone();
+      setOffset(0);
+      renderAll();
+      return;
+    }
+    setOffset(x);
+    anim = { raf: requestAnimationFrame(frame) };
+  };
+  anim = { raf: requestAnimationFrame(frame) };
+}
+function commitMove(delta, targetIndex){
+  const items = setItems();
+  if (!items.length) return;
+  if (typeof targetIndex === "number") S.index = targetIndex;
+  else S.index = S.index + delta;
+  clampIndex();
+  S.handCount = 0;
+  S.gameNo += 1;
+  save();
+}
+function moveBy(delta){
+  const items = setItems();
+  if (items.length < 2) { springTo(0, 0, null); return; }
+  springTo(-delta * step, -delta * step * 3.2, () => commitMove(delta));
+}
+function goTo(i){
+  const items = setItems();
+  if (!items.length || i === S.index) return;
+  const n = items.length;
+  let diff = ((i - S.index) % n + n) % n;
+  const dir = diff <= n / 2 ? 1 : -1;
+  springTo(-dir * step, -dir * step * 3.2, () => commitMove(0, i));
+}
+$("prevBtn").addEventListener("click", () => moveBy(-1));
+$("nextBtn").addEventListener("click", () => moveBy(1));
+
+/* swipe / flick */
+let drag = null;
+const carousel = $("carousel");
+carousel.addEventListener("pointerdown", e => {
+  cancelAnim();
+  drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, lastT:performance.now(),
+           v:0, dx:0, moved:false, samples:[{x:0, t:performance.now()}] };
+  try { carousel.setPointerCapture(e.pointerId); } catch(err){}
+});
+carousel.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const now = performance.now();
+  const total = toContent(e.clientX - drag.sx, e.clientY - drag.sy);
+  drag.samples.push({ x: total.x, t: now });
+  while (drag.samples.length > 2 && now - drag.samples[0].t > 110) drag.samples.shift();
+  const first = drag.samples[0], span = (now - first.t) / 1000;
+  drag.v = span > 0.02 ? (total.x - first.x) / span : 0;
+  drag.lastT = now;
+  drag.dx = total.x;
+  if (Math.abs(total.x) > 6) drag.moved = true;
+  let x = total.x;
+  const items = setItems();
+  if (items.length < 2) x = x * 0.32;                       // rubber band: single game
+  else if (Math.abs(x) > step) x = Math.sign(x) * (step + (Math.abs(x) - step) * 0.35);
+  setOffset(x);
+});
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  /* finger held still before release = no fling */
+  const v = (performance.now() - drag.lastT > 90) ? 0 : Math.max(-4000, Math.min(4000, drag.v));
+  const dx = drag.dx;
+  drag = null;
+  const items = setItems();
+  if (items.length < 2) { springTo(0, v, null); return; }
+  const projected = offset + v * 0.18;
+  let delta = 0;
+  if (projected < -step * 0.32 || (dx < -24 && v < -650)) delta = 1;       // swipe left = next
+  else if (projected > step * 0.32 || (dx > 24 && v > 650)) delta = -1;    // swipe right = prev
+  if (delta === 0) springTo(0, v, null);
+  else springTo(-delta * step, v, () => commitMove(delta));
+}
+carousel.addEventListener("pointerup", endDrag);
+carousel.addEventListener("pointercancel", endDrag);
+document.addEventListener("keydown", e => {
+  if (document.querySelector(".sheet.open")) return;
+  if (e.key === "ArrowRight") moveBy(1);
+  if (e.key === "ArrowLeft") moveBy(-1);
+});
+
+/* hand counter */
+$("counter").addEventListener("click", () => {
+  S.handCount += 1; save(); renderMeta(); renderCarousel();
+});
+
+/* ===== Sheets: common ===== */
+function openSheet(id){ $(id).classList.add("open"); }
+function closeSheet(id){ $(id).classList.remove("open"); }
+document.querySelectorAll("[data-close]").forEach(b =>
+  b.addEventListener("click", () => closeSheet(b.getAttribute("data-close"))));
+document.querySelectorAll(".sheet").forEach(sh =>
+  sh.addEventListener("click", e => { if (e.target === sh) sh.classList.remove("open"); }));
+$("setNameBtn").addEventListener("click", () => { renderSetList(); openSheet("setsSheet"); });
+$("setsBtn").addEventListener("click", () => { renderSetList(); openSheet("setsSheet"); });
+$("cardsBtn").addEventListener("click", () => { renderCardList(); openSheet("cardsSheet"); });
+$("settingsBtn").addEventListener("click", () => { renderSettings(); openSheet("settingsSheet"); });
+
+/* ===== Sets ===== */
+let editingSetId = null;
+function renderSetList(){
+  const box = $("setList"); box.innerHTML = "";
+  S.sets.forEach(set => {
+    const row = document.createElement("div");
+    row.className = "row" + (set.id === S.currentSetId ? " current" : "");
+    const names = set.items.map(id => { const c = cardById(id); return c ? c.abbr : "?"; }).join(" · ");
+    row.innerHTML = '<div class="grow"><div class="title">' + esc(set.name) + (set.preset ? "" : "（カスタム）") +
+      '</div><div class="desc">' + esc(names || "ゲームなし") + "</div></div>";
+    const use = document.createElement("button");
+    use.className = "mini-btn" + (set.id === S.currentSetId ? " primary" : "");
+    use.textContent = set.id === S.currentSetId ? "使用中" : "使う";
+    use.addEventListener("click", () => {
+      S.currentSetId = set.id; S.index = 0; S.handCount = 0; save();
+      offset = 0; renderAll(); renderSetList();
+    });
+    const edit = document.createElement("button");
+    edit.className = "mini-btn"; edit.textContent = "編集";
+    edit.addEventListener("click", () => { editingSetId = set.id; renderSetEditor(); });
+    const dup = document.createElement("button");
+    dup.className = "mini-btn"; dup.textContent = "複製";
+    dup.addEventListener("click", () => {
+      const copy = { id: uid("set"), name: set.name + " コピー", preset:false, items: set.items.slice() };
+      S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
+    });
+    row.append(use, edit, dup);
+    if (S.sets.length > 1) {
+      const del = document.createElement("button");
+      del.className = "mini-btn danger"; del.textContent = "削除";
+      del.addEventListener("click", () => {
+        if (!confirm("セット「" + set.name + "」を削除しますか？")) return;
+        S.sets = S.sets.filter(s => s.id !== set.id);
+        if (S.currentSetId === set.id) { S.currentSetId = S.sets[0].id; S.index = 0; S.handCount = 0; }
+        if (editingSetId === set.id) editingSetId = null;
+        save(); offset = 0; renderAll(); renderSetList(); renderSetEditor();
+      });
+      row.appendChild(del);
+    }
+    box.appendChild(row);
+  });
+}
+$("newSetBtn").addEventListener("click", () => {
+  const set = { id: uid("set"), name: "マイセット", preset:false, items: [] };
+  S.sets.push(set); save(); editingSetId = set.id;
+  renderSetList(); renderSetEditor();
+});
+$("restoreBtn").addEventListener("click", () => {
+  const presets = presetSets();
+  presets.forEach(p => {
+    const i = S.sets.findIndex(s => s.id === p.id);
+    if (i >= 0) S.sets[i] = p; else S.sets.push(p);
+  });
+  DEFAULT_CARDS.forEach(dc => { if (!cardById(dc.id)) S.cards.push(JSON.parse(JSON.stringify(dc))); });
+  save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
+});
+function renderSetEditor(){
+  const box = $("setEditor");
+  const set = S.sets.find(s => s.id === editingSetId);
+  if (!set) { box.innerHTML = ""; return; }
+  box.innerHTML = "<h3>セット編集</h3>" +
+    '<label style="font-size:13px;opacity:.8">セット名</label>' +
+    '<input type="text" id="setNameInput" value="' + esc(set.name) + '">' +
+    "<h3>ゲーム順（ドラッグまたは↑↓で並び替え）</h3>" +
+    '<div id="setItems"></div>' +
+    "<h3>ゲームを追加</h3>" +
+    '<div style="display:flex;gap:8px"><select id="addCardSelect" style="flex:1"></select>' +
+    '<button class="mini-btn primary" id="addCardBtn">追加</button></div>';
+  $("setNameInput").addEventListener("change", e => {
+    set.name = e.target.value.trim() || set.name; save(); renderAll(); renderSetList();
+  });
+  const sel = $("addCardSelect");
+  S.cards.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c.id; o.textContent = c.abbr + " — " + c.name;
+    sel.appendChild(o);
+  });
+  $("addCardBtn").addEventListener("click", () => {
+    if (!sel.value) return;
+    set.items.push(sel.value); save(); renderAll(); renderSetList(); renderSetEditor();
+  });
+  renderSetItems(set);
+}
+function renderSetItems(set){
+  const box = $("setItems"); box.innerHTML = "";
+  set.items.forEach((cardId, i) => {
+    const card = cardById(cardId);
+    const row = document.createElement("div");
+    row.className = "row"; row.dataset.idx = i;
+    row.innerHTML = '<span class="handle" title="ドラッグで並び替え">≡</span>' +
+      '<div class="grow"><div class="title">' + esc(card ? card.abbr : "?") + '</div>' +
+      '<div class="desc">' + esc(card ? card.name : "") + "</div></div>";
+    const up = document.createElement("button"); up.className = "mini-btn"; up.textContent = "↑";
+    up.addEventListener("click", () => moveItem(set, i, -1));
+    const down = document.createElement("button"); down.className = "mini-btn"; down.textContent = "↓";
+    down.addEventListener("click", () => moveItem(set, i, 1));
+    const del = document.createElement("button"); del.className = "mini-btn danger"; del.textContent = "外す";
+    del.addEventListener("click", () => {
+      set.items.splice(i, 1); save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
+    });
+    row.append(up, down, del);
+    box.appendChild(row);
+    attachRowDrag(row, set, i);
+  });
+  if (!set.items.length) box.innerHTML = '<div class="sub">まだゲームがありません。下から追加してください。</div>';
+}
+function moveItem(set, i, dir){
+  const j = i + dir;
+  if (j < 0 || j >= set.items.length) return;
+  const t = set.items[i]; set.items[i] = set.items[j]; set.items[j] = t;
+  save(); renderAll(); renderSetList(); renderSetEditor();
+}
+function attachRowDrag(row, set, index){
+  const handle = row.querySelector(".handle");
+  handle.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const startY = e.clientY, startX = e.clientX;
+    const rowH = row.offsetHeight + 7;
+    let cur = index;
+    row.classList.add("dragging");
+    try { handle.setPointerCapture(e.pointerId); } catch(err){}
+    const onMove = ev => {
+      const d = toContent(ev.clientX - startX, ev.clientY - startY);
+      const target = Math.max(0, Math.min(set.items.length - 1, index + Math.round(d.y / rowH)));
+      if (target !== cur) {
+        const item = set.items.splice(cur, 1)[0];
+        set.items.splice(target, 0, item);
+        cur = target;
+        save(); renderAll(); renderSetItems(set);
+        const rows = $("setItems").children;
+        if (rows[cur]) rows[cur].classList.add("dragging");
+      }
+    };
+    const onUp = () => {
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onUp);
+      save(); renderAll(); renderSetList(); renderSetEditor();
+    };
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onUp);
+  });
+}
+
+/* ===== Cards ===== */
+let editingCardId = null;
+function renderCardList(){
+  const box = $("cardList"); box.innerHTML = "";
+  S.cards.forEach(card => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = '<span style="width:18px;height:18px;border-radius:50%;flex:0 0 auto;background:' +
+      esc(card.ink) + '"></span><div class="grow"><div class="title">' + esc(card.abbr) +
+      '</div><div class="desc">' + esc(card.name) + (card.structure ? " · " + esc(card.structure) : "") + "</div></div>";
+    const edit = document.createElement("button");
+    edit.className = "mini-btn"; edit.textContent = "編集";
+    edit.addEventListener("click", () => { editingCardId = card.id; renderCardEditor(); });
+    row.appendChild(edit);
+    box.appendChild(row);
+  });
+}
+$("newCardBtn").addEventListener("click", () => {
+  const card = { id: uid("card"), abbr:"NEW", name:"New Game", structure:"FIXED LIMIT", ink:INKS[0] };
+  S.cards.push(card); save(); editingCardId = card.id;
+  renderCardList(); renderCardEditor();
+});
+function renderCardEditor(){
+  const box = $("cardEditor");
+  const card = cardById(editingCardId);
+  if (!card) { box.innerHTML = ""; return; }
+  box.innerHTML = "<h3>カード編集</h3>" +
+    '<div class="form-grid">' +
+    '<div><label>略称</label><input type="text" id="ceAbbr" value="' + esc(card.abbr) + '"></div>' +
+    '<div><label>構造</label><input type="text" id="ceStruct" value="' + esc(card.structure) + '" placeholder="FIXED LIMIT"></div>' +
+    '<div style="grid-column:1/-1"><label>正式名称</label><input type="text" id="ceName" value="' + esc(card.name) + '"></div>' +
+    "</div>" +
+    '<label style="font-size:13px;opacity:.8;display:block;margin-top:12px">インク色</label>' +
+    '<div class="swatches" id="ceSwatches"></div>' +
+    '<div class="actions"><button class="mini-btn primary" id="ceSave">保存</button>' +
+    '<button class="mini-btn danger" id="ceDelete">このカードを削除</button></div>';
+  let ink = card.ink;
+  const sw = $("ceSwatches");
+  INKS.forEach(color => {
+    const b = document.createElement("button");
+    b.className = "swatch" + (color === ink ? " sel" : "");
+    b.style.background = color;
+    b.addEventListener("click", () => {
+      ink = color;
+      sw.querySelectorAll(".swatch").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel");
+    });
+    sw.appendChild(b);
+  });
+  const colorInput = document.createElement("input");
+  colorInput.type = "color"; colorInput.value = /^#[0-9a-f]{6}$/i.test(ink) ? ink : "#333333";
+  colorInput.style.cssText = "width:44px;height:34px;border:none;background:none;padding:0";
+  colorInput.addEventListener("input", () => {
+    ink = colorInput.value;
+    sw.querySelectorAll(".swatch").forEach(x => x.classList.remove("sel"));
+  });
+  sw.appendChild(colorInput);
+  $("ceSave").addEventListener("click", () => {
+    card.abbr = $("ceAbbr").value.trim() || card.abbr;
+    card.name = $("ceName").value.trim() || card.name;
+    card.structure = $("ceStruct").value.trim();
+    card.ink = ink;
+    save(); renderAll(); renderCardList();
+  });
+  $("ceDelete").addEventListener("click", () => {
+    if (!confirm("カード「" + card.abbr + "」を削除しますか？（各セットからも外れます）")) return;
+    S.cards = S.cards.filter(c => c.id !== card.id);
+    S.sets.forEach(s => { s.items = s.items.filter(id => id !== card.id); });
+    editingCardId = null;
+    save(); clampIndex(); renderAll(); renderCardList(); renderCardEditor();
+  });
+}
+
+/* ===== Settings ===== */
+function renderSettings(){
+  $("targetHandsInput").value = S.targetHands;
+  document.querySelectorAll("[data-rot]").forEach(b =>
+    b.classList.toggle("sel", b.getAttribute("data-rot") === S.rotation));
+  $("wakeNote").textContent = wakeSupported
+    ? "カード表示中は画面が自動で消えないよう常時点灯します。"
+    : "この環境は常時点灯（Wake Lock）に対応していないため、画面の自動消灯を防げません。";
+}
+$("targetHandsInput").addEventListener("change", e => {
+  S.targetHands = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0));
+  save(); renderAll();
+});
+document.querySelectorAll("[data-rot]").forEach(b =>
+  b.addEventListener("click", () => {
+    S.rotation = b.getAttribute("data-rot"); save(); applyLayout(); renderAll(); renderSettings();
+  }));
+$("rotateBtn").addEventListener("click", () => {
+  S.rotation = S.rotation === "cw" ? "ccw" : S.rotation === "ccw" ? "portrait" : "cw";
+  save(); applyLayout(); renderAll();
+});
+$("handMinusBtn").addEventListener("click", () => {
+  S.handCount = Math.max(0, S.handCount - 1); save(); renderAll();
+});
+$("resetCountBtn").addEventListener("click", () => {
+  S.handCount = 0; S.gameNo = 1; save(); renderAll();
+});
+
+/* ===== Wake Lock ===== */
+const wakeSupported = "wakeLock" in navigator;
+let wakeLock = null;
+async function requestWakeLock(){
+  const status = $("wakeStatus"), text = $("wakeText");
+  if (!wakeSupported) { text.textContent = "常時点灯 非対応"; status.classList.remove("on"); return; }
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    status.classList.add("on"); text.textContent = "常時点灯中";
+    wakeLock.addEventListener("release", () => {
+      status.classList.remove("on"); text.textContent = "常時点灯 待機";
+    });
+  } catch(e) {
+    status.classList.remove("on"); text.textContent = "常時点灯 待機";
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") requestWakeLock();
+});
+document.addEventListener("pointerdown", () => { if (!wakeLock) requestWakeLock(); }, { passive:true });
+
+/* ===== Init ===== */
+window.addEventListener("resize", () => { applyLayout(); renderMeta(); });
+window.addEventListener("orientationchange", () => setTimeout(() => { applyLayout(); renderMeta(); }, 60));
+clampIndex();
+applyLayout();
+renderAll();
+requestWakeLock();
+</script>
+</body>
+</html>
