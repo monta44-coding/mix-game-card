@@ -326,6 +326,7 @@
       <button class="mini-btn" data-rot="ccw">横向き（左回転）</button>
       <button class="mini-btn" data-rot="portrait">縦向き</button>
     </div>
+    <p class="sub" style="margin-top:8px">編集画面を開いている間は、キーボードに合わせて縦向き表示になります。閉じると元の向きに戻ります。</p>
     <h3>カウント</h3>
     <div class="actions" style="margin-top:0">
       <button class="mini-btn" id="handMinusBtn">ハンド −1</button>
@@ -535,11 +536,39 @@ const stage = $("stage"), track = $("track");
 
 /* ===== Layout / rotation ===== */
 let stageW = 0, stageH = 0, cardW = 0, cardH = 0, step = 0, rotated = null; // null | "cw" | "ccw"
+/* While a text-entry sheet (sets / cards / settings) is open, force
+   unrotated portrait display so the iOS keyboard — which always
+   follows the physical device orientation — lines up with the form.
+   Temporary only: S.rotation (the saved choice) is never touched,
+   and closing the sheet restores the rotated landscape display.
+   Branching by how the page was opened:
+   - Home-screen icon (standalone): iOS locks the display to portrait
+     regardless of the rotation lock, so the keyboard is portrait and
+     the rotated form would be sideways to it -> switch to portrait.
+   - Rotated display in a browser tab (portrait viewport, cw/ccw):
+     same mismatch -> switch to portrait.
+   - Safari tab on a physically landscape device: screen and keyboard
+     are already landscape -> do nothing. */
+let editPortrait = false;
+function isStandalone(){
+  return navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+}
 let safeX = 0; // symmetric left/right cut (clock / Dynamic Island side)
 function applyLayout(){
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const vw = window.innerWidth;
+  let vh = window.innerHeight, stageTop = "50%";
+  /* Keyboard open over an edit sheet: shrink the stage to the visual
+     viewport and pin it to the visible area, so the panel (max-height
+     92% of the stage) sits above the keyboard instead of under it. */
+  const vv = window.visualViewport;
+  if (document.querySelector(".sheet.open") && vv && vv.height < vh - 40) {
+    vh = vv.height;
+    stageTop = (vv.offsetTop + vh / 2) + "px";
+  }
+  stage.style.top = stageTop;
   const landscape = vw > vh;
-  if (landscape || S.rotation === "portrait") {
+  if (landscape || editPortrait || S.rotation === "portrait") {
     rotated = null; stageW = vw; stageH = vh;
     stage.style.transform = "translate(-50%,-50%)";
   } else if (S.rotation === "ccw") {
@@ -879,7 +908,24 @@ $("counterMinus").addEventListener("click", e => {
 });
 
 /* ===== Sheets: common ===== */
-function openSheet(id){ $(id).classList.add("open"); }
+const EDIT_SHEETS = ["setsSheet", "cardsSheet", "settingsSheet"];
+function syncEditPortrait(){
+  const sheetOpen = EDIT_SHEETS.some(id => $(id).classList.contains("open"));
+  /* Decide from the viewport at open/close time (before the keyboard
+     shrinks it): a portrait viewport with a cw/ccw rotation choice is
+     either standalone (portrait-locked by iOS) or rotated display —
+     both need the temporary portrait switch. A landscape viewport
+     (Safari tab, device sideways) needs nothing. */
+  const portraitViewport = window.innerWidth <= window.innerHeight;
+  const rotatedDisplay = portraitViewport && S.rotation !== "portrait";
+  const standalonePortrait = isStandalone() && rotatedDisplay;
+  const should = sheetOpen && (standalonePortrait || rotatedDisplay);
+  if (should === editPortrait) return;
+  editPortrait = should;
+  applyLayout(); renderAll();
+  if (!editPortrait) ensurePeekPainted();
+}
+function openSheet(id){ $(id).classList.add("open"); syncEditPortrait(); }
 /* Editors render below long lists; bring them into view on open so
    tapping 編集 visibly does something (it used to render off-screen). */
 function scrollEditorIntoView(box){
@@ -889,11 +935,32 @@ function scrollEditorIntoView(box){
     panel.scrollTop = Math.max(0, box.offsetTop - 12);
   });
 }
-function closeSheet(id){ $(id).classList.remove("open"); }
+function closeSheet(id){ $(id).classList.remove("open"); syncEditPortrait(); }
 document.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => closeSheet(b.getAttribute("data-close"))));
 document.querySelectorAll(".sheet").forEach(sh =>
-  sh.addEventListener("click", e => { if (e.target === sh) sh.classList.remove("open"); }));
+  sh.addEventListener("click", e => { if (e.target === sh) closeSheet(sh.id); }));
+/* Keep the focused field visible above the keyboard: after the
+   keyboard animation / visual-viewport resize, centre it in the
+   panel's scroll area. */
+function scrollFieldIntoView(el){
+  const panel = el.closest(".panel");
+  if (!panel) return;
+  const r = el.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+  panel.scrollTop += (r.top - pr.top) - panel.clientHeight / 2 + r.height / 2;
+}
+document.addEventListener("focusin", e => {
+  if (!e.target.closest || !e.target.closest(".sheet")) return;
+  if (!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const el = e.target;
+  setTimeout(() => scrollFieldIntoView(el), 320);
+});
+if (window.visualViewport) window.visualViewport.addEventListener("resize", () => {
+  const el = document.activeElement;
+  if (el && el.closest && el.closest(".sheet.open") &&
+      /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+    setTimeout(() => scrollFieldIntoView(el), 60);
+});
 $("setNameBtn").addEventListener("click", () => { renderSetList(); openSheet("setsSheet"); });
 $("setsBtn").addEventListener("click", () => { renderSetList(); openSheet("setsSheet"); });
 $("cardsBtn").addEventListener("click", () => { renderCardList(); openSheet("cardsSheet"); });
@@ -1180,7 +1247,7 @@ $("targetHandsInput").addEventListener("change", e => {
 });
 document.querySelectorAll("[data-rot]").forEach(b =>
   b.addEventListener("click", () => {
-    S.rotation = b.getAttribute("data-rot"); save(); applyLayout(); renderAll(); renderSettings();
+    S.rotation = b.getAttribute("data-rot"); save(); syncEditPortrait(); applyLayout(); renderAll(); renderSettings();
     toast("表示回転を変更しました");
   }));
 $("rotateBtn").addEventListener("click", () => {
