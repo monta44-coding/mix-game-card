@@ -89,10 +89,6 @@
     background:linear-gradient(160deg,#fdf8ea,#eee0c0);
     box-shadow:1px 1px 2px rgba(80,58,20,.35);
   }
-  .plate .holemark .holecount {
-    font-family:Cinzel,serif; font-weight:700; line-height:1; letter-spacing:.04em;
-    text-shadow:0 1px 0 rgba(255,255,255,.65);
-  }
   .plate .splitmark {
     position:absolute; right:46px; bottom:22px; z-index:4;
     font-family:Cinzel,serif; font-weight:700; letter-spacing:.18em; text-indent:.18em;
@@ -271,9 +267,9 @@ const DEFAULT_CARDS = [
   C("nlhe","NLHE","No Limit Hold'em","NO LIMIT","#27364f",2,false),
   C("lhe","LHE","Limit Hold'em","FIXED LIMIT","#27364f",2,false),
   C("o8","O8","Omaha Hi-Lo 8 or Better","FIXED LIMIT","#6d1f1a",4,true),
-  C("razz","RAZZ","Razz","FIXED LIMIT","#1e4d3a",7,false),
-  C("stud","STUD","Seven Card Stud","FIXED LIMIT","#4a2c5a",7,false),
-  C("stud8","STUD 8","Seven Card Stud Hi-Lo","FIXED LIMIT","#4a2c5a",7,true),
+  C("razz","RAZZ","Razz","FIXED LIMIT","#1e4d3a",2,false),
+  C("stud","STUD","Seven Card Stud","FIXED LIMIT","#4a2c5a",2,false),
+  C("stud8","STUD 8","Seven Card Stud Hi-Lo","FIXED LIMIT","#4a2c5a",2,true),
   C("plo","PLO","Pot Limit Omaha","POT LIMIT","#7a4a12",4,false),
   C("plo8","PLO8","Pot Limit Omaha Hi-Lo","POT LIMIT","#7a4a12",4,true),
   C("nlo8","NLO8","No Limit Omaha Hi-Lo","NO LIMIT","#6d1f1a",4,true),
@@ -324,6 +320,9 @@ function loadState(){
       if (typeof card.holeCards !== "number" || !isFinite(card.holeCards))
         card.holeCards = dc ? dc.holeCards : 0;
       card.holeCards = Math.max(0, Math.min(10, Math.round(card.holeCards)));
+      /* Stud family counts starting (down) cards = 2; 7 was the old default. */
+      if (dc && (card.id === "razz" || card.id === "stud" || card.id === "stud8") && card.holeCards === 7)
+        card.holeCards = 2;
       if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
     });
     return state;
@@ -403,8 +402,7 @@ function buildSlot(){
     '<div class="rule"><span>\u25c6</span></div>' +
     '<div class="fullname"></div>' +
     '<div class="structure"></div>' +
-    '<div class="holemark" style="display:none"><span class="minicards"></span>' +
-    '<span class="holecount"></span></div>' +
+    '<div class="holemark" style="display:none"><span class="minicards"></span></div>' +
     '<div class="splitmark" style="display:none">SPLIT POT</div>' +
     '</div>';
   wrap._plate = wrap.querySelector(".plate");
@@ -413,7 +411,6 @@ function buildSlot(){
   wrap._name = wrap.querySelector(".fullname");
   wrap._struct = wrap.querySelector(".structure");
   wrap._hole = wrap.querySelector(".holemark");
-  wrap._holeCount = wrap.querySelector(".holecount");
   wrap._split = wrap.querySelector(".splitmark");
   /* Pre-build the mini card icons once (max 10) and toggle visibility,
      so switching games never rebuilds DOM (see flicker note above). */
@@ -452,7 +449,7 @@ function updateSlot(wrap, card, isCurrent){
   setText(wrap._struct, card.structure || "");
   wrap._struct.style.fontSize = structSize + "px";
   wrap._struct.style.display = card.structure ? "" : "none";
-  /* hole-card count: fanned mini cards + numeral, bottom-left corner */
+  /* starting-hand count: fanned mini cards only, bottom-left corner */
   wrap._hole.style.display = hole > 0 ? "" : "none";
   if (hole > 0) {
     const miniH = Math.max(15, cardH * 0.082), miniW = miniH * 0.72;
@@ -462,8 +459,6 @@ function updateSlot(wrap, card, isCurrent){
       m.style.height = miniH + "px";
       m.style.marginLeft = i > 0 ? (-miniW * 0.42) + "px" : "0";
     });
-    setText(wrap._holeCount, "\u00d7" + hole);
-    wrap._holeCount.style.fontSize = Math.max(13, cardH * 0.062) + "px";
   }
   /* split-pot mark: small engraved SPLIT POT badge, bottom-right corner */
   wrap._split.style.display = card.split ? "" : "none";
@@ -844,7 +839,7 @@ function renderCardEditor(){
     '<div><label>略称</label><input type="text" id="ceAbbr" value="' + esc(card.abbr) + '"></div>' +
     '<div><label>構造</label><input type="text" id="ceStruct" value="' + esc(card.structure) + '" placeholder="FIXED LIMIT"></div>' +
     '<div style="grid-column:1/-1"><label>正式名称</label><input type="text" id="ceName" value="' + esc(card.name) + '"></div>' +
-    '<div><label>ホールカード枚数（0で非表示）</label>' +
+    '<div><label>スターティングハンド枚数（最初に配られる伏せカード、0で非表示）</label>' +
     '<input type="number" id="ceHole" min="0" max="10" step="1" value="' + (card.holeCards || 0) + '"></div>' +
     "</div>" +
     '<label class="check-row"><input type="checkbox" id="ceSplit"' + (card.split ? " checked" : "") +
