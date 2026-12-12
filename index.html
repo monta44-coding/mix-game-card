@@ -42,8 +42,8 @@
   #wakeStatus .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#8a8a7a; margin-right:5px; vertical-align:1px; }
   #wakeStatus.on .dot { background:#e8c877; box-shadow:0 0 8px rgba(232,200,119,.9); }
   #carousel { position:absolute; inset:0; z-index:10; touch-action:none; }
-  #track { position:absolute; inset:0; will-change:transform; transform:translate3d(0,0,0); backface-visibility:hidden; }
-  .plate-wrap { position:absolute; top:50%; left:50%; transform:translate(-50%,-57%); backface-visibility:hidden; }
+  #track { position:absolute; inset:0; will-change:transform; transform:translate3d(0,0,0); }
+  .plate-wrap { position:absolute; top:50%; left:50%; transform:translate(-50%,-57%); }
   .plate {
     position:relative; width:100%; height:100%;
     background:
@@ -480,6 +480,13 @@ function applyLayout(){
   cardW = Math.min(cardH * 1.6, stageW * 0.72);
   cardH = cardW / 1.6;
   step = cardW + Math.max(28, stageW * 0.13);
+  /* Guarantee the prev/next cards visibly peek in from the start, in
+     every orientation: peek = stageW/2 - step + cardW/2 must stay
+     >= ~36px. On a narrow (portrait) stage the uncapped step pushed
+     the side cards almost entirely off-screen, so they only appeared
+     once a swipe dragged them in. */
+  step = Math.min(step, stageW / 2 + cardW / 2 - Math.max(30, stageW * 0.045));
+  step = Math.max(step, cardW * 0.6);
   renderCarousel();
 }
 /* physical pointer delta -> content delta */
@@ -599,7 +606,14 @@ function renderCarousel(){
     const wrap = slots[i];
     wrap.style.width = cardW + "px";
     wrap.style.height = cardH + "px";
-    wrap.style.marginLeft = (slot * step) + "px";
+    /* Position via left (not marginLeft) so each slot's layout box is
+       where it is actually painted. With left:50% + a large negative
+       margin, iOS Safari could cull the side plates on first paint
+       (their layout box sat on-screen centre while the visual box was
+       at the edge), and they only popped in once a swipe changed the
+       track transform and forced a repaint. */
+    wrap.style.left = "calc(50% + " + (slot * step) + "px)";
+    wrap.style.marginLeft = "0px";
     wrap.style.opacity = slot === 0 ? "1" : "0.92";
     if (!n) {
       wrap.style.display = slot === 0 ? "" : "none";
@@ -801,7 +815,7 @@ function renderSetList(){
     use.textContent = set.id === S.currentSetId ? "使用中" : "使う";
     use.addEventListener("click", () => {
       S.currentSetId = set.id; S.index = 0; S.handCount = 0; save();
-      offset = 0; renderAll(); renderSetList();
+      offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
     });
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.textContent = "編集";
@@ -1265,11 +1279,29 @@ document.addEventListener("visibilitychange", () => {
 document.addEventListener("pointerdown", () => { if (!wakeLock) requestWakeLock(); }, { passive:true });
 
 /* ===== Init ===== */
-window.addEventListener("resize", () => { applyLayout(); renderMeta(); });
-window.addEventListener("orientationchange", () => setTimeout(() => { applyLayout(); renderMeta(); }, 60));
+/* iOS can cull the partially off-screen side plates on first paint and
+   only show them after the first swipe forces a repaint. A sub-pixel
+   transform nudge across two frames invalidates the track layer so the
+   peek cards are painted from the start, with no visible movement. */
+function ensurePeekPainted(){
+  if (offset !== 0 || anim || drag) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (offset !== 0 || anim || drag) return;
+    track.style.transform = "translate3d(0.01px,0,0)";
+    requestAnimationFrame(() => { if (offset === 0 && !anim && !drag) setOffset(0); });
+  }));
+}
+function relayout(){ applyLayout(); renderMeta(); ensurePeekPainted(); }
+window.addEventListener("resize", relayout);
+window.addEventListener("orientationchange", () => setTimeout(relayout, 60));
+window.addEventListener("load", relayout);
+window.addEventListener("pageshow", relayout);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", relayout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 clampIndex();
 applyLayout();
 renderAll();
+ensurePeekPainted();
 requestWakeLock();
 </script>
 </body>
