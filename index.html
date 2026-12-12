@@ -951,7 +951,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2126,27 +2126,56 @@ function pickVoice(langCode){
   return { voice: hit || pool[0] || null, matched: !!hit };
 }
 /* iOS unlocks speechSynthesis only for an utterance started inside
-   a user gesture, and silently drops later non-gesture calls until
-   then. Every announce() path therefore runs synchronously inside
-   its gesture handler (pointerup decision, click, keydown) — never
-   from the swipe spring's completion callback. voiceUnlocked flips
-   once an utterance actually starts; a phrase the OS refused
-   ("not-allowed") is retried inside the next gesture. */
+   a user gesture it recognises, and silently drops other calls
+   until then. Owner-device finding (2026-12-13): a counter tap
+   (click) unlocks, but a swipe's pointerup does NOT — repeated
+   swipes stayed silent until the counter was tapped once. So a
+   swipe announcement is attempted from several native-touch
+   contexts instead of pointerup alone:
+     1. touchstart on the carousel: a near-inaudible primer
+        utterance (real text, volume 0.02, fast) — silent/blank
+        utterances are ignored by iOS, this one is not silent.
+     2. touchmove/pointermove once the drag crosses the switch
+        threshold, while the finger is still down (only until
+        unlocked; afterwards the release decision announces, so
+        an aborted drag never speaks).
+     3. touchend, and pointerup as the mouse/last-resort path.
+   Attempts for one swipe share a drag record: once an utterance
+   actually starts (onstart) no further attempt is made, and while
+   one is speaking/pending no duplicate is queued. An attempt iOS
+   dropped leaves nothing speaking/pending, so the next context
+   retries. voiceUnlocked flips once any utterance starts; a
+   phrase the OS refused ("not-allowed") is retried inside the
+   next gesture. */
 let voiceUnlocked = false;
 let voiceRetryKey = null;
-function speak(text, langCode, phraseKey){
+let primerActive = false;  // primer utterance queued/playing
+let phraseQueued = false;  // a real phrase utterance queued/playing
+function speak(text, langCode, phraseKey, opts){
   if (!S.voiceOn || !window.speechSynthesis || !text) return;
+  opts = opts || {};
   const picked = pickVoice(langCode);
   const u = new SpeechSynthesisUtterance(text);
   u.lang = VOICE_LANG_TAG[langCode] || "en-US";
   if (picked.voice) u.voice = picked.voice;
-  u.rate = 0.95;
-  u.volume = 0.9;
+  u.rate = opts.rate || 0.95;
+  u.volume = (typeof opts.volume === "number") ? opts.volume : 0.9;
   /* No recognisable gendered voice on this device: shift pitch so
      the male/female choice still makes an audible difference. */
   u.pitch = picked.matched ? 1 : (S.voiceGender === "male" ? 0.8 : 1.1);
-  u.onstart = () => { voiceUnlocked = true; voiceRetryKey = null; };
+  if (phraseKey) phraseQueued = true;
+  if (opts.primer) primerActive = true;
+  u.onstart = () => {
+    voiceUnlocked = true; voiceRetryKey = null;
+    if (opts.onStart) opts.onStart();
+  };
+  u.onend = () => {
+    if (phraseKey) phraseQueued = false;
+    if (opts.primer) primerActive = false;
+  };
   u.onerror = ev => {
+    if (phraseKey) phraseQueued = false;
+    if (opts.primer) primerActive = false;
     if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
       voiceUnlocked = false;
       if (phraseKey) voiceRetryKey = phraseKey;
@@ -2157,36 +2186,69 @@ function speak(text, langCode, phraseKey){
   try { speechSynthesis.resume(); } catch(e){}
   speechSynthesis.speak(u);
 }
-function announce(phraseKey){
+/* Near-inaudible unlock attempt at the start of a carousel touch.
+   Only until speech has started once; if a previous primer was
+   dropped silently (nothing speaking/pending) it may re-prime. */
+function primeVoice(){
+  if (!S.voiceOn || !window.speechSynthesis || voiceUnlocked) return;
+  if (primerActive && (speechSynthesis.speaking || speechSynthesis.pending)) return;
+  primerActive = false;
+  speak((VOICE_PHRASES[lang()] || VOICE_PHRASES.en).gameChange, lang(), null,
+        { primer:true, volume:0.02, rate:2.5 });
+}
+let announceSeq = 0;
+function announce(phraseKey, opts){
   if (!S.voiceOn || !window.speechSynthesis) return;
+  const seq = ++announceSeq;
   const say = () =>
-    speak((VOICE_PHRASES[lang()] || VOICE_PHRASES.en)[phraseKey], lang(), phraseKey);
+    speak((VOICE_PHRASES[lang()] || VOICE_PHRASES.en)[phraseKey], lang(), phraseKey, opts);
   if (speechSynthesis.speaking || speechSynthesis.pending) {
+    if (!voiceUnlocked) {
+      /* Something (the primer, or an earlier attempt) is queued but
+         has not started, so speech is not unlocked yet. Cancelling
+         could kill the very utterance that would unlock it, so
+         queue behind it instead — unless a real phrase is already
+         queued, to avoid a backlog of stale announcements. */
+      if (phraseQueued) return;
+      say();
+      return;
+    }
     /* A phrase is still playing: cut it off. An utterance queued in
        the same tick as cancel() is dropped by iOS, so wait a beat.
-       This branch implies speech already started once, so leaving
-       the gesture context for 80ms is safe. The first-ever phrase
-       never takes this branch (nothing is playing yet) and is spoken
-       synchronously inside the gesture, which is what unlocks iOS. */
+       Speech has started before (voiceUnlocked), so leaving the
+       gesture context for 80ms is safe. */
     try { speechSynthesis.cancel(); } catch(e){}
-    setTimeout(say, 80);
+    phraseQueued = false; primerActive = false;
+    setTimeout(() => { if (seq === announceSeq) say(); }, 80);
   } else {
+    /* Nothing speaking/pending: any earlier attempt was dropped
+       silently, so clear its bookkeeping and speak synchronously
+       inside this gesture. */
+    phraseQueued = false; primerActive = false;
     say();
   }
+}
+/* One swipe, several announcement attempts (see block comment).
+   dragRef carries announceAttempted/announceStarted across the
+   touchmove, touchend and pointerup contexts of the same swipe. */
+function announceSwipeGameChange(dragRef){
+  if (!S.voiceOn || !window.speechSynthesis || !dragRef) return;
+  if (dragRef.announceStarted) return;
+  if (dragRef.announceAttempted &&
+      (speechSynthesis.speaking || speechSynthesis.pending)) return;
+  dragRef.announceAttempted = true;
+  announce("gameChange", { onStart: () => { dragRef.announceStarted = true; } });
 }
 function announceGameChange(){ announce("gameChange"); }
 function announceHandProgress(){
   if (S.targetHands > 0 && S.handCount === S.targetHands) announce("nextGame");
   else announce("nextHand");
 }
-/* No silent priming utterance: iOS ignores a whitespace/volume-0
-   utterance, so it never unlocked anything, and the announce()
-   cancel() then killed it anyway — the first real phrase, spoken
-   after the swipe animation outside any gesture, was dropped.
-   Instead the first real phrase itself is spoken inside the
-   gesture (see announce call sites). This handler only warms the
-   voice list, un-pauses the synthesiser, and retries a phrase the
-   OS refused earlier, still inside the gesture. */
+/* This handler warms the voice list, un-pauses the synthesiser,
+   and retries a phrase the OS refused earlier, still inside the
+   gesture. The carousel touchstart primer (primeVoice) is the
+   unlock attempt proper; a whitespace/volume-0 utterance would
+   be ignored by iOS, so the primer uses real text at volume 0.02. */
 document.addEventListener("pointerdown", () => {
   if (!window.speechSynthesis) return;
   refreshVoices();
@@ -2250,7 +2312,7 @@ function commitMove(delta, targetIndex){
   /* No announce here: commitMove runs from the spring's rAF callback,
      outside the user gesture, where iOS drops speech until unlocked.
      The phrase is announced at the decision point instead
-     (moveBy / goTo / endDrag), synchronously inside the gesture. */
+     (moveBy / goTo clicks, and the swipe touch contexts). */
   if (S.index !== prevIndex) resetHandCount();
   save();
 }
@@ -2274,13 +2336,51 @@ $("nextBtn").addEventListener("click", () => moveBy(1));
 
 /* swipe / flick */
 let drag = null;
+let lastDrag = null;        // most recent finished drag (touchend may follow pointerup)
+let lastDragEndedAt = 0;
 const carousel = $("carousel");
+function swipeDelta(dx, v){
+  const projected = offset + v * 0.18;
+  if (projected < -step * 0.32 || (dx < -24 && v < -650)) return 1;        // swipe left = next
+  if (projected > step * 0.32 || (dx > 24 && v > 650)) return -1;         // swipe right = prev
+  return 0;
+}
+function dragVelocity(d){
+  /* finger held still before release = no fling */
+  return (performance.now() - d.lastT > 90) ? 0 : Math.max(-4000, Math.min(4000, d.v));
+}
+/* Until speech is unlocked, announce as soon as the drag crosses
+   the switch threshold while the finger is still down — iOS does
+   not treat the swipe's pointerup as an unlocking gesture, but
+   touchstart/touchmove/touchend are native touch contexts. Once
+   unlocked, announcement waits for the release decision so an
+   aborted drag stays silent. */
+function maybeAnnounceSwipeThreshold(){
+  if (!drag || voiceUnlocked || drag.announceAttempted) return;
+  if (setItems().length < 2) return;
+  if (swipeDelta(drag.dx, dragVelocity(drag)) !== 0)
+    announceSwipeGameChange(drag);
+}
 carousel.addEventListener("pointerdown", e => {
   cancelAnim();
   drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, lastT:performance.now(),
-           v:0, dx:0, moved:false, samples:[{x:0, t:performance.now()}] };
+           v:0, dx:0, moved:false, samples:[{x:0, t:performance.now()}],
+           announceAttempted:false, announceStarted:false, decidedDelta:0 };
   try { carousel.setPointerCapture(e.pointerId); } catch(err){}
+  if (e.pointerType === "touch") primeVoice();
 });
+/* Native touch contexts for the voice unlock (see voice block).
+   touch-action:none on the carousel means these fire alongside the
+   pointer events without scrolling; all are passive observers. */
+carousel.addEventListener("touchstart", () => { primeVoice(); }, { passive:true });
+carousel.addEventListener("touchmove", () => { maybeAnnounceSwipeThreshold(); }, { passive:true });
+carousel.addEventListener("touchend", () => {
+  const d = drag ||
+    ((lastDrag && performance.now() - lastDragEndedAt < 600) ? lastDrag : null);
+  if (!d || setItems().length < 2) return;
+  const delta = d.decidedDelta || swipeDelta(d.dx, dragVelocity(d));
+  if (delta !== 0) announceSwipeGameChange(d);
+}, { passive:true });
 carousel.addEventListener("pointermove", e => {
   if (!drag || e.pointerId !== drag.id) return;
   const now = performance.now();
@@ -2297,24 +2397,27 @@ carousel.addEventListener("pointermove", e => {
   if (items.length < 2) x = x * 0.32;                       // rubber band: single game
   else if (Math.abs(x) > step) x = Math.sign(x) * (step + (Math.abs(x) - step) * 0.35);
   setOffset(x);
+  maybeAnnounceSwipeThreshold();
 });
 function endDrag(e){
   if (!drag || e.pointerId !== drag.id) return;
-  /* finger held still before release = no fling */
-  const v = (performance.now() - drag.lastT > 90) ? 0 : Math.max(-4000, Math.min(4000, drag.v));
+  const v = dragVelocity(drag);
   const dx = drag.dx;
+  const finished = drag;
   drag = null;
+  lastDrag = finished;
+  lastDragEndedAt = performance.now();
   const items = setItems();
   if (items.length < 2) { springTo(0, v, null); return; }
-  const projected = offset + v * 0.18;
-  let delta = 0;
-  if (projected < -step * 0.32 || (dx < -24 && v < -650)) delta = 1;       // swipe left = next
-  else if (projected > step * 0.32 || (dx > 24 && v > 650)) delta = -1;    // swipe right = prev
+  const delta = swipeDelta(dx, v);
+  finished.decidedDelta = delta;
   if (delta === 0) springTo(0, v, null);
   else {
-    /* Announce now, inside the pointerup gesture — not after the
-       spring settles, where iOS would drop the first phrase. */
-    announceGameChange();
+    /* Announce at the decision point. On touch this pointerup may
+       not unlock iOS speech by itself, but touchend (before or
+       after this handler) and the threshold attempt share the same
+       drag record, so exactly one utterance ends up playing. */
+    announceSwipeGameChange(finished);
     springTo(-delta * step, v, () => commitMove(delta));
   }
 }
