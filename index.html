@@ -95,8 +95,8 @@
   }
   .plate .splitmark {
     position:absolute; right:46px; bottom:22px; z-index:4;
-    font-family:Cinzel,serif; font-weight:700; letter-spacing:.3em; text-indent:.3em;
-    border:1.5px double currentColor; border-radius:4px; padding:2px 7px 2px 8px;
+    font-family:Cinzel,serif; font-weight:700; letter-spacing:.18em; text-indent:.18em;
+    border:1.5px double currentColor; border-radius:4px; padding:2px 6px 2px 7px;
     transform:rotate(-2deg); opacity:.85; mix-blend-mode:multiply; pointer-events:none;
     white-space:nowrap; line-height:1.25;
   }
@@ -405,7 +405,7 @@ function buildSlot(){
     '<div class="structure"></div>' +
     '<div class="holemark" style="display:none"><span class="minicards"></span>' +
     '<span class="holecount"></span></div>' +
-    '<div class="splitmark" style="display:none">SPLIT</div>' +
+    '<div class="splitmark" style="display:none">SPLIT POT</div>' +
     '</div>';
   wrap._plate = wrap.querySelector(".plate");
   wrap._stamp = wrap.querySelector(".stamp");
@@ -465,9 +465,9 @@ function updateSlot(wrap, card, isCurrent){
     setText(wrap._holeCount, "\u00d7" + hole);
     wrap._holeCount.style.fontSize = Math.max(13, cardH * 0.062) + "px";
   }
-  /* split-pot mark: small engraved SPLIT badge, bottom-right corner */
+  /* split-pot mark: small engraved SPLIT POT badge, bottom-right corner */
   wrap._split.style.display = card.split ? "" : "none";
-  if (card.split) wrap._split.style.fontSize = Math.max(11, cardH * 0.052) + "px";
+  if (card.split) wrap._split.style.fontSize = Math.max(10, cardH * 0.044) + "px";
   wrap._stamp.style.display = showStamp ? "" : "none";
   if (showStamp) wrap._stamp.style.fontSize = Math.max(15, cardH * 0.07) + "px";
 }
@@ -822,7 +822,7 @@ function renderCardList(){
     row.innerHTML = '<span style="width:18px;height:18px;border-radius:50%;flex:0 0 auto;background:' +
       esc(card.ink) + '"></span><div class="grow"><div class="title">' + esc(card.abbr) +
       '</div><div class="desc">' + esc(card.name) + (card.structure ? " · " + esc(card.structure) : "") +
-      (card.holeCards ? " · " + card.holeCards + "枚" : "") + (card.split ? " · SPLIT" : "") + "</div></div>";
+      (card.holeCards ? " · " + card.holeCards + "枚" : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.textContent = "編集";
     edit.addEventListener("click", () => { editingCardId = card.id; renderCardEditor(); });
@@ -848,7 +848,7 @@ function renderCardEditor(){
     '<input type="number" id="ceHole" min="0" max="10" step="1" value="' + (card.holeCards || 0) + '"></div>' +
     "</div>" +
     '<label class="check-row"><input type="checkbox" id="ceSplit"' + (card.split ? " checked" : "") +
-    '>スプリットポット（SPLIT表示）</label>' +
+    '>スプリットポット（SPLIT POT表示）</label>' +
     '<label style="font-size:13px;opacity:.8;display:block;margin-top:12px">インク色</label>' +
     '<div class="swatches" id="ceSwatches"></div>' +
     '<div class="actions"><button class="mini-btn primary" id="ceSave">保存</button>' +
