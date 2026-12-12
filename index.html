@@ -269,19 +269,19 @@
 <div id="stage">
   <div id="carousel"><div id="track"></div></div>
   <div id="topbar">
-    <button class="tb-btn" id="setNameBtn" title="セット切替">HORSE</button>
-    <button class="tb-btn" id="setsBtn">セット編集</button>
-    <button class="tb-btn" id="cardsBtn">カード</button>
+    <button class="tb-btn" id="setNameBtn" title="セット切替" data-i18n-title="setSwitch">HORSE</button>
+    <button class="tb-btn" id="setsBtn" data-i18n="setsEdit">セット編集</button>
+    <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード</button>
     <div class="spacer"></div>
     <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
-    <button class="tb-btn" id="rotateBtn" title="表示回転">⟳</button>
-    <button class="tb-btn" id="settingsBtn">設定</button>
+    <button class="tb-btn" id="rotateBtn" title="表示回転" data-i18n-title="rotateTitle">⟳</button>
+    <button class="tb-btn" id="settingsBtn" data-i18n="settings">設定</button>
   </div>
-  <button class="nav-arrow" id="prevBtn" aria-label="前のゲーム">‹</button>
-  <button class="nav-arrow" id="nextBtn" aria-label="次のゲーム">›</button>
+  <button class="nav-arrow" id="prevBtn" aria-label="前のゲーム" data-i18n-aria="prevGame">‹</button>
+  <button class="nav-arrow" id="nextBtn" aria-label="次のゲーム" data-i18n-aria="nextGame">›</button>
   <div id="gameMeta"><span class="next" id="nextName"></span></div>
-  <div id="counter" role="button" aria-label="ハンド数カウント（タップで+1）">
-    <button id="counterMinus" type="button" aria-label="ハンド数を1減らす" title="ハンド −1">−</button>
+  <div id="counter" role="button" aria-label="ハンド数カウント（タップで+1）" data-i18n-aria="counterLabel">
+    <button id="counterMinus" type="button" aria-label="ハンド数を1減らす" title="ハンド −1" data-i18n-aria="counterMinusLabel" data-i18n-title="handMinus">−</button>
     <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
     <div class="label">HANDS</div>
     <div class="num" id="handNum">1</div>
@@ -293,79 +293,88 @@
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
   <div class="sheet" id="setsSheet"><div class="panel">
     <button class="close-x" data-close="setsSheet">×</button>
-    <h2>SETS</h2><div class="sub">セットの選択・作成・編集</div>
+    <h2>SETS</h2><div class="sub" data-i18n="setsSub">セットの選択・作成・編集</div>
     <div id="setList"></div>
     <div class="actions">
-      <button class="mini-btn primary" id="newSetBtn">＋ 新規セット</button>
-      <button class="mini-btn" id="restoreBtn">プリセットを復元</button>
+      <button class="mini-btn primary" id="newSetBtn" data-i18n="newSet">＋ 新規セット</button>
+      <button class="mini-btn" id="restoreBtn" data-i18n="restorePresets">プリセットを復元</button>
     </div>
     <div id="setEditor"></div>
   </div></div>
   <div class="sheet" id="cardsSheet"><div class="panel">
     <button class="close-x" data-close="cardsSheet">×</button>
-    <h2>GAME CARDS</h2><div class="sub">カードの新規作成・編集</div>
-    <div class="actions" style="margin-top:0"><button class="mini-btn primary" id="newCardBtn">＋ 新規カード</button></div>
+    <h2>GAME CARDS</h2><div class="sub" data-i18n="cardsSub">カードの新規作成・編集</div>
+    <div class="actions" style="margin-top:0"><button class="mini-btn primary" id="newCardBtn" data-i18n="newCard">＋ 新規カード</button></div>
     <div id="cardEditor"></div>
     <div id="cardList" style="margin-top:14px"></div>
   </div></div>
   <div class="sheet" id="settingsSheet"><div class="panel">
     <button class="close-x" data-close="settingsSheet">×</button>
-    <h2>SETTINGS</h2><div class="sub">表示とカウントの設定</div>
-    <h3>店・クラブのロゴ</h3>
+    <h2>SETTINGS</h2><div class="sub" data-i18n="settingsSub">表示とカウントの設定</div>
+    <h3 data-i18n="language">言語</h3>
+    <div class="actions" style="margin-top:0">
+      <button class="mini-btn" data-lang="ja">日本語</button>
+      <button class="mini-btn" data-lang="en">English</button>
+      <button class="mini-btn" data-lang="es">Español</button>
+      <button class="mini-btn" data-lang="pt">Português</button>
+      <button class="mini-btn" data-lang="ko">한국어</button>
+      <button class="mini-btn" data-lang="zh">简体中文</button>
+    </div>
+    <h3 data-i18n="logoHeading">店・クラブのロゴ</h3>
     <div id="logoPreviewRow">
-      <img id="logoPreview" alt="ロゴ">
-      <span id="logoNone">ロゴ未設定</span>
-      <span class="sub" style="margin:0">形は下で選択</span>
+      <img id="logoPreview" alt="ロゴ" data-i18n-alt="logoAlt">
+      <span id="logoNone" data-i18n="logoNone">ロゴ未設定</span>
+      <span class="sub" style="margin:0" data-i18n="logoShapeHint">形は下で選択</span>
     </div>
     <div class="shape-btns" id="logoShapeBtns" style="justify-content:flex-start;margin-bottom:10px"></div>
     <div class="actions" style="margin-top:0">
-      <button class="mini-btn primary" id="logoPickBtn">写真フォルダから選ぶ</button>
-      <button class="mini-btn" id="logoEditBtn" style="display:none">位置・大きさを調整</button>
-      <button class="mini-btn danger" id="logoDeleteBtn" style="display:none">ロゴを削除</button>
+      <button class="mini-btn primary" id="logoPickBtn" data-i18n="logoPick">写真フォルダから選ぶ</button>
+      <button class="mini-btn" id="logoEditBtn" style="display:none" data-i18n="logoEdit">位置・大きさを調整</button>
+      <button class="mini-btn danger" id="logoDeleteBtn" style="display:none" data-i18n="logoDelete">ロゴを削除</button>
     </div>
     <input type="file" id="logoFile" accept="image/*" style="display:none">
-    <h3>1ゲームのハンド数目安（0で無効）</h3>
+    <h3 data-i18n="targetHandsHeading">1ゲームのハンド数目安（0で無効）</h3>
     <input type="number" id="targetHandsInput" min="0" max="99" step="1">
-    <h3>表示回転</h3>
+    <h3 data-i18n="rotationHeading">表示回転</h3>
     <div class="actions" style="margin-top:0">
-      <button class="mini-btn" data-rot="cw">横向き（右回転）</button>
-      <button class="mini-btn" data-rot="ccw">横向き（左回転）</button>
-      <button class="mini-btn" data-rot="portrait">縦向き</button>
+      <button class="mini-btn" data-rot="cw" data-i18n="rotCw">横向き（右回転）</button>
+      <button class="mini-btn" data-rot="ccw" data-i18n="rotCcw">横向き（左回転）</button>
+      <button class="mini-btn" data-rot="portrait" data-i18n="rotPortrait">縦向き</button>
     </div>
-    <p class="sub" style="margin-top:8px">編集画面を開いている間は、キーボードに合わせて縦向き表示になります。閉じると元の向きに戻ります。</p>
-    <h3>カウント</h3>
+    <p class="sub" style="margin-top:8px" data-i18n="rotationNote">編集画面を開いている間は、キーボードに合わせて縦向き表示になります。閉じると元の向きに戻ります。</p>
+    <h3 data-i18n="countHeading">カウント</h3>
     <div class="actions" style="margin-top:0">
-      <button class="mini-btn" id="handMinusBtn">ハンド −1</button>
-      <button class="mini-btn" id="resetCountBtn">カウントをリセット</button>
+      <button class="mini-btn" id="handMinusBtn" data-i18n="handMinus">ハンド −1</button>
+      <button class="mini-btn" id="resetCountBtn" data-i18n="resetCount">カウントをリセット</button>
     </div>
-    <h3>設定の書き出し／取り込み</h3>
-    <p class="sub" style="margin-bottom:8px">セット・カード・表示設定をテキスト化します。コピーして他の端末の設定画面に貼り付けると移行できます。ロゴ画像は移行対象外です（取り込んでも今のロゴはそのまま残ります）。</p>
-    <textarea id="exportText" readonly aria-label="書き出した設定テキスト"></textarea>
+    <h3 data-i18n="ioHeading">設定の書き出し／取り込み</h3>
+    <p class="sub" style="margin-bottom:8px" data-i18n="ioDesc">セット・カード・表示設定をテキスト化します。コピーして他の端末の設定画面に貼り付けると移行できます。ロゴ画像は移行対象外です（取り込んでも今のロゴはそのまま残ります）。</p>
+    <textarea id="exportText" readonly aria-label="書き出した設定テキスト" data-i18n-aria="exportAria"></textarea>
     <div class="actions" style="margin-top:8px">
-      <button class="mini-btn primary" id="copyExportBtn">設定テキストをコピー</button>
+      <button class="mini-btn primary" id="copyExportBtn" data-i18n="copyExport">設定テキストをコピー</button>
       <span class="io-note" id="exportNote"></span>
     </div>
-    <textarea id="importText" style="margin-top:14px" placeholder="他の端末で書き出した設定テキストをここに貼り付け" aria-label="取り込む設定テキスト"></textarea>
+    <textarea id="importText" style="margin-top:14px" placeholder="他の端末で書き出した設定テキストをここに貼り付け" aria-label="取り込む設定テキスト" data-i18n-placeholder="importPlaceholder" data-i18n-aria="importAria"></textarea>
     <div class="io-error" id="importError"></div>
     <div class="actions" style="margin-top:8px">
-      <button class="mini-btn" id="importBtn">貼り付けた設定を取り込む</button>
+      <button class="mini-btn" id="importBtn" data-i18n="importBtn">貼り付けた設定を取り込む</button>
     </div>
     <p class="sub" id="wakeNote" style="margin-top:16px"></p>
   </div></div>
   <div class="sheet" id="logoSheet" style="z-index:60"><div class="panel" style="width:min(660px,96%)">
     <button class="close-x" data-close="logoSheet">×</button>
-    <h2>LOGO</h2><div class="sub">指で動かして、ピンチで拡大縮小。形を選んでプレビュー</div>
+    <h2>LOGO</h2><div class="sub" data-i18n="logoSub">指で動かして、ピンチで拡大縮小。形を選んでプレビュー</div>
     <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;justify-content:center">
       <div>
         <div id="cropBox"><img id="cropImg" alt=""><svg id="cropOverlay"></svg></div>
-        <div class="crop-hint">ドラッグで移動 ／ ピンチ・ホイールで拡大縮小</div>
-        <input type="range" id="cropZoom" min="100" max="600" step="1" value="100" aria-label="拡大縮小">
+        <div class="crop-hint" data-i18n="cropHint">ドラッグで移動 ／ ピンチ・ホイールで拡大縮小</div>
+        <input type="range" id="cropZoom" min="100" max="600" step="1" value="100" aria-label="拡大縮小" data-i18n-aria="cropZoomAria">
       </div>
       <div style="flex:1;min-width:260px;max-width:340px">
         <div class="shape-btns" id="cropShapeBtns" style="justify-content:flex-start"></div>
         <div class="actions">
-          <button class="mini-btn primary" id="cropSaveBtn">この位置で保存</button>
-          <button class="mini-btn" id="cropCancelBtn">キャンセル</button>
+          <button class="mini-btn primary" id="cropSaveBtn" data-i18n="cropSave">この位置で保存</button>
+          <button class="mini-btn" id="cropCancelBtn" data-i18n="cancel">キャンセル</button>
         </div>
       </div>
     </div>
@@ -414,19 +423,19 @@ function presetSets(){
    border-radius, the rest use clip-path polygons (also used for the
    cropper outline). Star/shield/hexagon/diamond included for club crests. */
 const LOGO_SHAPES = {
-  circle:  { label:"円",         aspect:1,     radius:"50%" },
-  ellipse: { label:"楕円",       aspect:4/3,   radius:"50%" },
-  square:  { label:"正方形",     aspect:1,     radius:"3%" },
-  rounded: { label:"角丸正方形", aspect:1,     radius:"18%" },
-  wide:    { label:"横長",       aspect:3/2,   radius:"10% / 15%" },
-  tall:    { label:"縦長",       aspect:2/3,   radius:"15% / 10%" },
-  diamond: { label:"ひし形",     aspect:1,
+  circle:  { label:"円", labelEn:"Circle", labelEs:"Círculo", labelPt:"Círculo", labelKo:"원", labelZh:"圆形",         aspect:1,     radius:"50%" },
+  ellipse: { label:"楕円", labelEn:"Ellipse", labelEs:"Elipse", labelPt:"Elipse", labelKo:"타원", labelZh:"椭圆形",       aspect:4/3,   radius:"50%" },
+  square:  { label:"正方形", labelEn:"Square", labelEs:"Cuadrado", labelPt:"Quadrado", labelKo:"정사각형", labelZh:"正方形",     aspect:1,     radius:"3%" },
+  rounded: { label:"角丸正方形", labelEn:"Rounded Square", labelEs:"Cuadrado redondeado", labelPt:"Quadrado arredondado", labelKo:"둥근 정사각형", labelZh:"圆角正方形", aspect:1,     radius:"18%" },
+  wide:    { label:"横長", labelEn:"Wide", labelEs:"Horizontal", labelPt:"Horizontal", labelKo:"가로형", labelZh:"横长",       aspect:3/2,   radius:"10% / 15%" },
+  tall:    { label:"縦長", labelEn:"Tall", labelEs:"Vertical", labelPt:"Vertical", labelKo:"세로형", labelZh:"竖长",       aspect:2/3,   radius:"15% / 10%" },
+  diamond: { label:"ひし形", labelEn:"Diamond", labelEs:"Rombo", labelPt:"Losango", labelKo:"마름모", labelZh:"菱形",     aspect:1,
              points:[[50,0],[100,50],[50,100],[0,50]] },
-  shield:  { label:"盾型",       aspect:0.85,
+  shield:  { label:"盾型", labelEn:"Shield", labelEs:"Escudo", labelPt:"Escudo", labelKo:"방패형", labelZh:"盾形",       aspect:0.85,
              points:[[50,0],[90,7],[90,42],[80,72],[50,100],[20,72],[10,42],[10,7]] },
-  hexagon: { label:"六角形",     aspect:1.15,
+  hexagon: { label:"六角形", labelEn:"Hexagon", labelEs:"Hexágono", labelPt:"Hexágono", labelKo:"육각형", labelZh:"六边形",     aspect:1.15,
              points:[[25,0],[75,0],[100,50],[75,100],[25,100],[0,50]] },
-  star:    { label:"星型",       aspect:1,
+  star:    { label:"星型", labelEn:"Star", labelEs:"Estrella", labelPt:"Estrela", labelKo:"별형", labelZh:"星形",       aspect:1,
              points:[[50,0],[61,35],[98,35],[68,57],[79,91],[50,70],[21,91],[32,57],[2,35],[39,35]] }
 };
 function logoShape(key){ return LOGO_SHAPES[key] || LOGO_SHAPES.circle; }
@@ -452,7 +461,7 @@ function defaultState(){
     sets: presetSets(),
     currentSetId: "set-horse",
     index: 0, handCount: 1,
-    targetHands: 0, rotation: "cw",
+    targetHands: 0, rotation: "cw", language: "ja",
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
   };
 }
@@ -469,7 +478,8 @@ function normalizeState(s){
     typeof set.id === "string" && set.id && Array.isArray(set.items));
   if (!state.cards.length || !state.sets.length) return null;
   state.sets.forEach(set => {
-    if (typeof set.name !== "string" || !set.name) set.name = "セット";
+    if (typeof set.name !== "string" || !set.name)
+      set.name = {ja:"セット",en:"Set",es:"Conjunto",pt:"Conjunto",ko:"세트",zh:"组合"}[state.language] || "セット";
     set.items = set.items.filter(id => typeof id === "string");
   });
   if (!state.sets.some(set => set.id === state.currentSetId))
@@ -479,6 +489,7 @@ function normalizeState(s){
   if (typeof state.targetHands !== "number" || !isFinite(state.targetHands)) state.targetHands = 0;
   state.targetHands = Math.max(0, Math.min(99, Math.round(state.targetHands)));
   if (["cw","ccw","portrait"].indexOf(state.rotation) < 0) state.rotation = "cw";
+  if (["ja","en","es","pt","ko","zh"].indexOf(state.language) < 0) state.language = "ja";
   /* Hand count is the current hand number: starts at 1, never zero. */
   if (typeof state.handCount !== "number" || !isFinite(state.handCount) || state.handCount < 1)
     state.handCount = 1;
@@ -570,6 +581,420 @@ function esc(s){
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 }
 const $ = id => document.getElementById(id);
+
+/* ===== i18n (ja / en / es / pt / ko / zh-Hans UI) =====
+   Only UI wording switches; card/set contents are user data and stay
+   as entered. Language lives in state, so export/import carries it. */
+const I18N = {
+  ja: {
+    title:"ミックスゲーム カード", setSwitch:"セット切替", setsEdit:"セット編集",
+    cards:"カード", settings:"設定", rotateTitle:"表示回転",
+    prevGame:"前のゲーム", nextGame:"次のゲーム",
+    counterLabel:"ハンド数カウント（タップで+1）", counterMinusLabel:"ハンド数を1減らす",
+    wakeInit:"常時点灯", wakeOn:"常時点灯中", wakeWait:"常時点灯 待機", wakeUnsupported:"常時点灯 非対応",
+    setsSub:"セットの選択・作成・編集", newSet:"＋ 新規セット", restorePresets:"プリセットを復元",
+    cardsSub:"カードの新規作成・編集", newCard:"＋ 新規カード",
+    settingsSub:"表示とカウントの設定", language:"言語",
+    logoHeading:"店・クラブのロゴ", logoAlt:"ロゴ", logoNone:"ロゴ未設定",
+    logoShapeHint:"形は下で選択", logoPick:"写真フォルダから選ぶ",
+    logoEdit:"位置・大きさを調整", logoDelete:"ロゴを削除",
+    targetHandsHeading:"1ゲームのハンド数目安（0で無効）", rotationHeading:"表示回転",
+    rotCw:"横向き（右回転）", rotCcw:"横向き（左回転）", rotPortrait:"縦向き",
+    rotationNote:"編集画面を開いている間は、キーボードに合わせて縦向き表示になります。閉じると元の向きに戻ります。",
+    countHeading:"カウント", handMinus:"ハンド −1", resetCount:"カウントをリセット",
+    ioHeading:"設定の書き出し／取り込み",
+    ioDesc:"セット・カード・表示設定をテキスト化します。コピーして他の端末の設定画面に貼り付けると移行できます。ロゴ画像は移行対象外です（取り込んでも今のロゴはそのまま残ります）。",
+    exportAria:"書き出した設定テキスト", copyExport:"設定テキストをコピー",
+    importPlaceholder:"他の端末で書き出した設定テキストをここに貼り付け",
+    importAria:"取り込む設定テキスト", importBtn:"貼り付けた設定を取り込む",
+    logoSub:"指で動かして、ピンチで拡大縮小。形を選んでプレビュー",
+    cropHint:"ドラッグで移動 ／ ピンチ・ホイールで拡大縮小", cropZoomAria:"拡大縮小",
+    cropSave:"この位置で保存", cancel:"キャンセル",
+    customMark:"（カスタム）", noGames:"ゲームなし", inUse:"使用中", useSet:"使う",
+    edit:"編集", duplicate:"複製", copySuffix:" コピー", duplicatedSet:"セットを複製しました",
+    delete:"削除", confirmDeleteSet:"セット「{name}」を削除しますか？", deletedSet:"セットを削除しました",
+    switchedSet:"「{name}」に切り替えました",
+    mySet:"マイセット", createdSet:"新規セットを作成しました", restoredPresets:"プリセットを復元しました",
+    setEditorHeading:"セット編集", setName:"セット名",
+    gameOrder:"ゲーム順（ドラッグまたは↑↓で並び替え）", addGameHeading:"ゲームを追加", add:"追加",
+    savedSetName:"セット名を保存しました", addedGame:"{abbr} を追加しました",
+    dragReorder:"ドラッグで並び替え", remove:"外す", removedGame:"{abbr} を外しました",
+    noGamesYet:"まだゲームがありません。下から追加してください。",
+    holeCardsCount:"{n}枚", noneOption:"指定なし", cardEditorHeading:"カード編集",
+    abbrLabel:"略称", fullNameLabel:"正式名称", startingCardsLabel:"スターティング枚数（0で非表示）",
+    splitCheck:"スプリットポット（SPLIT POT表示）", noteShowCheck:"注記を表示する",
+    noteLabel:"注記（フリーテキスト）", notePlaceholder:"例：Cap / Ante / 特殊ルールなど",
+    inkLabel:"インク色", save:"保存", deleteCardBtn:"このカードを削除", saved:"保存しました",
+    confirmDeleteCard:"カード「{abbr}」を削除しますか？（各セットからも外れます）",
+    deletedCard:"カードを削除しました",
+    wakeNoteOn:"カード表示中は画面が自動で消えないよう常時点灯します。",
+    wakeNoteOff:"この環境は常時点灯（Wake Lock）に対応していないため、画面の自動消灯を防げません。",
+    targetHandsSet:"目安を{n}ハンドに設定しました", targetHandsOff:"ハンド数目安を無効にしました",
+    rotationChanged:"表示回転を変更しました", handCountToast:"ハンド数 {n}",
+    countReset:"カウントをリセットしました", exportChars:"{n}文字",
+    errEmpty:"テキストが空です。書き出した設定テキストを貼り付けてください。",
+    errUnreadable:"テキストを読み取れませんでした。全文がコピーできているか確認してください（途中で切れている可能性があります）。",
+    errFormat:"設定テキストの形式が違います。",
+    errNotApp:"このアプリの設定テキストではありません。",
+    errNewer:"新しい形式の設定テキストです。先にこのページを再読み込みして最新版にしてください。",
+    errBroken:"設定の中身が壊れています（セットやカードが見つかりません）。書き出し直してください。",
+    copied:"設定テキストをコピーしました", copyLongPress:"選択したので長押しでコピーしてください",
+    importSummary:"セット{sets}件・カード{cards}件",
+    confirmImport:"{summary}の設定を取り込みます。\n現在の設定は上書きされます（ロゴはそのまま残ります）。よろしいですか？",
+    imported:"設定を取り込みました",
+    logoShapeChanged:"ロゴの形を変更しました", confirmDeleteLogo:"ロゴを削除しますか？",
+    deletedLogo:"ロゴを削除しました", imageLoadFailed:"画像を読み込めませんでした。",
+    logoSaved:"ロゴを保存しました", emptySetCard:"セットにゲームを追加してください"
+  },
+  en: {
+    title:"Mix Game Card", setSwitch:"Switch set", setsEdit:"Edit Sets",
+    cards:"Cards", settings:"Settings", rotateTitle:"Rotate display",
+    prevGame:"Previous game", nextGame:"Next game",
+    counterLabel:"Hand counter (tap for +1)", counterMinusLabel:"Decrease hand count by 1",
+    wakeInit:"Keep awake", wakeOn:"Screen awake", wakeWait:"Keep awake: standby",
+    wakeUnsupported:"Keep awake unsupported",
+    setsSub:"Select, create and edit sets", newSet:"＋ New Set", restorePresets:"Restore Presets",
+    cardsSub:"Create and edit game cards", newCard:"＋ New Card",
+    settingsSub:"Display and counter settings", language:"Language",
+    logoHeading:"Shop / Club Logo", logoAlt:"Logo", logoNone:"No logo set",
+    logoShapeHint:"Choose a shape below", logoPick:"Choose from Photos",
+    logoEdit:"Adjust Position & Size", logoDelete:"Delete Logo",
+    targetHandsHeading:"Hands per Game (0 = off)", rotationHeading:"Display Rotation",
+    rotCw:"Landscape (rotate right)", rotCcw:"Landscape (rotate left)", rotPortrait:"Portrait",
+    rotationNote:"While an edit screen is open, the display switches to portrait to match the keyboard. Closing it restores the previous orientation.",
+    countHeading:"Counter", handMinus:"Hand −1", resetCount:"Reset Counter",
+    ioHeading:"Export / Import Settings",
+    ioDesc:"Turns your sets, cards and display settings into text. Copy it and paste it into the settings screen on another device to transfer. The logo image is not included (importing keeps your current logo).",
+    exportAria:"Exported settings text", copyExport:"Copy Settings Text",
+    importPlaceholder:"Paste settings text exported on another device here",
+    importAria:"Settings text to import", importBtn:"Import Pasted Settings",
+    logoSub:"Drag to move, pinch to zoom. Pick a shape to preview",
+    cropHint:"Drag to move / pinch or scroll to zoom", cropZoomAria:"Zoom",
+    cropSave:"Save at This Position", cancel:"Cancel",
+    customMark:" (Custom)", noGames:"No games", inUse:"In Use", useSet:"Use",
+    edit:"Edit", duplicate:"Duplicate", copySuffix:" Copy", duplicatedSet:"Set duplicated",
+    delete:"Delete", confirmDeleteSet:"Delete the set “{name}”?", deletedSet:"Set deleted",
+    switchedSet:"Switched to “{name}”",
+    mySet:"My Set", createdSet:"New set created", restoredPresets:"Presets restored",
+    setEditorHeading:"Edit Set", setName:"Set name",
+    gameOrder:"Game order (drag or use ↑↓ to reorder)", addGameHeading:"Add a Game", add:"Add",
+    savedSetName:"Set name saved", addedGame:"{abbr} added",
+    dragReorder:"Drag to reorder", remove:"Remove", removedGame:"{abbr} removed",
+    noGamesYet:"No games yet. Add some below.",
+    holeCardsCount:"{n} cards", noneOption:"None", cardEditorHeading:"Edit Card",
+    abbrLabel:"Abbreviation", fullNameLabel:"Full name", startingCardsLabel:"Starting cards (0 = hidden)",
+    splitCheck:"Split pot (show SPLIT POT)", noteShowCheck:"Show note",
+    noteLabel:"Note (free text)", notePlaceholder:"e.g. Cap / Ante / house rules",
+    inkLabel:"Ink color", save:"Save", deleteCardBtn:"Delete This Card", saved:"Saved",
+    confirmDeleteCard:"Delete the card “{abbr}”? (It will also be removed from every set.)",
+    deletedCard:"Card deleted",
+    wakeNoteOn:"The screen stays awake while a card is shown, so it will not dim automatically.",
+    wakeNoteOff:"This environment does not support Wake Lock, so the screen may dim automatically.",
+    targetHandsSet:"Set to {n} hands per game", targetHandsOff:"Hands-per-game guide turned off",
+    rotationChanged:"Display rotation changed", handCountToast:"Hands: {n}",
+    countReset:"Counter reset", exportChars:"{n} chars",
+    errEmpty:"The text is empty. Paste the exported settings text.",
+    errUnreadable:"Could not read the text. Check that it was copied in full (it may be cut off).",
+    errFormat:"This is not a valid settings text.",
+    errNotApp:"This settings text is not from this app.",
+    errNewer:"This settings text uses a newer format. Reload this page to get the latest version first.",
+    errBroken:"The settings contents are broken (no sets or cards found). Please export again.",
+    copied:"Settings text copied", copyLongPress:"Selected — long-press to copy",
+    importSummary:"{sets} sets, {cards} cards",
+    confirmImport:"Import settings with {summary}?\nYour current settings will be overwritten (your logo stays as is).",
+    imported:"Settings imported",
+    logoShapeChanged:"Logo shape changed", confirmDeleteLogo:"Delete the logo?",
+    deletedLogo:"Logo deleted", imageLoadFailed:"Could not load the image.",
+    logoSaved:"Logo saved", emptySetCard:"Add games to this set"
+  },
+  es: {
+    title:"Tarjeta de Juegos Mixtos", setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
+    cards:"Tarjetas", settings:"Ajustes", rotateTitle:"Girar pantalla",
+    prevGame:"Juego anterior", nextGame:"Juego siguiente",
+    counterLabel:"Contador de manos (toca para +1)", counterMinusLabel:"Restar 1 mano",
+    wakeInit:"Pantalla activa", wakeOn:"Pantalla siempre activa", wakeWait:"Pantalla activa: en espera",
+    wakeUnsupported:"Pantalla activa no compatible",
+    setsSub:"Selecciona, crea y edita conjuntos", newSet:"＋ Nuevo conjunto", restorePresets:"Restaurar predefinidos",
+    cardsSub:"Crea y edita tarjetas de juego", newCard:"＋ Nueva tarjeta",
+    settingsSub:"Ajustes de pantalla y contador", language:"Idioma",
+    logoHeading:"Logo del local / club", logoAlt:"Logo", logoNone:"Sin logo",
+    logoShapeHint:"Elige una forma abajo", logoPick:"Elegir de Fotos",
+    logoEdit:"Ajustar posición y tamaño", logoDelete:"Eliminar logo",
+    targetHandsHeading:"Manos por juego (0 = desactivado)", rotationHeading:"Rotación de pantalla",
+    rotCw:"Horizontal (girar a la derecha)", rotCcw:"Horizontal (girar a la izquierda)", rotPortrait:"Vertical",
+    rotationNote:"Mientras una pantalla de edición está abierta, la vista pasa a vertical para coincidir con el teclado. Al cerrarla vuelve a la orientación anterior.",
+    countHeading:"Contador", handMinus:"Mano −1", resetCount:"Reiniciar contador",
+    ioHeading:"Exportar / importar ajustes",
+    ioDesc:"Convierte tus conjuntos, tarjetas y ajustes de pantalla en texto. Cópialo y pégalo en la pantalla de ajustes de otro dispositivo para transferirlos. La imagen del logo no se incluye (al importar se conserva tu logo actual).",
+    exportAria:"Texto de ajustes exportado", copyExport:"Copiar texto de ajustes",
+    importPlaceholder:"Pega aquí el texto de ajustes exportado en otro dispositivo",
+    importAria:"Texto de ajustes a importar", importBtn:"Importar texto pegado",
+    logoSub:"Arrastra para mover, pellizca para ampliar. Elige una forma para previsualizar",
+    cropHint:"Arrastra para mover / pellizca o desplázate para ampliar", cropZoomAria:"Zoom",
+    cropSave:"Guardar en esta posición", cancel:"Cancelar",
+    customMark:" (Personalizado)", noGames:"Sin juegos", inUse:"En uso", useSet:"Usar",
+    edit:"Editar", duplicate:"Duplicar", copySuffix:" copia", duplicatedSet:"Conjunto duplicado",
+    delete:"Eliminar", confirmDeleteSet:"¿Eliminar el conjunto «{name}»?", deletedSet:"Conjunto eliminado",
+    switchedSet:"Cambiado a «{name}»",
+    mySet:"Mi conjunto", createdSet:"Nuevo conjunto creado", restoredPresets:"Predefinidos restaurados",
+    setEditorHeading:"Editar conjunto", setName:"Nombre del conjunto",
+    gameOrder:"Orden de juegos (arrastra o usa ↑↓)", addGameHeading:"Añadir un juego", add:"Añadir",
+    savedSetName:"Nombre del conjunto guardado", addedGame:"{abbr} añadido",
+    dragReorder:"Arrastrar para reordenar", remove:"Quitar", removedGame:"{abbr} quitado",
+    noGamesYet:"Aún no hay juegos. Añade algunos abajo.",
+    holeCardsCount:"{n} cartas", noneOption:"Ninguno", cardEditorHeading:"Editar tarjeta",
+    abbrLabel:"Abreviatura", fullNameLabel:"Nombre completo", startingCardsLabel:"Cartas iniciales (0 = oculto)",
+    splitCheck:"Bote dividido (mostrar SPLIT POT)", noteShowCheck:"Mostrar nota",
+    noteLabel:"Nota (texto libre)", notePlaceholder:"p. ej. Cap / Ante / reglas de la casa",
+    inkLabel:"Color de tinta", save:"Guardar", deleteCardBtn:"Eliminar esta tarjeta", saved:"Guardado",
+    confirmDeleteCard:"¿Eliminar la tarjeta «{abbr}»? (También se quitará de todos los conjuntos.)",
+    deletedCard:"Tarjeta eliminada",
+    wakeNoteOn:"La pantalla se mantiene activa mientras se muestra una tarjeta, para que no se apague automáticamente.",
+    wakeNoteOff:"Este entorno no admite Wake Lock, así que la pantalla puede apagarse automáticamente.",
+    targetHandsSet:"Ajustado a {n} manos por juego", targetHandsOff:"Guía de manos por juego desactivada",
+    rotationChanged:"Rotación de pantalla cambiada", handCountToast:"Manos: {n}",
+    countReset:"Contador reiniciado", exportChars:"{n} caracteres",
+    errEmpty:"El texto está vacío. Pega el texto de ajustes exportado.",
+    errUnreadable:"No se pudo leer el texto. Comprueba que se copió completo (puede estar cortado).",
+    errFormat:"Este no es un texto de ajustes válido.",
+    errNotApp:"Este texto de ajustes no es de esta aplicación.",
+    errNewer:"Este texto de ajustes usa un formato más nuevo. Recarga primero esta página para obtener la última versión.",
+    errBroken:"El contenido de los ajustes está dañado (no se encontraron conjuntos ni tarjetas). Exporta de nuevo.",
+    copied:"Texto de ajustes copiado", copyLongPress:"Seleccionado: mantén pulsado para copiar",
+    importSummary:"{sets} conjuntos, {cards} tarjetas",
+    confirmImport:"¿Importar ajustes con {summary}?\nTus ajustes actuales se sobrescribirán (tu logo se conserva).",
+    imported:"Ajustes importados",
+    logoShapeChanged:"Forma del logo cambiada", confirmDeleteLogo:"¿Eliminar el logo?",
+    deletedLogo:"Logo eliminado", imageLoadFailed:"No se pudo cargar la imagen.",
+    logoSaved:"Logo guardado", emptySetCard:"Añade juegos a este conjunto"
+  },
+  pt: {
+    title:"Cartão de Jogos Mistos", setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
+    cards:"Cartões", settings:"Definições", rotateTitle:"Rodar ecrã",
+    prevGame:"Jogo anterior", nextGame:"Jogo seguinte",
+    counterLabel:"Contador de mãos (toque para +1)", counterMinusLabel:"Diminuir 1 mão",
+    wakeInit:"Ecrã ativo", wakeOn:"Ecrã sempre ativo", wakeWait:"Ecrã ativo: em espera",
+    wakeUnsupported:"Ecrã ativo não suportado",
+    setsSub:"Selecione, crie e edite conjuntos", newSet:"＋ Novo conjunto", restorePresets:"Repor predefinições",
+    cardsSub:"Crie e edite cartões de jogo", newCard:"＋ Novo cartão",
+    settingsSub:"Definições de ecrã e contador", language:"Idioma",
+    logoHeading:"Logótipo da sala / clube", logoAlt:"Logótipo", logoNone:"Sem logótipo",
+    logoShapeHint:"Escolha uma forma abaixo", logoPick:"Escolher das Fotos",
+    logoEdit:"Ajustar posição e tamanho", logoDelete:"Eliminar logótipo",
+    targetHandsHeading:"Mãos por jogo (0 = desligado)", rotationHeading:"Rotação do ecrã",
+    rotCw:"Horizontal (rodar para a direita)", rotCcw:"Horizontal (rodar para a esquerda)", rotPortrait:"Vertical",
+    rotationNote:"Enquanto um ecrã de edição está aberto, a vista passa a vertical para coincidir com o teclado. Ao fechá-lo, volta à orientação anterior.",
+    countHeading:"Contador", handMinus:"Mão −1", resetCount:"Reiniciar contador",
+    ioHeading:"Exportar / importar definições",
+    ioDesc:"Transforma os seus conjuntos, cartões e definições de ecrã em texto. Copie-o e cole-o no ecrã de definições de outro dispositivo para transferir. A imagem do logótipo não está incluída (a importação mantém o seu logótipo atual).",
+    exportAria:"Texto de definições exportado", copyExport:"Copiar texto de definições",
+    importPlaceholder:"Cole aqui o texto de definições exportado noutro dispositivo",
+    importAria:"Texto de definições a importar", importBtn:"Importar texto colado",
+    logoSub:"Arraste para mover, belisque para ampliar. Escolha uma forma para pré-visualizar",
+    cropHint:"Arraste para mover / belisque ou desloque para ampliar", cropZoomAria:"Zoom",
+    cropSave:"Guardar nesta posição", cancel:"Cancelar",
+    customMark:" (Personalizado)", noGames:"Sem jogos", inUse:"Em uso", useSet:"Usar",
+    edit:"Editar", duplicate:"Duplicar", copySuffix:" cópia", duplicatedSet:"Conjunto duplicado",
+    delete:"Eliminar", confirmDeleteSet:"Eliminar o conjunto «{name}»?", deletedSet:"Conjunto eliminado",
+    switchedSet:"Mudado para «{name}»",
+    mySet:"Meu conjunto", createdSet:"Novo conjunto criado", restoredPresets:"Predefinições repostas",
+    setEditorHeading:"Editar conjunto", setName:"Nome do conjunto",
+    gameOrder:"Ordem dos jogos (arraste ou use ↑↓)", addGameHeading:"Adicionar um jogo", add:"Adicionar",
+    savedSetName:"Nome do conjunto guardado", addedGame:"{abbr} adicionado",
+    dragReorder:"Arrastar para reordenar", remove:"Remover", removedGame:"{abbr} removido",
+    noGamesYet:"Ainda não há jogos. Adicione alguns abaixo.",
+    holeCardsCount:"{n} cartas", noneOption:"Nenhum", cardEditorHeading:"Editar cartão",
+    abbrLabel:"Abreviatura", fullNameLabel:"Nome completo", startingCardsLabel:"Cartas iniciais (0 = oculto)",
+    splitCheck:"Pote dividido (mostrar SPLIT POT)", noteShowCheck:"Mostrar nota",
+    noteLabel:"Nota (texto livre)", notePlaceholder:"ex.: Cap / Ante / regras da casa",
+    inkLabel:"Cor da tinta", save:"Guardar", deleteCardBtn:"Eliminar este cartão", saved:"Guardado",
+    confirmDeleteCard:"Eliminar o cartão «{abbr}»? (Também será removido de todos os conjuntos.)",
+    deletedCard:"Cartão eliminado",
+    wakeNoteOn:"O ecrã mantém-se ativo enquanto um cartão é mostrado, para não escurecer automaticamente.",
+    wakeNoteOff:"Este ambiente não suporta Wake Lock, pelo que o ecrã pode escurecer automaticamente.",
+    targetHandsSet:"Definido para {n} mãos por jogo", targetHandsOff:"Guia de mãos por jogo desligado",
+    rotationChanged:"Rotação do ecrã alterada", handCountToast:"Mãos: {n}",
+    countReset:"Contador reiniciado", exportChars:"{n} caracteres",
+    errEmpty:"O texto está vazio. Cole o texto de definições exportado.",
+    errUnreadable:"Não foi possível ler o texto. Verifique se foi copiado por completo (pode estar cortado).",
+    errFormat:"Este não é um texto de definições válido.",
+    errNotApp:"Este texto de definições não é desta aplicação.",
+    errNewer:"Este texto de definições usa um formato mais recente. Recarregue primeiro esta página para obter a versão mais recente.",
+    errBroken:"O conteúdo das definições está danificado (não foram encontrados conjuntos nem cartões). Exporte novamente.",
+    copied:"Texto de definições copiado", copyLongPress:"Selecionado — prima sem soltar para copiar",
+    importSummary:"{sets} conjuntos, {cards} cartões",
+    confirmImport:"Importar definições com {summary}?\nAs suas definições atuais serão substituídas (o logótipo mantém-se).",
+    imported:"Definições importadas",
+    logoShapeChanged:"Forma do logótipo alterada", confirmDeleteLogo:"Eliminar o logótipo?",
+    deletedLogo:"Logótipo eliminado", imageLoadFailed:"Não foi possível carregar a imagem.",
+    logoSaved:"Logótipo guardado", emptySetCard:"Adicione jogos a este conjunto"
+  },
+  ko: {
+    title:"믹스 게임 카드", setSwitch:"세트 전환", setsEdit:"세트 편집",
+    cards:"카드", settings:"설정", rotateTitle:"화면 회전",
+    prevGame:"이전 게임", nextGame:"다음 게임",
+    counterLabel:"핸드 카운터 (탭하면 +1)", counterMinusLabel:"핸드 수 1 줄이기",
+    wakeInit:"화면 켜짐 유지", wakeOn:"화면 항상 켜짐", wakeWait:"화면 켜짐 유지 대기",
+    wakeUnsupported:"화면 켜짐 유지 미지원",
+    setsSub:"세트 선택·생성·편집", newSet:"＋ 새 세트", restorePresets:"프리셋 복원",
+    cardsSub:"게임 카드 생성·편집", newCard:"＋ 새 카드",
+    settingsSub:"화면 및 카운터 설정", language:"언어",
+    logoHeading:"매장 / 클럽 로고", logoAlt:"로고", logoNone:"로고 없음",
+    logoShapeHint:"아래에서 모양 선택", logoPick:"사진에서 선택",
+    logoEdit:"위치·크기 조정", logoDelete:"로고 삭제",
+    targetHandsHeading:"게임당 핸드 수 기준 (0이면 끔)", rotationHeading:"화면 회전",
+    rotCw:"가로 (오른쪽 회전)", rotCcw:"가로 (왼쪽 회전)", rotPortrait:"세로",
+    rotationNote:"편집 화면이 열려 있는 동안에는 키보드에 맞춰 세로 표시로 바뀝니다. 닫으면 원래 방향으로 돌아갑니다.",
+    countHeading:"카운터", handMinus:"핸드 −1", resetCount:"카운터 초기화",
+    ioHeading:"설정 내보내기 / 가져오기",
+    ioDesc:"세트·카드·화면 설정을 텍스트로 바꿉니다. 복사해서 다른 기기의 설정 화면에 붙여넣으면 옮길 수 있습니다. 로고 이미지는 포함되지 않습니다(가져와도 현재 로고는 그대로 남습니다).",
+    exportAria:"내보낸 설정 텍스트", copyExport:"설정 텍스트 복사",
+    importPlaceholder:"다른 기기에서 내보낸 설정 텍스트를 여기에 붙여넣기",
+    importAria:"가져올 설정 텍스트", importBtn:"붙여넣은 설정 가져오기",
+    logoSub:"드래그로 이동, 핀치로 확대·축소. 모양을 골라 미리보기",
+    cropHint:"드래그로 이동 / 핀치·스크롤로 확대·축소", cropZoomAria:"확대·축소",
+    cropSave:"이 위치로 저장", cancel:"취소",
+    customMark:" (커스텀)", noGames:"게임 없음", inUse:"사용 중", useSet:"사용",
+    edit:"편집", duplicate:"복제", copySuffix:" 복사본", duplicatedSet:"세트를 복제했습니다",
+    delete:"삭제", confirmDeleteSet:"세트 「{name}」을(를) 삭제할까요?", deletedSet:"세트를 삭제했습니다",
+    switchedSet:"「{name}」(으)로 전환했습니다",
+    mySet:"내 세트", createdSet:"새 세트를 만들었습니다", restoredPresets:"프리셋을 복원했습니다",
+    setEditorHeading:"세트 편집", setName:"세트 이름",
+    gameOrder:"게임 순서 (드래그 또는 ↑↓로 변경)", addGameHeading:"게임 추가", add:"추가",
+    savedSetName:"세트 이름을 저장했습니다", addedGame:"{abbr} 추가했습니다",
+    dragReorder:"드래그하여 순서 변경", remove:"빼기", removedGame:"{abbr} 뺐습니다",
+    noGamesYet:"아직 게임이 없습니다. 아래에서 추가하세요.",
+    holeCardsCount:"{n}장", noneOption:"지정 없음", cardEditorHeading:"카드 편집",
+    abbrLabel:"약칭", fullNameLabel:"정식 명칭", startingCardsLabel:"스타팅 카드 수 (0이면 숨김)",
+    splitCheck:"스플릿 팟 (SPLIT POT 표시)", noteShowCheck:"메모 표시",
+    noteLabel:"메모 (자유 텍스트)", notePlaceholder:"예: Cap / Ante / 하우스 룰 등",
+    inkLabel:"잉크 색상", save:"저장", deleteCardBtn:"이 카드 삭제", saved:"저장했습니다",
+    confirmDeleteCard:"카드 「{abbr}」을(를) 삭제할까요? (모든 세트에서도 빠집니다)",
+    deletedCard:"카드를 삭제했습니다",
+    wakeNoteOn:"카드가 표시되는 동안 화면이 자동으로 꺼지지 않도록 켜진 상태를 유지합니다.",
+    wakeNoteOff:"이 환경은 Wake Lock을 지원하지 않아 화면이 자동으로 꺼질 수 있습니다.",
+    targetHandsSet:"게임당 {n}핸드로 설정했습니다", targetHandsOff:"핸드 수 기준을 껐습니다",
+    rotationChanged:"화면 회전을 변경했습니다", handCountToast:"핸드 수 {n}",
+    countReset:"카운터를 초기화했습니다", exportChars:"{n}자",
+    errEmpty:"텍스트가 비어 있습니다. 내보낸 설정 텍스트를 붙여넣으세요.",
+    errUnreadable:"텍스트를 읽을 수 없습니다. 전체가 복사됐는지 확인하세요(중간에 잘렸을 수 있습니다).",
+    errFormat:"설정 텍스트 형식이 아닙니다.",
+    errNotApp:"이 앱의 설정 텍스트가 아닙니다.",
+    errNewer:"새로운 형식의 설정 텍스트입니다. 먼저 이 페이지를 새로고침해 최신 버전으로 만드세요.",
+    errBroken:"설정 내용이 손상됐습니다(세트나 카드를 찾을 수 없음). 다시 내보내세요.",
+    copied:"설정 텍스트를 복사했습니다", copyLongPress:"선택했습니다. 길게 눌러 복사하세요",
+    importSummary:"세트 {sets}개·카드 {cards}개",
+    confirmImport:"{summary} 설정을 가져올까요?\n현재 설정은 덮어씌워집니다(로고는 그대로 남습니다).",
+    imported:"설정을 가져왔습니다",
+    logoShapeChanged:"로고 모양을 변경했습니다", confirmDeleteLogo:"로고를 삭제할까요?",
+    deletedLogo:"로고를 삭제했습니다", imageLoadFailed:"이미지를 불러올 수 없습니다.",
+    logoSaved:"로고를 저장했습니다", emptySetCard:"이 세트에 게임을 추가하세요"
+  },
+  zh: {
+    title:"混合游戏卡", setSwitch:"切换组合", setsEdit:"编辑组合",
+    cards:"卡片", settings:"设置", rotateTitle:"旋转显示",
+    prevGame:"上一局游戏", nextGame:"下一局游戏",
+    counterLabel:"手数计数（点按 +1）", counterMinusLabel:"手数减 1",
+    wakeInit:"保持亮屏", wakeOn:"屏幕常亮中", wakeWait:"保持亮屏待机",
+    wakeUnsupported:"不支持保持亮屏",
+    setsSub:"选择、创建和编辑组合", newSet:"＋ 新建组合", restorePresets:"恢复预设",
+    cardsSub:"创建和编辑游戏卡片", newCard:"＋ 新建卡片",
+    settingsSub:"显示与计数设置", language:"语言",
+    logoHeading:"店家 / 俱乐部标志", logoAlt:"标志", logoNone:"未设置标志",
+    logoShapeHint:"在下方选择形状", logoPick:"从照片中选择",
+    logoEdit:"调整位置和大小", logoDelete:"删除标志",
+    targetHandsHeading:"每局游戏手数参考（0 为关闭）", rotationHeading:"显示旋转",
+    rotCw:"横向（向右旋转）", rotCcw:"横向（向左旋转）", rotPortrait:"竖向",
+    rotationNote:"编辑画面打开期间，显示会切换为竖向以配合键盘。关闭后恢复原来的方向。",
+    countHeading:"计数", handMinus:"手数 −1", resetCount:"重置计数",
+    ioHeading:"导出 / 导入设置",
+    ioDesc:"将组合、卡片和显示设置转换为文本。复制后粘贴到其他设备的设置画面即可迁移。标志图片不在迁移范围内（导入后当前标志保持不变）。",
+    exportAria:"导出的设置文本", copyExport:"复制设置文本",
+    importPlaceholder:"将其他设备导出的设置文本粘贴到这里",
+    importAria:"要导入的设置文本", importBtn:"导入粘贴的设置",
+    logoSub:"拖动移动，双指缩放。选择形状预览",
+    cropHint:"拖动移动 / 双指或滚动缩放", cropZoomAria:"缩放",
+    cropSave:"按此位置保存", cancel:"取消",
+    customMark:"（自定义）", noGames:"无游戏", inUse:"使用中", useSet:"使用",
+    edit:"编辑", duplicate:"复制", copySuffix:" 副本", duplicatedSet:"已复制组合",
+    delete:"删除", confirmDeleteSet:"要删除组合「{name}」吗？", deletedSet:"已删除组合",
+    switchedSet:"已切换到「{name}」",
+    mySet:"我的组合", createdSet:"已创建新组合", restoredPresets:"已恢复预设",
+    setEditorHeading:"编辑组合", setName:"组合名称",
+    gameOrder:"游戏顺序（拖动或用 ↑↓ 调整）", addGameHeading:"添加游戏", add:"添加",
+    savedSetName:"已保存组合名称", addedGame:"已添加 {abbr}",
+    dragReorder:"拖动调整顺序", remove:"移除", removedGame:"已移除 {abbr}",
+    noGamesYet:"还没有游戏。请在下方添加。",
+    holeCardsCount:"{n}张", noneOption:"不指定", cardEditorHeading:"编辑卡片",
+    abbrLabel:"缩写", fullNameLabel:"正式名称", startingCardsLabel:"起手牌张数（0 为隐藏）",
+    splitCheck:"分池（显示 SPLIT POT）", noteShowCheck:"显示备注",
+    noteLabel:"备注（自由文本）", notePlaceholder:"例：Cap / Ante / 特殊规则等",
+    inkLabel:"墨水颜色", save:"保存", deleteCardBtn:"删除此卡片", saved:"已保存",
+    confirmDeleteCard:"要删除卡片「{abbr}」吗？（也会从所有组合中移除）",
+    deletedCard:"已删除卡片",
+    wakeNoteOn:"显示卡片期间屏幕保持常亮，不会自动熄灭。",
+    wakeNoteOff:"此环境不支持 Wake Lock（屏幕常亮），屏幕可能会自动熄灭。",
+    targetHandsSet:"已设为每局 {n} 手", targetHandsOff:"已关闭手数参考",
+    rotationChanged:"已更改显示旋转", handCountToast:"手数 {n}",
+    countReset:"已重置计数", exportChars:"{n}个字符",
+    errEmpty:"文本为空。请粘贴导出的设置文本。",
+    errUnreadable:"无法读取文本。请确认已完整复制（可能中途被截断）。",
+    errFormat:"设置文本格式不正确。",
+    errNotApp:"这不是本应用的设置文本。",
+    errNewer:"这是新格式的设置文本。请先刷新此页面更新到最新版。",
+    errBroken:"设置内容已损坏（找不到组合或卡片）。请重新导出。",
+    copied:"已复制设置文本", copyLongPress:"已选中，请长按复制",
+    importSummary:"组合{sets}个・卡片{cards}个",
+    confirmImport:"要导入包含{summary}的设置吗？\n当前设置将被覆盖（标志保持不变）。",
+    imported:"已导入设置",
+    logoShapeChanged:"已更改标志形状", confirmDeleteLogo:"要删除标志吗？",
+    deletedLogo:"已删除标志", imageLoadFailed:"无法加载图片。",
+    logoSaved:"已保存标志", emptySetCard:"请为此组合添加游戏"
+  }
+};
+const LANGS = ["ja","en","es","pt","ko","zh"];
+function lang(){ return LANGS.indexOf(S.language) >= 0 ? S.language : "ja"; }
+function t(key, vars){
+  let s = (I18N[lang()] && I18N[lang()][key]) || I18N.ja[key] || key;
+  if (vars) Object.keys(vars).forEach(k => { s = s.split("{" + k + "}").join(vars[k]); });
+  return s;
+}
+function shapeLabel(key){
+  const sh = logoShape(key);
+  const byLang = {en:sh.labelEn, es:sh.labelEs, pt:sh.labelPt, ko:sh.labelKo, zh:sh.labelZh};
+  return byLang[lang()] || sh.label;
+}
+let wakeState = "init"; // init | on | wait | unsupported
+function renderWakeText(){
+  const status = $("wakeStatus"), text = $("wakeText");
+  status.classList.toggle("on", wakeState === "on");
+  text.textContent = t(wakeState === "on" ? "wakeOn"
+    : wakeState === "wait" ? "wakeWait"
+    : wakeState === "unsupported" ? "wakeUnsupported" : "wakeInit");
+}
+function applyLanguage(){
+  document.documentElement.lang = lang() === "zh" ? "zh-Hans" : lang();
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el =>
+    { el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el =>
+    { el.title = t(el.getAttribute("data-i18n-title")); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el =>
+    { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el =>
+    { el.placeholder = t(el.getAttribute("data-i18n-placeholder")); });
+  document.querySelectorAll("[data-i18n-alt]").forEach(el =>
+    { el.alt = t(el.getAttribute("data-i18n-alt")); });
+  document.querySelectorAll(".shape-btn").forEach(b => {
+    const key = b.getAttribute("data-logo-shape") || b.getAttribute("data-crop-shape");
+    const lab = b.querySelector(".shape-label");
+    if (key && lab) lab.textContent = shapeLabel(key);
+  });
+  document.querySelectorAll("[data-lang]").forEach(b =>
+    b.classList.toggle("sel", b.getAttribute("data-lang") === lang()));
+  renderWakeText();
+}
+
 const stage = $("stage"), track = $("track");
 
 /* ===== Layout / rotation ===== */
@@ -719,7 +1144,7 @@ function updateSlot(wrap, card, isCurrent){
   const showStamp = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
   const hole = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
   const logoKey = S.logo ? S.logo.shape + ":" + (S.logo.ver || 0) + ":" + S.logo.src.length : "";
-  const key = [card.id, card.abbr, card.name, card.gameStyle, card.limitStyle,
+  const key = [card.id, card.abbr, card.name, card.gameStyle, card.limitStyle, lang(),
                showNote ? card.note : "", card.ink, hole,
                card.split ? 1 : 0, logoKey,
                Math.round(cardW), Math.round(cardH), showStamp ? 1 : 0].join("|");
@@ -817,7 +1242,7 @@ function renderCarousel(){
     if (!n) {
       wrap.style.display = slot === 0 ? "" : "none";
       if (slot === 0) updateSlot(wrap,
-        {id:"__empty", abbr:"\u2014", name:"\u30bb\u30c3\u30c8\u306b\u30b2\u30fc\u30e0\u3092\u8ffd\u52a0\u3057\u3066\u304f\u3060\u3055\u3044", gameStyle:"", limitStyle:"", noteShow:false, note:"", ink:"#333333", holeCards:0, split:false}, false);
+        {id:"__empty", abbr:"\u2014", name:t("emptySetCard"), gameStyle:"", limitStyle:"", noteShow:false, note:"", ink:"#333333", holeCards:0, split:false}, false);
       continue;
     }
     if (n === 1 && slot !== 0) { wrap.style.display = "none"; continue; }
@@ -1077,37 +1502,37 @@ function renderSetList(){
     const row = document.createElement("div");
     row.className = "row" + (set.id === S.currentSetId ? " current" : "");
     const names = set.items.map(id => { const c = cardById(id); return c ? c.abbr : "?"; }).join(" · ");
-    row.innerHTML = '<div class="grow"><div class="title">' + esc(set.name) + (set.preset ? "" : "（カスタム）") +
-      '</div><div class="desc">' + esc(names || "ゲームなし") + "</div></div>";
+    row.innerHTML = '<div class="grow"><div class="title">' + esc(set.name) + (set.preset ? "" : t("customMark")) +
+      '</div><div class="desc">' + esc(names || t("noGames")) + "</div></div>";
     const use = document.createElement("button");
     use.className = "mini-btn" + (set.id === S.currentSetId ? " primary" : "");
-    use.textContent = set.id === S.currentSetId ? "使用中" : "使う";
+    use.textContent = set.id === S.currentSetId ? t("inUse") : t("useSet");
     use.addEventListener("click", () => {
       S.currentSetId = set.id; S.index = 0; S.handCount = 1; save();
       offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
-      toast("「" + set.name + "」に切り替えました");
+      toast(t("switchedSet", {name:set.name}));
     });
     const edit = document.createElement("button");
-    edit.className = "mini-btn"; edit.textContent = "編集";
+    edit.className = "mini-btn"; edit.textContent = t("edit");
     edit.addEventListener("click", () => { editingSetId = set.id; renderSetEditor(); scrollEditorIntoView($("setEditor")); });
     const dup = document.createElement("button");
-    dup.className = "mini-btn"; dup.textContent = "複製";
+    dup.className = "mini-btn"; dup.textContent = t("duplicate");
     dup.addEventListener("click", () => {
-      const copy = { id: uid("set"), name: set.name + " コピー", preset:false, items: set.items.slice() };
+      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, items: set.items.slice() };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
-      scrollEditorIntoView($("setEditor")); toast("セットを複製しました");
+      scrollEditorIntoView($("setEditor")); toast(t("duplicatedSet"));
     });
     row.append(use, edit, dup);
     if (S.sets.length > 1) {
       const del = document.createElement("button");
-      del.className = "mini-btn danger"; del.textContent = "削除";
+      del.className = "mini-btn danger"; del.textContent = t("delete");
       del.addEventListener("click", () => {
-        if (!confirm("セット「" + set.name + "」を削除しますか？")) return;
+        if (!confirm(t("confirmDeleteSet", {name:set.name}))) return;
         S.sets = S.sets.filter(s => s.id !== set.id);
         if (S.currentSetId === set.id) { S.currentSetId = S.sets[0].id; S.index = 0; S.handCount = 1; }
         if (editingSetId === set.id) editingSetId = null;
         save(); offset = 0; renderAll(); renderSetList(); renderSetEditor();
-        toast("セットを削除しました");
+        toast(t("deletedSet"));
       });
       row.appendChild(del);
     }
@@ -1115,10 +1540,10 @@ function renderSetList(){
   });
 }
 $("newSetBtn").addEventListener("click", () => {
-  const set = { id: uid("set"), name: "マイセット", preset:false, items: [] };
+  const set = { id: uid("set"), name: t("mySet"), preset:false, items: [] };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
-  toast("新規セットを作成しました");
+  toast(t("createdSet"));
 });
 $("restoreBtn").addEventListener("click", () => {
   const presets = presetSets();
@@ -1128,23 +1553,23 @@ $("restoreBtn").addEventListener("click", () => {
   });
   DEFAULT_CARDS.forEach(dc => { if (!cardById(dc.id)) S.cards.push(JSON.parse(JSON.stringify(dc))); });
   save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
-  toast("プリセットを復元しました");
+  toast(t("restoredPresets"));
 });
 function renderSetEditor(){
   const box = $("setEditor");
   const set = S.sets.find(s => s.id === editingSetId);
   if (!set) { box.innerHTML = ""; return; }
-  box.innerHTML = "<h3>セット編集</h3>" +
-    '<label style="font-size:13px;opacity:.8">セット名</label>' +
+  box.innerHTML = "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
+    '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
     '<input type="text" id="setNameInput" value="' + esc(set.name) + '">' +
-    "<h3>ゲーム順（ドラッグまたは↑↓で並び替え）</h3>" +
+    "<h3>" + esc(t("gameOrder")) + "</h3>" +
     '<div id="setItems"></div>' +
-    "<h3>ゲームを追加</h3>" +
+    "<h3>" + esc(t("addGameHeading")) + "</h3>" +
     '<div style="display:flex;gap:8px"><select id="addCardSelect" style="flex:1"></select>' +
-    '<button class="mini-btn primary" id="addCardBtn">追加</button></div>';
+    '<button class="mini-btn primary" id="addCardBtn">' + esc(t("add")) + '</button></div>';
   $("setNameInput").addEventListener("change", e => {
     set.name = e.target.value.trim() || set.name; save(); renderAll(); renderSetList();
-    toast("セット名を保存しました");
+    toast(t("savedSetName"));
   });
   const sel = $("addCardSelect");
   S.cards.forEach(c => {
@@ -1156,7 +1581,7 @@ function renderSetEditor(){
     if (!sel.value) return;
     set.items.push(sel.value); save(); renderAll(); renderSetList(); renderSetEditor();
     const added = cardById(sel.value);
-    toast((added ? added.abbr : "") + " を追加しました");
+    toast(t("addedGame", {abbr: added ? added.abbr : ""}));
   });
   renderSetItems(set);
 }
@@ -1166,24 +1591,24 @@ function renderSetItems(set){
     const card = cardById(cardId);
     const row = document.createElement("div");
     row.className = "row"; row.dataset.idx = i;
-    row.innerHTML = '<span class="handle" title="ドラッグで並び替え">≡</span>' +
+    row.innerHTML = '<span class="handle" title="' + esc(t("dragReorder")) + '">≡</span>' +
       '<div class="grow"><div class="title">' + esc(card ? card.abbr : "?") + '</div>' +
       '<div class="desc">' + esc(card ? card.name : "") + "</div></div>";
     const up = document.createElement("button"); up.className = "mini-btn"; up.textContent = "↑";
     up.addEventListener("click", () => moveItem(set, i, -1));
     const down = document.createElement("button"); down.className = "mini-btn"; down.textContent = "↓";
     down.addEventListener("click", () => moveItem(set, i, 1));
-    const del = document.createElement("button"); del.className = "mini-btn danger"; del.textContent = "外す";
+    const del = document.createElement("button"); del.className = "mini-btn danger"; del.textContent = t("remove");
     del.addEventListener("click", () => {
       const removed = cardById(set.items[i]);
       set.items.splice(i, 1); save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
-      toast((removed ? removed.abbr : "") + " を外しました");
+      toast(t("removedGame", {abbr: removed ? removed.abbr : ""}));
     });
     row.append(up, down, del);
     box.appendChild(row);
     attachRowDrag(row, set, i);
   });
-  if (!set.items.length) box.innerHTML = '<div class="sub">まだゲームがありません。下から追加してください。</div>';
+  if (!set.items.length) box.innerHTML = '<div class="sub">' + esc(t("noGamesYet")) + '</div>';
 }
 function moveItem(set, i, dir){
   const j = i + dir;
@@ -1237,9 +1662,9 @@ function renderCardList(){
       ([GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]].filter(Boolean).length
         ? " · " + [GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]].filter(Boolean).join(" · ") : "") +
       (card.noteShow && card.note ? " · " + esc(card.note) : "") +
-      (card.holeCards ? " · " + card.holeCards + "枚" : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
+      (card.holeCards ? " · " + t("holeCardsCount", {n:card.holeCards}) : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
     const edit = document.createElement("button");
-    edit.className = "mini-btn"; edit.textContent = "編集";
+    edit.className = "mini-btn"; edit.textContent = t("edit");
     edit.addEventListener("click", () => { editingCardId = card.id; renderCardEditor(); scrollEditorIntoView($("cardEditor")); });
     row.appendChild(edit);
     box.appendChild(row);
@@ -1251,7 +1676,7 @@ $("newCardBtn").addEventListener("click", () => {
   renderCardList(); renderCardEditor(); scrollEditorIntoView($("cardEditor"));
 });
 function styleOptions(map, current){
-  return '<option value=""' + (!current ? " selected" : "") + '>指定なし</option>' +
+  return '<option value=""' + (!current ? " selected" : "") + '>' + esc(t("noneOption")) + '</option>' +
     Object.keys(map).map(k =>
       '<option value="' + k + '"' + (k === current ? " selected" : "") + '>' + map[k] + '</option>').join("");
 }
@@ -1259,25 +1684,25 @@ function renderCardEditor(){
   const box = $("cardEditor");
   const card = cardById(editingCardId);
   if (!card) { box.innerHTML = ""; return; }
-  box.innerHTML = "<h3>カード編集</h3>" +
+  box.innerHTML = "<h3>" + esc(t("cardEditorHeading")) + "</h3>" +
     '<div class="form-grid">' +
-    '<div><label>略称</label><input type="text" id="ceAbbr" value="' + esc(card.abbr) + '"></div>' +
+    '<div><label>' + esc(t("abbrLabel")) + '</label><input type="text" id="ceAbbr" value="' + esc(card.abbr) + '"></div>' +
     '<div><label>Game Style</label><select id="ceGameStyle">' + styleOptions(GAME_STYLES, card.gameStyle) + '</select></div>' +
-    '<div style="grid-column:1/-1"><label>正式名称</label><input type="text" id="ceName" value="' + esc(card.name) + '"></div>' +
+    '<div style="grid-column:1/-1"><label>' + esc(t("fullNameLabel")) + '</label><input type="text" id="ceName" value="' + esc(card.name) + '"></div>' +
     '<div><label>Limit Style</label><select id="ceLimitStyle">' + styleOptions(LIMIT_STYLES, card.limitStyle) + '</select></div>' +
-    '<div><label>スターティング枚数（0で非表示）</label>' +
+    '<div><label>' + esc(t("startingCardsLabel")) + '</label>' +
     '<input type="number" id="ceHole" min="0" max="10" step="1" value="' + (card.holeCards || 0) + '"></div>' +
     "</div>" +
     '<label class="check-row"><input type="checkbox" id="ceSplit"' + (card.split ? " checked" : "") +
-    '>スプリットポット（SPLIT POT表示）</label>' +
+    '>' + esc(t("splitCheck")) + '</label>' +
     '<label class="check-row"><input type="checkbox" id="ceNoteShow"' + (card.noteShow ? " checked" : "") +
-    '>注記を表示する</label>' +
-    '<div><label>注記（フリーテキスト）</label>' +
-    '<input type="text" id="ceNote" value="' + esc(card.note || "") + '" placeholder="例：Cap / Ante / 特殊ルールなど"></div>' +
-    '<label style="font-size:13px;opacity:.8;display:block;margin-top:12px">インク色</label>' +
+    '>' + esc(t("noteShowCheck")) + '</label>' +
+    '<div><label>' + esc(t("noteLabel")) + '</label>' +
+    '<input type="text" id="ceNote" value="' + esc(card.note || "") + '" placeholder="' + esc(t("notePlaceholder")) + '"></div>' +
+    '<label style="font-size:13px;opacity:.8;display:block;margin-top:12px">' + esc(t("inkLabel")) + '</label>' +
     '<div class="swatches" id="ceSwatches"></div>' +
-    '<div class="actions"><button class="mini-btn primary" id="ceSave">保存</button>' +
-    '<button class="mini-btn danger" id="ceDelete">このカードを削除</button></div>';
+    '<div class="actions"><button class="mini-btn primary" id="ceSave">' + esc(t("save")) + '</button>' +
+    '<button class="mini-btn danger" id="ceDelete">' + esc(t("deleteCardBtn")) + '</button></div>';
   let ink = card.ink;
   const sw = $("ceSwatches");
   INKS.forEach(color => {
@@ -1311,15 +1736,15 @@ function renderCardEditor(){
     card.ink = ink;
     save(); editingCardId = null;
     renderAll(); renderCardList(); renderCardEditor();
-    toast("保存しました");
+    toast(t("saved"));
   });
   $("ceDelete").addEventListener("click", () => {
-    if (!confirm("カード「" + card.abbr + "」を削除しますか？（各セットからも外れます）")) return;
+    if (!confirm(t("confirmDeleteCard", {abbr:card.abbr}))) return;
     S.cards = S.cards.filter(c => c.id !== card.id);
     S.sets.forEach(s => { s.items = s.items.filter(id => id !== card.id); });
     editingCardId = null;
     save(); clampIndex(); renderAll(); renderCardList(); renderCardEditor();
-    toast("カードを削除しました");
+    toast(t("deletedCard"));
   });
 }
 
@@ -1330,19 +1755,25 @@ function renderSettings(){
   document.querySelectorAll("[data-rot]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-rot") === S.rotation));
   renderLogoSettings();
-  $("wakeNote").textContent = wakeSupported
-    ? "カード表示中は画面が自動で消えないよう常時点灯します。"
-    : "この環境は常時点灯（Wake Lock）に対応していないため、画面の自動消灯を防げません。";
+  $("wakeNote").textContent = t(wakeSupported ? "wakeNoteOn" : "wakeNoteOff");
+  document.querySelectorAll("[data-lang]").forEach(b =>
+    b.classList.toggle("sel", b.getAttribute("data-lang") === lang()));
 }
 $("targetHandsInput").addEventListener("change", e => {
   S.targetHands = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0));
   save(); renderAll();
-  toast(S.targetHands ? "目安を" + S.targetHands + "ハンドに設定しました" : "ハンド数目安を無効にしました");
+  toast(S.targetHands ? t("targetHandsSet", {n:S.targetHands}) : t("targetHandsOff"));
 });
+document.querySelectorAll("[data-lang]").forEach(b =>
+  b.addEventListener("click", () => {
+    if (S.language === b.getAttribute("data-lang")) return;
+    S.language = b.getAttribute("data-lang"); save();
+    applyLanguage(); renderAll(); renderSetList(); renderCardList(); renderSettings();
+  }));
 document.querySelectorAll("[data-rot]").forEach(b =>
   b.addEventListener("click", () => {
     S.rotation = b.getAttribute("data-rot"); save(); syncEditPortrait(); applyLayout(); renderAll(); renderSettings();
-    toast("表示回転を変更しました");
+    toast(t("rotationChanged"));
   }));
 $("rotateBtn").addEventListener("click", () => {
   S.rotation = S.rotation === "cw" ? "ccw" : S.rotation === "ccw" ? "portrait" : "cw";
@@ -1350,11 +1781,11 @@ $("rotateBtn").addEventListener("click", () => {
 });
 $("handMinusBtn").addEventListener("click", () => {
   S.handCount = Math.max(1, S.handCount - 1); save(); renderAll();
-  toast("ハンド数 " + S.handCount);
+  toast(t("handCountToast", {n:S.handCount}));
 });
 $("resetCountBtn").addEventListener("click", () => {
   S.handCount = 1; save(); renderAll();
-  toast("カウントをリセットしました");
+  toast(t("countReset"));
 });
 
 /* ===== Settings export / import (text transfer between devices) =====
@@ -1382,11 +1813,11 @@ function exportSettingsText(){
 function updateExportText(){
   const text = exportSettingsText();
   $("exportText").value = text;
-  $("exportNote").textContent = text.length.toLocaleString() + "文字";
+  $("exportNote").textContent = t("exportChars", {n:text.length.toLocaleString()});
 }
 function parseSettingsText(raw){
   const text = String(raw || "").replace(/\s+/g, "");
-  if (!text) throw new Error("テキストが空です。書き出した設定テキストを貼り付けてください。");
+  if (!text) throw new Error(t("errEmpty"));
   let obj = null;
   try {
     if (text.indexOf(EXPORT_PREFIX) === 0)
@@ -1396,21 +1827,21 @@ function parseSettingsText(raw){
     else
       obj = JSON.parse(b64urlDecode(text));
   } catch(e){
-    throw new Error("テキストを読み取れませんでした。全文がコピーできているか確認してください（途中で切れている可能性があります）。");
+    throw new Error(t("errUnreadable"));
   }
   if (!obj || typeof obj !== "object")
-    throw new Error("設定テキストの形式が違います。");
+    throw new Error(t("errFormat"));
   let stateRaw = obj;
   if (obj.app || obj.state) {
     if (obj.app !== "mix-game-card" || !obj.state)
-      throw new Error("このアプリの設定テキストではありません。");
+      throw new Error(t("errNotApp"));
     if (typeof obj.version === "number" && obj.version > EXPORT_VERSION)
-      throw new Error("新しい形式の設定テキストです。先にこのページを再読み込みして最新版にしてください。");
+      throw new Error(t("errNewer"));
     stateRaw = obj.state;
   }
   const state = normalizeState(JSON.parse(JSON.stringify(stateRaw)));
   if (!state)
-    throw new Error("設定の中身が壊れています（セットやカードが見つかりません）。書き出し直してください。");
+    throw new Error(t("errBroken"));
   return state;
 }
 $("copyExportBtn").addEventListener("click", async () => {
@@ -1418,12 +1849,12 @@ $("copyExportBtn").addEventListener("click", async () => {
   const box = $("exportText");
   try {
     await navigator.clipboard.writeText(box.value);
-    toast("設定テキストをコピーしました");
+    toast(t("copied"));
   } catch(e){
     box.focus(); box.select();
     let ok = false;
     try { ok = document.execCommand("copy"); } catch(e2){}
-    toast(ok ? "設定テキストをコピーしました" : "選択したので長押しでコピーしてください");
+    toast(ok ? t("copied") : t("copyLongPress"));
   }
 });
 $("importBtn").addEventListener("click", () => {
@@ -1437,15 +1868,16 @@ $("importBtn").addEventListener("click", () => {
     errBox.style.display = "block";
     return; // current settings untouched
   }
-  const summary = "セット" + state.sets.length + "件・カード" + state.cards.length + "件";
-  if (!confirm(summary + "の設定を取り込みます。\n現在の設定は上書きされます（ロゴはそのまま残ります）。よろしいですか？"))
+  const summary = t("importSummary", {sets:state.sets.length, cards:state.cards.length});
+  if (!confirm(t("confirmImport", {summary})))
     return;
   state.logo = S.logo; // logo is not part of the transfer; keep this device's
   S = state;
   editingSetId = null; editingCardId = null;
-  clampIndex(); save(); applyLayout(); renderAll(); renderSettings();
+  clampIndex(); save(); applyLanguage(); applyLayout(); renderAll();
+  renderSetList(); renderSetEditor(); renderCardList(); renderCardEditor(); renderSettings();
   $("importText").value = "";
-  toast("設定を取り込みました");
+  toast(t("imported"));
 });
 
 /* ===== Shop/club logo: pick, crop (drag + pinch), save ===== */
@@ -1477,7 +1909,10 @@ function buildShapeButtons(boxId, attr, onPick){
     ico.style.borderRadius = sh.radius || "0";
     ico.style.clipPath = shapeClip(key);
     b.appendChild(ico);
-    b.appendChild(document.createTextNode(sh.label));
+    const lab = document.createElement("span");
+    lab.className = "shape-label";
+    lab.textContent = shapeLabel(key);
+    b.appendChild(lab);
     b.addEventListener("click", () => onPick(key));
     box.appendChild(b);
   });
@@ -1487,7 +1922,7 @@ buildShapeButtons("logoShapeBtns", "data-logo-shape", key => {
   S.logo.shape = key;
   S.logo.ver = (S.logo.ver || 0) + 1;
   save(); renderAll(); renderLogoSettings();
-  toast("ロゴの形を変更しました");
+  toast(t("logoShapeChanged"));
 });
 buildShapeButtons("cropShapeBtns", "data-crop-shape", key => {
   if (!crop) return;
@@ -1497,9 +1932,9 @@ buildShapeButtons("cropShapeBtns", "data-crop-shape", key => {
   renderCrop();
 });
 $("logoDeleteBtn").addEventListener("click", () => {
-  if (!confirm("ロゴを削除しますか？")) return;
+  if (!confirm(t("confirmDeleteLogo"))) return;
   S.logo = null; save(); renderAll(); renderLogoSettings();
-  toast("ロゴを削除しました");
+  toast(t("deletedLogo"));
 });
 $("logoPickBtn").addEventListener("click", () => $("logoFile").click());
 $("logoFile").addEventListener("change", e => {
@@ -1529,7 +1964,7 @@ function openCropper(src, onDone){
     syncCropShape();
     renderCrop();
   };
-  img.onerror = () => { alert("画像を読み込めませんでした。"); if (onDone) onDone(); };
+  img.onerror = () => { alert(t("imageLoadFailed")); if (onDone) onDone(); };
   img.src = src;
 }
 function closeCropper(){
@@ -1651,23 +2086,22 @@ $("cropSaveBtn").addEventListener("click", () => {
   S.logo = { src: canvas.toDataURL("image/png"), shape: crop.shape,
              ver: ((S.logo && S.logo.ver) || 0) + 1 };
   save(); closeCropper(); renderAll(); renderLogoSettings();
-  toast("ロゴを保存しました");
+  toast(t("logoSaved"));
 });
 
 /* ===== Wake Lock ===== */
 const wakeSupported = "wakeLock" in navigator;
 let wakeLock = null;
 async function requestWakeLock(){
-  const status = $("wakeStatus"), text = $("wakeText");
-  if (!wakeSupported) { text.textContent = "常時点灯 非対応"; status.classList.remove("on"); return; }
+  if (!wakeSupported) { wakeState = "unsupported"; renderWakeText(); return; }
   try {
     wakeLock = await navigator.wakeLock.request("screen");
-    status.classList.add("on"); text.textContent = "常時点灯中";
+    wakeState = "on"; renderWakeText();
     wakeLock.addEventListener("release", () => {
-      status.classList.remove("on"); text.textContent = "常時点灯 待機";
+      wakeState = "wait"; renderWakeText();
     });
   } catch(e) {
-    status.classList.remove("on"); text.textContent = "常時点灯 待機";
+    wakeState = "wait"; renderWakeText();
   }
 }
 document.addEventListener("visibilitychange", () => {
@@ -1704,6 +2138,7 @@ window.addEventListener("pageshow", relayout);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", relayout);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 clampIndex();
+applyLanguage();
 applyLayout();
 renderAll();
 ensurePeekPainted();
