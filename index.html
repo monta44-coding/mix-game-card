@@ -951,7 +951,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 7;
+const APP_VERSION = 8;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1101,7 +1101,7 @@ function defaultState(){
     currentSetId: "set-horse",
     index: 0, handCount: 1,
     targetHands: 0, rotation: "cw", language: "ja",
-    paid: true, handCounts: {},
+    paid: true,
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
     voiceOn: true, voiceGender: "female",
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
@@ -1123,13 +1123,7 @@ function normalizeState(s){
     typeof set.id === "string" && set.id && Array.isArray(set.items)).slice(0, 50);
   if (!state.sets.length) return null; /* 0 cards is a valid state */
   if (typeof state.paid !== "boolean") state.paid = true;
-  if (!state.handCounts || typeof state.handCounts !== "object" || Array.isArray(state.handCounts))
-    state.handCounts = {};
-  Object.keys(state.handCounts).forEach(k => {
-    const v = Math.round(state.handCounts[k]);
-    if (!isFinite(v) || v < 1) delete state.handCounts[k];
-    else state.handCounts[k] = Math.min(999, v);
-  });
+  delete state.handCounts; // legacy per-set+game counts, abolished: a game change resets to 1
   state.sets.forEach(set => {
     if (typeof set.name !== "string" || !set.name)
       set.name = {ja:"セット",en:"Set",es:"Conjunto",pt:"Conjunto",ko:"세트",zh:"组合"}[state.language] || "セット";
@@ -1268,19 +1262,15 @@ function currentSet(){
 function setItems(){
   return setVisibleItems(currentSet()).map(displayCard);
 }
-/* Hand count is kept per set+game, so a mis-swipe away and back does
-   not lose the count. S.handCount mirrors the current game. */
-function handKey(){
+/* One hand count for the game on display only. Any game change
+   (swipe / tab / arrow / set switch) resets it to 1 — nothing is
+   kept per card, so progress dots and the NEXT GAME stamp, which
+   derive from S.handCount, reset with it. */
+function resetHandCount(){ S.handCount = 1; }
+function currentGameKey(){
   const items = setItems();
   const card = items[S.index];
   return currentSet().id + "|" + (card ? card.id : "");
-}
-function syncHandCount(){
-  const v = S.handCounts[handKey()];
-  S.handCount = (typeof v === "number" && v >= 1) ? v : 1;
-}
-function storeHandCount(){
-  S.handCounts[handKey()] = S.handCount;
 }
 function clampIndex(){
   const n = setItems().length;
@@ -2219,13 +2209,11 @@ function commitMove(delta, targetIndex){
   const items = setItems();
   if (!items.length) return;
   const prevIndex = S.index;
-  storeHandCount();
   if (typeof targetIndex === "number") S.index = targetIndex;
   else S.index = S.index + delta;
   clampIndex();
-  syncHandCount();
+  if (S.index !== prevIndex) { resetHandCount(); announceGameChange(); }
   save();
-  if (S.index !== prevIndex) announceGameChange();
 }
 function moveBy(delta){
   const items = setItems();
@@ -2294,13 +2282,13 @@ document.addEventListener("keydown", e => {
 
 /* hand counter */
 $("counter").addEventListener("click", () => {
-  S.handCount = Math.min(999, S.handCount + 1); storeHandCount(); save(); renderMeta(); renderCarousel();
+  S.handCount = Math.min(999, S.handCount + 1); save(); renderMeta(); renderCarousel();
   announceHandProgress();
 });
 $("counterMinus").addEventListener("click", e => {
   e.stopPropagation();   // don't let the tap also count as +1 on the plate
   if (S.handCount <= 1) return;
-  S.handCount -= 1; storeHandCount(); save(); renderMeta(); renderCarousel();
+  S.handCount -= 1; save(); renderMeta(); renderCarousel();
 });
 
 /* ===== Sheets: common ===== */
@@ -2402,8 +2390,7 @@ function renderSetList(){
     use.className = "mini-btn" + (isCurrent ? " primary" : "");
     use.textContent = isCurrent ? t("inUse") : t("useSet");
     use.addEventListener("click", () => {
-      storeHandCount();
-      S.currentSetId = set.id; S.index = 0; syncHandCount(); save();
+      S.currentSetId = set.id; S.index = 0; resetHandCount(); save();
       offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
       toast(t("switchedSet", {name:set.name}));
       announceGameChange();
@@ -2425,7 +2412,7 @@ function renderSetList(){
       del.addEventListener("click", () => {
         if (!confirm(t("confirmDeleteSet", {name:set.name}))) return;
         S.sets = S.sets.filter(s => s.id !== set.id);
-        if (S.currentSetId === set.id) { S.currentSetId = visibleSets()[0].id; S.index = 0; syncHandCount(); }
+        if (S.currentSetId === set.id) { S.currentSetId = visibleSets()[0].id; S.index = 0; resetHandCount(); }
         if (editingSetId === set.id) editingSetId = null;
         save(); offset = 0; renderAll(); renderSetList(); renderSetEditor();
         toast(t("deletedSet"));
@@ -2728,10 +2715,12 @@ document.querySelectorAll("[data-paid]").forEach(b =>
   b.addEventListener("click", () => {
     const paid = b.getAttribute("data-paid") === "paid";
     if (paid === isPaid()) return;
-    storeHandCount();
+    const prevGame = currentGameKey();
     S.paid = paid;
     editingCardId = null;
-    clampIndex(); syncHandCount(); save();
+    clampIndex();
+    if (currentGameKey() !== prevGame) resetHandCount();
+    save();
     offset = 0;
     applyLanguage(); renderAll(); renderSetList(); renderSetEditor();
     renderCardList(); renderCardEditor(); renderSettings(); ensurePeekPainted();
@@ -2742,11 +2731,11 @@ $("rotateBtn").addEventListener("click", () => {
   save(); applyLayout(); renderAll();
 });
 $("handMinusBtn").addEventListener("click", () => {
-  S.handCount = Math.max(1, S.handCount - 1); storeHandCount(); save(); renderAll();
+  S.handCount = Math.max(1, S.handCount - 1); save(); renderAll();
   toast(t("handCountToast", {n:S.handCount}));
 });
 $("resetCountBtn").addEventListener("click", () => {
-  S.handCount = 1; storeHandCount(); save(); renderAll();
+  resetHandCount(); save(); renderAll();
   toast(t("countReset"));
 });
 
@@ -2768,6 +2757,7 @@ function exportSettingsText(){
   const state = JSON.parse(JSON.stringify(S));
   delete state.logo; // logo image stays on this device only
   delete state.paid; // entitlement never travels with settings text
+  delete state.handCount; // progress is not settings; import starts at hand 1
   return EXPORT_PREFIX + b64urlEncode(JSON.stringify({
     app: "mix-game-card", version: EXPORT_VERSION,
     exportedAt: new Date().toISOString(), state
@@ -2840,7 +2830,7 @@ $("importBtn").addEventListener("click", () => {
   state.logo = S.logo; // logo is not part of the transfer; keep this device's
   state.paid = S.paid; // importing must not unlock paid features
   S = state;
-  clampIndex(); syncHandCount();
+  clampIndex(); resetHandCount();
   editingSetId = null; editingCardId = null;
   clampIndex(); save(); applyLanguage(); applyTheme(); applyDisplayMode(); applyLayout(); renderAll();
   renderSetList(); renderSetEditor(); renderCardList(); renderCardEditor(); renderSettings();
@@ -3212,7 +3202,6 @@ window.addEventListener("pageshow", relayout);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", relayout);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 clampIndex();
-syncHandCount();
 applyLanguage();
 applyTheme();
 applyDisplayMode();
