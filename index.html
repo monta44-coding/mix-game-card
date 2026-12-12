@@ -171,7 +171,7 @@
   .sheet.open { display:block; }
   .sheet .panel {
     position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:min(680px,92%); max-height:92%; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    width:min(680px,92%); max-height:92%; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;
     background:linear-gradient(165deg,#f8f0dc,#efe2c4); color:#3c2f16; border-radius:14px;
     box-shadow:0 30px 60px rgba(0,0,0,.6); padding:20px 22px 24px;
   }
@@ -206,6 +206,8 @@
   .swatch.sel { border-color:#3c2f16; box-shadow:0 0 0 2px #f8f0dc, 0 0 0 4px #3c2f16; }
   .check-row { display:flex; align-items:center; gap:9px; margin-top:14px; font-size:15px; cursor:pointer; }
   .check-row input[type=checkbox] { width:20px; height:20px; accent-color:#1d6a4c; flex:0 0 auto; }
+  #cardEditor h3 { margin:10px 0 6px; }
+  #cardEditor .actions { margin-top:12px; }
   /* Logo cropper (X-profile-icon style): drag to move, pinch/wheel/slider
      to zoom, circle or rounded-square frame. */
   #logoPreviewRow { display:flex; align-items:center; gap:14px; margin-bottom:10px; }
@@ -252,7 +254,7 @@
     <button id="counterMinus" type="button" aria-label="ハンド数を1減らす" title="ハンド −1">−</button>
     <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
     <div class="label">HANDS</div>
-    <div class="num" id="handNum">0</div>
+    <div class="num" id="handNum">1</div>
     <div class="dots" id="handDots"></div>
   </div>
   <div id="tabs"></div>
@@ -269,9 +271,9 @@
   <div class="sheet" id="cardsSheet"><div class="panel">
     <button class="close-x" data-close="cardsSheet">×</button>
     <h2>GAME CARDS</h2><div class="sub">カードの新規作成・編集</div>
-    <div id="cardList"></div>
-    <div class="actions"><button class="mini-btn primary" id="newCardBtn">＋ 新規カード</button></div>
+    <div class="actions" style="margin-top:0"><button class="mini-btn primary" id="newCardBtn">＋ 新規カード</button></div>
     <div id="cardEditor"></div>
+    <div id="cardList" style="margin-top:14px"></div>
   </div></div>
   <div class="sheet" id="settingsSheet"><div class="panel">
     <button class="close-x" data-close="settingsSheet">×</button>
@@ -399,7 +401,7 @@ function defaultState(){
     cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
     sets: presetSets(),
     currentSetId: "set-horse",
-    index: 0, handCount: 0, gameNo: 1,
+    index: 0, handCount: 1, gameNo: 1,
     targetHands: 0, rotation: "cw",
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
   };
@@ -412,6 +414,10 @@ function loadState(){
     const s = JSON.parse(raw);
     if (!s || !Array.isArray(s.cards) || !Array.isArray(s.sets) || !s.sets.length) return defaultState();
     const state = Object.assign(defaultState(), s);
+    /* Hand count is the current hand number: starts at 1, never zero. */
+    if (typeof state.handCount !== "number" || !isFinite(state.handCount) || state.handCount < 1)
+      state.handCount = 1;
+    state.handCount = Math.round(state.handCount);
     /* Backfill fields added after a card was saved (holeCards / split):
        known games take their correct defaults, custom cards start blank. */
     state.cards.forEach(card => {
@@ -637,7 +643,7 @@ function renderMeta(){
   const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
   setText($("nextName"), next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
   setText($("handNum"), String(S.handCount));
-  $("counterMinus").disabled = S.handCount <= 0;
+  $("counterMinus").disabled = S.handCount <= 1;
   const dots = $("handDots");
   const show = S.targetHands > 0 ? Math.min(S.targetHands, 20) : 0;
   if (dotsKey !== show) {
@@ -709,7 +715,7 @@ function commitMove(delta, targetIndex){
   if (typeof targetIndex === "number") S.index = targetIndex;
   else S.index = S.index + delta;
   clampIndex();
-  S.handCount = 0;
+  S.handCount = 1;
   S.gameNo += 1;
   save();
 }
@@ -784,12 +790,21 @@ $("counter").addEventListener("click", () => {
 });
 $("counterMinus").addEventListener("click", e => {
   e.stopPropagation();   // don't let the tap also count as +1 on the plate
-  if (S.handCount <= 0) return;
+  if (S.handCount <= 1) return;
   S.handCount -= 1; save(); renderMeta(); renderCarousel();
 });
 
 /* ===== Sheets: common ===== */
 function openSheet(id){ $(id).classList.add("open"); }
+/* Editors render below long lists; bring them into view on open so
+   tapping 編集 visibly does something (it used to render off-screen). */
+function scrollEditorIntoView(box){
+  const panel = box.closest(".panel");
+  if (!panel) return;
+  requestAnimationFrame(() => {
+    panel.scrollTop = Math.max(0, box.offsetTop - 12);
+  });
+}
 function closeSheet(id){ $(id).classList.remove("open"); }
 document.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => closeSheet(b.getAttribute("data-close"))));
@@ -799,6 +814,31 @@ $("setNameBtn").addEventListener("click", () => { renderSetList(); openSheet("se
 $("setsBtn").addEventListener("click", () => { renderSetList(); openSheet("setsSheet"); });
 $("cardsBtn").addEventListener("click", () => { renderCardList(); openSheet("cardsSheet"); });
 $("settingsBtn").addEventListener("click", () => { renderSettings(); openSheet("settingsSheet"); });
+/* Native overflow scrolling does not follow the rotated stage (the
+   panel would not scroll by finger in rotated display, leaving the
+   editor/save button unreachable). In rotated mode, translate finger
+   drags on the panel into scrollTop movement in content coords. */
+document.querySelectorAll(".sheet .panel").forEach(panel => {
+  let dragY = null, startTop = 0, moved = false;
+  panel.addEventListener("pointerdown", e => {
+    if (!rotated) return;
+    if (e.target.closest("input,select,textarea,.handle,#cropBox")) return;
+    dragY = e.clientY; dragX0 = e.clientX; startTop = panel.scrollTop; moved = false;
+  });
+  let dragX0 = 0;
+  panel.addEventListener("pointermove", e => {
+    if (dragY === null || !rotated) return;
+    const c = toContent(e.clientX - dragX0, e.clientY - dragY);
+    if (Math.abs(c.y) > 6) moved = true;
+    if (moved) panel.scrollTop = startTop - c.y;
+  });
+  const end = () => { dragY = null; };
+  panel.addEventListener("pointerup", end);
+  panel.addEventListener("pointercancel", end);
+  panel.addEventListener("click", e => {
+    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+  }, true);
+});
 
 /* ===== Sets ===== */
 let editingSetId = null;
@@ -814,12 +854,12 @@ function renderSetList(){
     use.className = "mini-btn" + (set.id === S.currentSetId ? " primary" : "");
     use.textContent = set.id === S.currentSetId ? "使用中" : "使う";
     use.addEventListener("click", () => {
-      S.currentSetId = set.id; S.index = 0; S.handCount = 0; save();
+      S.currentSetId = set.id; S.index = 0; S.handCount = 1; save();
       offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
     });
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.textContent = "編集";
-    edit.addEventListener("click", () => { editingSetId = set.id; renderSetEditor(); });
+    edit.addEventListener("click", () => { editingSetId = set.id; renderSetEditor(); scrollEditorIntoView($("setEditor")); });
     const dup = document.createElement("button");
     dup.className = "mini-btn"; dup.textContent = "複製";
     dup.addEventListener("click", () => {
@@ -833,7 +873,7 @@ function renderSetList(){
       del.addEventListener("click", () => {
         if (!confirm("セット「" + set.name + "」を削除しますか？")) return;
         S.sets = S.sets.filter(s => s.id !== set.id);
-        if (S.currentSetId === set.id) { S.currentSetId = S.sets[0].id; S.index = 0; S.handCount = 0; }
+        if (S.currentSetId === set.id) { S.currentSetId = S.sets[0].id; S.index = 0; S.handCount = 1; }
         if (editingSetId === set.id) editingSetId = null;
         save(); offset = 0; renderAll(); renderSetList(); renderSetEditor();
       });
@@ -845,7 +885,7 @@ function renderSetList(){
 $("newSetBtn").addEventListener("click", () => {
   const set = { id: uid("set"), name: "マイセット", preset:false, items: [] };
   S.sets.push(set); save(); editingSetId = set.id;
-  renderSetList(); renderSetEditor();
+  renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
 });
 $("restoreBtn").addEventListener("click", () => {
   const presets = presetSets();
@@ -958,7 +998,7 @@ function renderCardList(){
       (card.holeCards ? " · " + card.holeCards + "枚" : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.textContent = "編集";
-    edit.addEventListener("click", () => { editingCardId = card.id; renderCardEditor(); });
+    edit.addEventListener("click", () => { editingCardId = card.id; renderCardEditor(); scrollEditorIntoView($("cardEditor")); });
     row.appendChild(edit);
     box.appendChild(row);
   });
@@ -966,7 +1006,7 @@ function renderCardList(){
 $("newCardBtn").addEventListener("click", () => {
   const card = { id: uid("card"), abbr:"NEW", name:"New Game", structure:"FIXED LIMIT", ink:INKS[0], holeCards:2, split:false };
   S.cards.push(card); save(); editingCardId = card.id;
-  renderCardList(); renderCardEditor();
+  renderCardList(); renderCardEditor(); scrollEditorIntoView($("cardEditor"));
 });
 function renderCardEditor(){
   const box = $("cardEditor");
@@ -977,7 +1017,7 @@ function renderCardEditor(){
     '<div><label>略称</label><input type="text" id="ceAbbr" value="' + esc(card.abbr) + '"></div>' +
     '<div><label>構造</label><input type="text" id="ceStruct" value="' + esc(card.structure) + '" placeholder="FIXED LIMIT"></div>' +
     '<div style="grid-column:1/-1"><label>正式名称</label><input type="text" id="ceName" value="' + esc(card.name) + '"></div>' +
-    '<div><label>スターティングハンド枚数（最初に配られる伏せカード、0で非表示）</label>' +
+    '<div><label>スターティング枚数（0で非表示）</label>' +
     '<input type="number" id="ceHole" min="0" max="10" step="1" value="' + (card.holeCards || 0) + '"></div>' +
     "</div>" +
     '<label class="check-row"><input type="checkbox" id="ceSplit"' + (card.split ? " checked" : "") +
@@ -1048,10 +1088,10 @@ $("rotateBtn").addEventListener("click", () => {
   save(); applyLayout(); renderAll();
 });
 $("handMinusBtn").addEventListener("click", () => {
-  S.handCount = Math.max(0, S.handCount - 1); save(); renderAll();
+  S.handCount = Math.max(1, S.handCount - 1); save(); renderAll();
 });
 $("resetCountBtn").addEventListener("click", () => {
-  S.handCount = 0; S.gameNo = 1; save(); renderAll();
+  S.handCount = 1; S.gameNo = 1; save(); renderAll();
 });
 
 /* ===== Shop/club logo: pick, crop (drag + pinch), save ===== */
