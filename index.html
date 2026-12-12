@@ -152,7 +152,7 @@
     position:absolute; left:calc(18px + var(--safeX)); bottom:64px; z-index:25; color:rgba(243,234,216,.92);
     font-family:Cinzel,serif; letter-spacing:.18em; font-size:14px; text-shadow:0 2px 6px rgba(0,0,0,.6);
   }
-  #gameMeta .next { display:block; margin-top:3px; font-family:"EB Garamond",serif; font-style:italic;
+  #gameMeta .next { display:block; font-family:"EB Garamond",serif; font-style:italic;
     letter-spacing:.05em; font-size:15px; color:rgba(243,234,216,.75); }
   .nav-arrow {
     position:absolute; top:50%; z-index:25; transform:translateY(-50%);
@@ -267,7 +267,7 @@
   </div>
   <button class="nav-arrow" id="prevBtn" aria-label="前のゲーム">‹</button>
   <button class="nav-arrow" id="nextBtn" aria-label="次のゲーム">›</button>
-  <div id="gameMeta"><span id="gameNo">GAME No. 1</span><span class="next" id="nextName"></span></div>
+  <div id="gameMeta"><span class="next" id="nextName"></span></div>
   <div id="counter" role="button" aria-label="ハンド数カウント（タップで+1）">
     <button id="counterMinus" type="button" aria-label="ハンド数を1減らす" title="ハンド −1">−</button>
     <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
@@ -422,7 +422,7 @@ function defaultState(){
     cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
     sets: presetSets(),
     currentSetId: "set-horse",
-    index: 0, handCount: 1, gameNo: 1,
+    index: 0, handCount: 1,
     targetHands: 0, rotation: "cw",
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
   };
@@ -435,6 +435,7 @@ function loadState(){
     const s = JSON.parse(raw);
     if (!s || !Array.isArray(s.cards) || !Array.isArray(s.sets) || !s.sets.length) return defaultState();
     const state = Object.assign(defaultState(), s);
+    delete state.gameNo; // legacy cumulative counter, removed
     /* Hand count is the current hand number: starts at 1, never zero. */
     if (typeof state.handCount !== "number" || !isFinite(state.handCount) || state.handCount < 1)
       state.handCount = 1;
@@ -683,7 +684,6 @@ function renderMeta(){
   const items = setItems();
   clampIndex();
   setText($("setNameBtn"), set.name);
-  setText($("gameNo"), "GAME No. " + S.gameNo + (items.length ? "\u3000\u00b7\u3000" + (S.index + 1) + " / " + items.length : ""));
   const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
   setText($("nextName"), next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
   setText($("handNum"), String(S.handCount));
@@ -760,7 +760,6 @@ function commitMove(delta, targetIndex){
   else S.index = S.index + delta;
   clampIndex();
   S.handCount = 1;
-  S.gameNo += 1;
   save();
 }
 function moveBy(delta){
@@ -1151,7 +1150,7 @@ $("handMinusBtn").addEventListener("click", () => {
   toast("ハンド数 " + S.handCount);
 });
 $("resetCountBtn").addEventListener("click", () => {
-  S.handCount = 1; S.gameNo = 1; save(); renderAll();
+  S.handCount = 1; save(); renderAll();
   toast("カウントをリセットしました");
 });
 
