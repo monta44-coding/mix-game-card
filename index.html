@@ -77,6 +77,29 @@
     margin-top:1.4%; font-family:Cinzel,serif; font-weight:700; letter-spacing:.42em; text-indent:.42em;
     opacity:.85; white-space:nowrap;
   }
+  /* Hole-card count + split-pot marks: small engraved-style footnotes in
+     the plate's bottom corners, ink-coloured like the rest of the print. */
+  .plate .holemark {
+    position:absolute; left:46px; bottom:24px; z-index:4;
+    display:flex; align-items:flex-end; gap:7px; opacity:.88; pointer-events:none;
+  }
+  .plate .holemark .minicards { display:flex; align-items:flex-end; }
+  .plate .holemark .minicard {
+    display:block; border:1.5px solid currentColor; border-radius:2px;
+    background:linear-gradient(160deg,#fdf8ea,#eee0c0);
+    box-shadow:1px 1px 2px rgba(80,58,20,.35);
+  }
+  .plate .holemark .holecount {
+    font-family:Cinzel,serif; font-weight:700; line-height:1; letter-spacing:.04em;
+    text-shadow:0 1px 0 rgba(255,255,255,.65);
+  }
+  .plate .splitmark {
+    position:absolute; right:46px; bottom:22px; z-index:4;
+    font-family:Cinzel,serif; font-weight:700; letter-spacing:.3em; text-indent:.3em;
+    border:1.5px double currentColor; border-radius:4px; padding:2px 7px 2px 8px;
+    transform:rotate(-2deg); opacity:.85; mix-blend-mode:multiply; pointer-events:none;
+    white-space:nowrap; line-height:1.25;
+  }
   .stamp {
     position:absolute; right:6%; top:9%; z-index:5;
     font-family:Cinzel,serif; font-weight:900; letter-spacing:.14em;
@@ -175,6 +198,8 @@
   .swatches { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; align-items:center; }
   .swatch { width:34px; height:34px; border-radius:50%; border:2px solid rgba(0,0,0,.25); padding:0; }
   .swatch.sel { border-color:#3c2f16; box-shadow:0 0 0 2px #f8f0dc, 0 0 0 4px #3c2f16; }
+  .check-row { display:flex; align-items:center; gap:9px; margin-top:14px; font-size:15px; cursor:pointer; }
+  .check-row input[type=checkbox] { width:20px; height:20px; accent-color:#1d6a4c; flex:0 0 auto; }
   .close-x { position:absolute; right:14px; top:12px; border:none; background:transparent; font-size:24px; color:#6b5626; }
 </style>
 </head>
@@ -241,28 +266,28 @@
 "use strict";
 /* ===== Default data ===== */
 const INKS = ["#27364f","#6d1f1a","#1e4d3a","#4a2c5a","#7a4a12","#173f4d","#5c1f33","#333333"];
-function C(id,abbr,name,structure,ink){return{id,abbr,name,structure,ink};}
+function C(id,abbr,name,structure,ink,holeCards,split){return{id,abbr,name,structure,ink,holeCards:holeCards||0,split:!!split};}
 const DEFAULT_CARDS = [
-  C("nlhe","NLHE","No Limit Hold'em","NO LIMIT","#27364f"),
-  C("lhe","LHE","Limit Hold'em","FIXED LIMIT","#27364f"),
-  C("o8","O8","Omaha Hi-Lo 8 or Better","FIXED LIMIT","#6d1f1a"),
-  C("razz","RAZZ","Razz","FIXED LIMIT","#1e4d3a"),
-  C("stud","STUD","Seven Card Stud","FIXED LIMIT","#4a2c5a"),
-  C("stud8","STUD 8","Seven Card Stud Hi-Lo","FIXED LIMIT","#4a2c5a"),
-  C("plo","PLO","Pot Limit Omaha","POT LIMIT","#7a4a12"),
-  C("plo8","PLO8","Pot Limit Omaha Hi-Lo","POT LIMIT","#7a4a12"),
-  C("nlo8","NLO8","No Limit Omaha Hi-Lo","NO LIMIT","#6d1f1a"),
-  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo)","POT LIMIT","#173f4d"),
-  C("td27","2-7 TD","2-7 Triple Draw","FIXED LIMIT","#173f4d"),
-  C("sd27","NL 2-7 SD","No Limit 2-7 Single Draw","NO LIMIT","#173f4d"),
-  C("badugi","BADUGI","Badugi","FIXED LIMIT","#5c1f33"),
-  C("badeucey","BADEUCEY","Badeucey","FIXED LIMIT","#5c1f33"),
-  C("badacey","BADACEY","Badacey","FIXED LIMIT","#5c1f33"),
-  C("a5td","A-5 TD","A-5 Triple Draw","FIXED LIMIT","#1e4d3a"),
-  C("drawmaha","DRAWMAHA","Drawmaha","POT LIMIT","#333333"),
-  C("cd5","5CD","Five Card Draw","NO LIMIT","#333333"),
-  C("plo5","PLO5","5-Card Pot Limit Omaha","POT LIMIT","#7a4a12"),
-  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo)","FIXED LIMIT","#6d1f1a")
+  C("nlhe","NLHE","No Limit Hold'em","NO LIMIT","#27364f",2,false),
+  C("lhe","LHE","Limit Hold'em","FIXED LIMIT","#27364f",2,false),
+  C("o8","O8","Omaha Hi-Lo 8 or Better","FIXED LIMIT","#6d1f1a",4,true),
+  C("razz","RAZZ","Razz","FIXED LIMIT","#1e4d3a",7,false),
+  C("stud","STUD","Seven Card Stud","FIXED LIMIT","#4a2c5a",7,false),
+  C("stud8","STUD 8","Seven Card Stud Hi-Lo","FIXED LIMIT","#4a2c5a",7,true),
+  C("plo","PLO","Pot Limit Omaha","POT LIMIT","#7a4a12",4,false),
+  C("plo8","PLO8","Pot Limit Omaha Hi-Lo","POT LIMIT","#7a4a12",4,true),
+  C("nlo8","NLO8","No Limit Omaha Hi-Lo","NO LIMIT","#6d1f1a",4,true),
+  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo)","POT LIMIT","#173f4d",5,true),
+  C("td27","2-7 TD","2-7 Triple Draw","FIXED LIMIT","#173f4d",5,false),
+  C("sd27","NL 2-7 SD","No Limit 2-7 Single Draw","NO LIMIT","#173f4d",5,false),
+  C("badugi","BADUGI","Badugi","FIXED LIMIT","#5c1f33",4,false),
+  C("badeucey","BADEUCEY","Badeucey","FIXED LIMIT","#5c1f33",5,true),
+  C("badacey","BADACEY","Badacey","FIXED LIMIT","#5c1f33",5,true),
+  C("a5td","A-5 TD","A-5 Triple Draw","FIXED LIMIT","#1e4d3a",5,false),
+  C("drawmaha","DRAWMAHA","Drawmaha","POT LIMIT","#333333",5,true),
+  C("cd5","5CD","Five Card Draw","NO LIMIT","#333333",5,false),
+  C("plo5","PLO5","5-Card Pot Limit Omaha","POT LIMIT","#7a4a12",5,false),
+  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo)","FIXED LIMIT","#6d1f1a",5,true)
 ];
 function presetSets(){
   return [
@@ -291,7 +316,17 @@ function loadState(){
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
     if (!s || !Array.isArray(s.cards) || !Array.isArray(s.sets) || !s.sets.length) return defaultState();
-    return Object.assign(defaultState(), s);
+    const state = Object.assign(defaultState(), s);
+    /* Backfill fields added after a card was saved (holeCards / split):
+       known games take their correct defaults, custom cards start blank. */
+    state.cards.forEach(card => {
+      const dc = DEFAULT_CARDS.find(d => d.id === card.id);
+      if (typeof card.holeCards !== "number" || !isFinite(card.holeCards))
+        card.holeCards = dc ? dc.holeCards : 0;
+      card.holeCards = Math.max(0, Math.min(10, Math.round(card.holeCards)));
+      if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
+    });
+    return state;
   } catch(e){ return defaultState(); }
 }
 function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){} }
@@ -368,12 +403,30 @@ function buildSlot(){
     '<div class="rule"><span>\u25c6</span></div>' +
     '<div class="fullname"></div>' +
     '<div class="structure"></div>' +
+    '<div class="holemark" style="display:none"><span class="minicards"></span>' +
+    '<span class="holecount"></span></div>' +
+    '<div class="splitmark" style="display:none">HI-LO</div>' +
     '</div>';
   wrap._plate = wrap.querySelector(".plate");
   wrap._stamp = wrap.querySelector(".stamp");
   wrap._abbr = wrap.querySelector(".abbr");
   wrap._name = wrap.querySelector(".fullname");
   wrap._struct = wrap.querySelector(".structure");
+  wrap._hole = wrap.querySelector(".holemark");
+  wrap._holeCount = wrap.querySelector(".holecount");
+  wrap._split = wrap.querySelector(".splitmark");
+  /* Pre-build the mini card icons once (max 10) and toggle visibility,
+     so switching games never rebuilds DOM (see flicker note above). */
+  wrap._minis = [];
+  const minisBox = wrap.querySelector(".minicards");
+  for (let i = 0; i < 10; i++) {
+    const m = document.createElement("span");
+    m.className = "minicard";
+    m.style.transform = "rotate(" + ((i % 3) - 1) * 4 + "deg)";
+    m.style.display = "none";
+    minisBox.appendChild(m);
+    wrap._minis.push(m);
+  }
   wrap._key = "";
   return wrap;
 }
@@ -385,7 +438,9 @@ function updateSlot(wrap, card, isCurrent){
   const nameSize = Math.max(15, Math.min(cardH * 0.105, (cardW * 0.84) / Math.max(8, card.name.length * 0.46)));
   const structSize = Math.max(11, cardH * 0.052);
   const showStamp = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
-  const key = [card.id, card.abbr, card.name, card.structure, card.ink,
+  const hole = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
+  const key = [card.id, card.abbr, card.name, card.structure, card.ink, hole,
+               card.split ? 1 : 0,
                Math.round(cardW), Math.round(cardH), showStamp ? 1 : 0].join("|");
   if (wrap._key === key) return;
   wrap._key = key;
@@ -397,6 +452,22 @@ function updateSlot(wrap, card, isCurrent){
   setText(wrap._struct, card.structure || "");
   wrap._struct.style.fontSize = structSize + "px";
   wrap._struct.style.display = card.structure ? "" : "none";
+  /* hole-card count: fanned mini cards + numeral, bottom-left corner */
+  wrap._hole.style.display = hole > 0 ? "" : "none";
+  if (hole > 0) {
+    const miniH = Math.max(15, cardH * 0.082), miniW = miniH * 0.72;
+    wrap._minis.forEach((m, i) => {
+      m.style.display = i < hole ? "" : "none";
+      m.style.width = miniW + "px";
+      m.style.height = miniH + "px";
+      m.style.marginLeft = i > 0 ? (-miniW * 0.42) + "px" : "0";
+    });
+    setText(wrap._holeCount, "\u00d7" + hole);
+    wrap._holeCount.style.fontSize = Math.max(13, cardH * 0.062) + "px";
+  }
+  /* split-pot mark: small engraved HI-LO badge, bottom-right corner */
+  wrap._split.style.display = card.split ? "" : "none";
+  if (card.split) wrap._split.style.fontSize = Math.max(11, cardH * 0.052) + "px";
   wrap._stamp.style.display = showStamp ? "" : "none";
   if (showStamp) wrap._stamp.style.fontSize = Math.max(15, cardH * 0.07) + "px";
 }
@@ -414,7 +485,7 @@ function renderCarousel(){
     if (!n) {
       wrap.style.display = slot === 0 ? "" : "none";
       if (slot === 0) updateSlot(wrap,
-        {id:"__empty", abbr:"\u2014", name:"\u30bb\u30c3\u30c8\u306b\u30b2\u30fc\u30e0\u3092\u8ffd\u52a0\u3057\u3066\u304f\u3060\u3055\u3044", structure:"", ink:"#333333"}, false);
+        {id:"__empty", abbr:"\u2014", name:"\u30bb\u30c3\u30c8\u306b\u30b2\u30fc\u30e0\u3092\u8ffd\u52a0\u3057\u3066\u304f\u3060\u3055\u3044", structure:"", ink:"#333333", holeCards:0, split:false}, false);
       continue;
     }
     if (n === 1 && slot !== 0) { wrap.style.display = "none"; continue; }
@@ -750,7 +821,8 @@ function renderCardList(){
     row.className = "row";
     row.innerHTML = '<span style="width:18px;height:18px;border-radius:50%;flex:0 0 auto;background:' +
       esc(card.ink) + '"></span><div class="grow"><div class="title">' + esc(card.abbr) +
-      '</div><div class="desc">' + esc(card.name) + (card.structure ? " · " + esc(card.structure) : "") + "</div></div>";
+      '</div><div class="desc">' + esc(card.name) + (card.structure ? " · " + esc(card.structure) : "") +
+      (card.holeCards ? " · " + card.holeCards + "枚" : "") + (card.split ? " · HI-LO" : "") + "</div></div>";
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.textContent = "編集";
     edit.addEventListener("click", () => { editingCardId = card.id; renderCardEditor(); });
@@ -759,7 +831,7 @@ function renderCardList(){
   });
 }
 $("newCardBtn").addEventListener("click", () => {
-  const card = { id: uid("card"), abbr:"NEW", name:"New Game", structure:"FIXED LIMIT", ink:INKS[0] };
+  const card = { id: uid("card"), abbr:"NEW", name:"New Game", structure:"FIXED LIMIT", ink:INKS[0], holeCards:2, split:false };
   S.cards.push(card); save(); editingCardId = card.id;
   renderCardList(); renderCardEditor();
 });
@@ -772,7 +844,11 @@ function renderCardEditor(){
     '<div><label>略称</label><input type="text" id="ceAbbr" value="' + esc(card.abbr) + '"></div>' +
     '<div><label>構造</label><input type="text" id="ceStruct" value="' + esc(card.structure) + '" placeholder="FIXED LIMIT"></div>' +
     '<div style="grid-column:1/-1"><label>正式名称</label><input type="text" id="ceName" value="' + esc(card.name) + '"></div>' +
+    '<div><label>ホールカード枚数（0で非表示）</label>' +
+    '<input type="number" id="ceHole" min="0" max="10" step="1" value="' + (card.holeCards || 0) + '"></div>' +
     "</div>" +
+    '<label class="check-row"><input type="checkbox" id="ceSplit"' + (card.split ? " checked" : "") +
+    '>スプリットポット（HI-LO表示）</label>' +
     '<label style="font-size:13px;opacity:.8;display:block;margin-top:12px">インク色</label>' +
     '<div class="swatches" id="ceSwatches"></div>' +
     '<div class="actions"><button class="mini-btn primary" id="ceSave">保存</button>' +
@@ -802,6 +878,8 @@ function renderCardEditor(){
     card.abbr = $("ceAbbr").value.trim() || card.abbr;
     card.name = $("ceName").value.trim() || card.name;
     card.structure = $("ceStruct").value.trim();
+    card.holeCards = Math.max(0, Math.min(10, parseInt($("ceHole").value, 10) || 0));
+    card.split = $("ceSplit").checked;
     card.ink = ink;
     save(); renderAll(); renderCardList();
   });
