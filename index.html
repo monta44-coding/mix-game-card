@@ -772,6 +772,18 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
 /* Locked export/import controls must look and be unusable while free. */
 .lockable.locked textarea,.lockable.locked button{cursor:not-allowed}
 .sheet textarea:disabled,.sheet button:disabled{opacity:.55}
+
+/* Main-screen voice switch: tapping it is the audio unlock, so it
+   lives on the top bar (and stays usable in display lock). */
+#voiceBtn{min-width:44px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center}
+#voiceBtn svg{width:19px;height:19px;display:block}
+#voiceBtn .waves{opacity:1;transition:opacity .2s ease}
+#voiceBtn .slash{opacity:0;transition:opacity .2s ease}
+#voiceBtn.off{opacity:.62}
+#voiceBtn.off .waves{opacity:0}
+#voiceBtn.off .slash{opacity:1}
+body.display-locked #voiceBtn{display:inline-flex;opacity:.85}
+body.display-locked #voiceBtn.off{opacity:.55}
 </style>
 </head>
 <body>
@@ -784,6 +796,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
     <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード</button>
     <div class="spacer"></div>
     <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
+    <button class="tb-btn off" id="voiceBtn" type="button" aria-pressed="false" aria-label="音声アナウンス" title="音声アナウンス"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
     <button class="tb-btn" id="rotateBtn" title="表示回転" data-i18n-title="rotateTitle">⟳</button>
     <button class="tb-btn" id="lockBtn" title="表示ロック" aria-label="表示ロック">🔒</button>
     <button class="tb-btn" id="settingsBtn" data-i18n="settings">設定</button>
@@ -849,12 +862,11 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
     </div>
     <h3 data-i18n="voiceHeading">音声アナウンス</h3>
     <div class="actions" style="margin-top:0">
-      <button class="mini-btn" data-voice="on" data-i18n="voiceOnBtn">オン</button>
-      <button class="mini-btn" data-voice="off" data-i18n="voiceOffBtn">オフ</button>
       <button class="mini-btn" data-voice-gender="female" data-i18n="voiceFemale">女性の声</button>
       <button class="mini-btn" data-voice-gender="male" data-i18n="voiceMale">男性の声</button>
     </div>
     <p class="sub" style="margin-top:8px" data-i18n="voiceNote">ゲーム切替とハンド進行を音声で知らせます。</p>
+    <p class="sub" style="margin-top:-6px" data-i18n="voiceStartNote">初期値はオフです。メイン画面のスピーカーボタンで切り替えます。オンにする操作で音声が有効になり、サンプルが流れます。オンのまま再起動した場合は、最初のタップ（ハンド数など）で有効になるか、ボタンを入れ直してください。</p>
     <div class="lock-banner" id="logoLockBanner"></div>
     <div class="lockable" id="logoSection">
     <h3 data-i18n="logoHeading">店・クラブのロゴ</h3>
@@ -951,7 +963,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 12;
+const APP_VERSION = 13;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1103,7 +1115,7 @@ function defaultState(){
     targetHands: 0, rotation: "cw", language: "ja",
     paid: true,
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
-    voiceOn: true, voiceGender: "female",
+    voiceOn: false, voiceGender: "female",
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
   };
 }
@@ -1142,7 +1154,7 @@ function normalizeState(s){
   if (["modern","classic","felt"].indexOf(state.theme) < 0) state.theme = "modern";
   if ([0,1,3,5,10].indexOf(state.autoDimMin) < 0) state.autoDimMin = 5;
   if (typeof state.wakeOn !== "boolean") state.wakeOn = true;
-  if (typeof state.voiceOn !== "boolean") state.voiceOn = true;
+  if (typeof state.voiceOn !== "boolean") state.voiceOn = false;
   if (["female","male"].indexOf(state.voiceGender) < 0) state.voiceGender = "female";
   /* Hand count is the current hand number: starts at 1, never zero. */
   if (typeof state.handCount !== "number" || !isFinite(state.handCount) || state.handCount < 1)
@@ -1290,7 +1302,7 @@ const I18N = {
   ja: {
     title:"ミックスゲーム カード", displayHeading:"表示モード（長時間表示対策）", modeNormal:"通常", modeNight:"夜間（減光）", modeNormalOn:"通常表示にしました", modeNightOn:"夜間（減光）表示にしました", autoDimHeading:"自動減光（無操作で暗く、タップで復帰）", autoDimOff:"オフ", autoDimUnit:"分", autoDimSet:"{n}分で自動減光します", autoDimOffToast:"自動減光をオフにしました", wakeToggleHeading:"常時点灯", wakeOnBtn:"オン", wakeOffBtn:"オフ", wakeOnToast:"常時点灯をオンにしました", wakeOffToast:"常時点灯をオフにしました", wakeOffState:"常時点灯 オフ", pixelShiftNote:"焼き付き対策として、表示位置を数分ごとに数ピクセル自動でずらします。",
     themeHeading:"デザイン", themeModern:"モダン・ラグジュアリー", themeClassic:"クラシック・プレート", themeFelt:"フェルト＆カジノ", themeChanged:"デザインを変更しました", ioLockedNote:"🔒 設定の書き出し／取り込みは有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。",
-    voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました",
+    voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました", voiceStartNote:"初期値はオフです。メイン画面のスピーカーボタンで切り替えます。オンにする操作で音声が有効になり、サンプルが流れます。オンのまま再起動した場合は、最初のタップ（ハンド数など）で有効になるか、ボタンを入れ直してください。",
     protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"🔒 有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"🔒 カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", lockedToast:"有料機能です", confirmRestore:"プリセットを初期内容に戻しますか？編集したプリセットは上書きされます。", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（長押しで解除）", displayUnlocked:"表示ロックを解除しました", unlockHint:"長押しで解除できます",
     setSwitch:"セット切替", setsEdit:"セット編集",
     cards:"カード", settings:"設定", rotateTitle:"表示回転",
@@ -1354,7 +1366,7 @@ const I18N = {
   en: {
     title:"Mix Game Card", displayHeading:"Display mode (long sessions)", modeNormal:"Normal", modeNight:"Night (dim)", modeNormalOn:"Normal display", modeNightOn:"Night (dim) display", autoDimHeading:"Auto-dim (dims when idle, tap to wake)", autoDimOff:"Off", autoDimUnit:"min", autoDimSet:"Auto-dim after {n} min", autoDimOffToast:"Auto-dim off", wakeToggleHeading:"Keep screen on", wakeOnBtn:"On", wakeOffBtn:"Off", wakeOnToast:"Keep screen on: on", wakeOffToast:"Keep screen on: off", wakeOffState:"Screen lock allowed", pixelShiftNote:"To prevent burn-in, the display shifts by a few pixels every few minutes.",
     themeHeading:"Design", themeModern:"Modern Luxury", themeClassic:"Classic Plate", themeFelt:"Felt & Casino", themeChanged:"Design changed", ioLockedNote:"🔒 Export / import settings is a paid feature. Purchase to unlock (in the prototype, use the switch above).",
-    voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected",
+    voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected", voiceStartNote:"Off by default. Use the speaker button on the main screen to switch it. Turning it on enables sound and plays a sample. If you restart with it on, the first tap (such as the hand counter) enables it, or toggle the button off and on.",
     protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"🔒 Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"🔒 Adding/editing cards is a paid feature. Free view shows the free games only.", lockedToast:"Paid feature", confirmRestore:"Restore presets to their defaults? Edited presets will be overwritten.", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (long-press to unlock)", displayUnlocked:"Display unlocked", unlockHint:"Long-press to unlock",
     setSwitch:"Switch set", setsEdit:"Edit Sets",
     cards:"Cards", settings:"Settings", rotateTitle:"Rotate display",
@@ -1419,7 +1431,7 @@ const I18N = {
   es: {
     title:"Tarjeta de Juegos Mixtos", displayHeading:"Modo de pantalla (sesiones largas)", modeNormal:"Normal", modeNight:"Noche (atenuado)", modeNormalOn:"Pantalla normal", modeNightOn:"Pantalla nocturna atenuada", autoDimHeading:"Atenuación automática (toca para despertar)", autoDimOff:"No", autoDimUnit:"min", autoDimSet:"Atenuar tras {n} min", autoDimOffToast:"Atenuación automática desactivada", wakeToggleHeading:"Mantener pantalla encendida", wakeOnBtn:"Sí", wakeOffBtn:"No", wakeOnToast:"Pantalla siempre encendida: sí", wakeOffToast:"Pantalla siempre encendida: no", wakeOffState:"Bloqueo permitido", pixelShiftNote:"Para evitar quemado de pantalla, la imagen se desplaza unos píxeles cada pocos minutos.",
     themeHeading:"Diseño", themeModern:"Lujo moderno", themeClassic:"Placa clásica", themeFelt:"Fieltro y casino", themeChanged:"Diseño cambiado", ioLockedNote:"🔒 Exportar / importar ajustes es una función de pago. Compra para desbloquearla (en el prototipo, usa el interruptor de arriba).",
-    voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada",
+    voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada", voiceStartNote:"Desactivado por defecto. Usa el botón de altavoz de la pantalla principal. Al activarlo se habilita el sonido y se reproduce una muestra. Si reinicias con la voz activada, el primer toque (como el contador de manos) la habilita, o apaga y enciende el botón.",
     protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"🔒 Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"🔒 Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", lockedToast:"Función de pago", confirmRestore:"¿Restablecer los preajustes? Los editados se sobrescribirán.", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (mantén pulsado para desbloquear)", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Mantén pulsado para desbloquear",
     setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
     cards:"Tarjetas", settings:"Ajustes", rotateTitle:"Girar pantalla",
@@ -1484,7 +1496,7 @@ const I18N = {
   pt: {
     title:"Cartão de Jogos Mistos", displayHeading:"Modo de ecrã (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Ecrã normal", modeNightOn:"Ecrã noturno reduzido", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter ecrã ligado", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter ecrã ligado: sim", wakeOffToast:"Manter ecrã ligado: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, o ecrã desloca-se alguns píxeis a cada poucos minutos.",
     themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e casino", themeChanged:"Design alterado", ioLockedNote:"🔒 Exportar / importar definições é uma função paga. Compre para desbloquear (no protótipo, use o interruptor acima).",
-    voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada",
+    voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada", voiceStartNote:"Desligado por padrão. Use o botão de alto-falante na tela principal. Ao ligar, o som é habilitado e uma amostra é reproduzida. Se reiniciar com a voz ligada, o primeiro toque (como o contador de mãos) a habilita, ou desligue e ligue o botão.",
     protoTitle:"Protótipo: estado da compra", protoNote:"Interruptor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita ativada", protoPaidOn:"Vista comprada ativada", lockedNote:"🔒 Recurso pago. Compre para desbloquear (use o interruptor do protótipo).", cardsLockedNote:"🔒 Adicionar/editar cartas é recurso pago. A vista gratuita mostra só os jogos grátis.", lockedToast:"Recurso pago", confirmRestore:"Restaurar os predefinidos? Os editados serão substituídos.", saveFailed:"Não foi possível guardar. Verifique o espaço disponível", dataRecovered:"Os dados guardados estavam ilegíveis e foram repostos (original guardado)", displayLocked:"Ecrã bloqueado (pressione longamente para desbloquear)", displayUnlocked:"Ecrã desbloqueado", unlockHint:"Pressione longamente para desbloquear",
     setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
     cards:"Cartões", settings:"Definições", rotateTitle:"Rodar ecrã",
@@ -1549,7 +1561,7 @@ const I18N = {
   ko: {
     title:"믹스 게임 카드", displayHeading:"표시 모드(장시간 표시 대책)", modeNormal:"일반", modeNight:"야간(감광)", modeNormalOn:"일반 표시로 했습니다", modeNightOn:"야간(감광) 표시로 했습니다", autoDimHeading:"자동 감광(미조작 시 어둡게, 탭으로 복귀)", autoDimOff:"끄기", autoDimUnit:"분", autoDimSet:"{n}분 후 자동 감광합니다", autoDimOffToast:"자동 감광을 껐습니다", wakeToggleHeading:"상시 점등", wakeOnBtn:"켜기", wakeOffBtn:"끄기", wakeOnToast:"상시 점등을 켰습니다", wakeOffToast:"상시 점등을 껐습니다", wakeOffState:"상시 점등 꺼짐", pixelShiftNote:"번인 방지를 위해 표시 위치를 몇 분마다 몇 픽셀씩 자동으로 이동합니다.",
     themeHeading:"디자인", themeModern:"모던 럭셔리", themeClassic:"클래식 플레이트", themeFelt:"펠트 & 카지노", themeChanged:"디자인을 변경했습니다", ioLockedNote:"🔒 설정 내보내기 / 가져오기는 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환으로 해제).",
-    voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다",
+    voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다", voiceStartNote:"기본값은 꺼짐입니다. 메인 화면의 스피커 버튼으로 전환합니다. 켜는 조작으로 소리가 활성화되고 샘플이 재생됩니다. 켠 상태로 다시 시작하면 첫 탭(핸드 카운터 등)으로 활성화되거나, 버튼을 껐다가 다시 켜 주세요.",
     protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"🔒 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"🔒 카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", lockedToast:"유료 기능입니다", confirmRestore:"프리셋을 초기 상태로 되돌릴까요? 편집한 프리셋은 덮어씁니다.", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(길게 눌러 해제)", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"길게 눌러 해제할 수 있습니다",
     setSwitch:"세트 전환", setsEdit:"세트 편집",
     cards:"카드", settings:"설정", rotateTitle:"화면 회전",
@@ -1614,7 +1626,7 @@ const I18N = {
   zh: {
     title:"混合游戏卡", displayHeading:"显示模式（长时间显示对策）", modeNormal:"正常", modeNight:"夜间（减光）", modeNormalOn:"已切换为正常显示", modeNightOn:"已切换为夜间减光显示", autoDimHeading:"自动减光（无操作变暗，点按恢复）", autoDimOff:"关", autoDimUnit:"分钟", autoDimSet:"{n}分钟后自动减光", autoDimOffToast:"已关闭自动减光", wakeToggleHeading:"常亮", wakeOnBtn:"开", wakeOffBtn:"关", wakeOnToast:"常亮已开启", wakeOffToast:"常亮已关闭", wakeOffState:"常亮关闭", pixelShiftNote:"为防止烧屏，显示位置每隔几分钟自动移动数像素。",
     themeHeading:"设计", themeModern:"现代奢华", themeClassic:"经典铭牌", themeFelt:"台呢赌场风", themeChanged:"已更改设计", ioLockedNote:"🔒 导出 / 导入设置是付费功能。付费后可用（原型中可用上方开关解锁）。",
-    voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声",
+    voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声", voiceStartNote:"默认关闭。使用主画面上的扬声器按钮切换。开启时将启用声音并播放示例。如果在开启状态下重启，首次点按（如手数计数器）即可启用，或将按钮关闭后重新开启。",
     protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"🔒 付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"🔒 添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", lockedToast:"付费功能", confirmRestore:"要将预设恢复为初始内容吗？已编辑的预设将被覆盖。", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（长按解锁）", displayUnlocked:"显示已解锁", unlockHint:"长按即可解锁",
     setSwitch:"切换组合", setsEdit:"编辑组合",
     cards:"卡片", settings:"设置", rotateTitle:"旋转显示",
@@ -1719,6 +1731,7 @@ function applyLanguage(){
   document.querySelectorAll("[data-lang]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-lang") === lang()));
   renderWakeText();
+  if (typeof renderVoiceBtn === "function") renderVoiceBtn();
 }
 
 const stage = $("stage"), track = $("track");
@@ -2270,20 +2283,29 @@ function announceHandProgress(){
 }
 document.addEventListener("pointerdown", unlockAudio, { passive:true });
 document.addEventListener("touchstart", unlockAudio, { passive:true });
-document.querySelectorAll("[data-voice]").forEach(b =>
-  b.addEventListener("click", () => {
-    const on = b.getAttribute("data-voice") === "on";
-    if (on === S.voiceOn) { if (on) announceGameChange(); return; }
-    S.voiceOn = on; save(); renderSettings();
-    toast(t(on ? "voiceOnToast" : "voiceOffToast"));
-    if (on) announceGameChange(); // sample so the choice is audible
-    else stopAnnouncement();
-  }));
+/* Main-screen voice switch. Default is off; this tap is the audio
+   unlock (iOS honours taps/clicks, never swipes), so turning it on
+   unlocks synchronously and plays a sample phrase to confirm. */
+function renderVoiceBtn(){
+  const b = $("voiceBtn");
+  b.classList.toggle("off", !S.voiceOn);
+  b.setAttribute("aria-pressed", S.voiceOn ? "true" : "false");
+  const label = t("voiceHeading") + " " + t(S.voiceOn ? "voiceOnBtn" : "voiceOffBtn");
+  b.setAttribute("aria-label", label);
+  b.title = label;
+}
+$("voiceBtn").addEventListener("click", () => {
+  S.voiceOn = !S.voiceOn; save(); renderVoiceBtn(); renderSettings();
+  toast(t(S.voiceOn ? "voiceOnToast" : "voiceOffToast"));
+  if (S.voiceOn) { unlockAudio(); announceGameChange(); }
+  else stopAnnouncement();
+});
+renderVoiceBtn();
 document.querySelectorAll("[data-voice-gender]").forEach(b =>
   b.addEventListener("click", () => {
     S.voiceGender = b.getAttribute("data-voice-gender"); save(); renderSettings();
     toast(t(S.voiceGender === "male" ? "voiceMaleToast" : "voiceFemaleToast"));
-    if (S.voiceOn) announceGameChange(); // sample in the new voice
+    if (S.voiceOn) { unlockAudio(); announceGameChange(); } // sample in the new voice
   }));
 
 /* ===== Carousel motion (spring, no flicker on commit) ===== */
@@ -2806,8 +2828,6 @@ function renderSettings(){
     b.classList.toggle("sel", b.getAttribute("data-theme-choice") === S.theme));
   document.querySelectorAll("[data-mode]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-mode") === S.displayMode));
-  document.querySelectorAll("[data-voice]").forEach(b =>
-    b.classList.toggle("sel", (b.getAttribute("data-voice") === "on") === S.voiceOn));
   document.querySelectorAll("[data-voice-gender]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-voice-gender") === S.voiceGender));
   document.querySelectorAll("[data-autodim]").forEach(b =>
