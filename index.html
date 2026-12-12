@@ -28,7 +28,9 @@
     content:""; position:absolute; inset:0; pointer-events:none;
     background:radial-gradient(90% 90% at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%);
   }
-  #topbar { position:absolute; left:0; right:0; top:0; z-index:30; display:flex; align-items:center; gap:10px; padding:10px 14px; }
+  :root { --safeX:0px; }
+  #topbar { position:absolute; left:0; right:0; top:0; z-index:30; display:flex; align-items:center; gap:10px;
+    padding:10px calc(14px + var(--safeX)); }
   .tb-btn {
     background:linear-gradient(180deg, rgba(243,234,216,.14), rgba(243,234,216,.05));
     border:1px solid rgba(212,175,105,.55); color:#f3ead8; border-radius:999px;
@@ -42,8 +44,14 @@
   #wakeStatus .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#8a8a7a; margin-right:5px; vertical-align:1px; }
   #wakeStatus.on .dot { background:#e8c877; box-shadow:0 0 8px rgba(232,200,119,.9); }
   #carousel { position:absolute; inset:0; z-index:10; touch-action:none; }
-  #track { position:absolute; inset:0; will-change:transform; transform:translate3d(0,0,0); }
-  .plate-wrap { position:absolute; top:50%; left:50%; transform:translate(-50%,-57%); }
+  /* No will-change / permanent transform layer on the track, and no
+     transform on the slot wraps: iOS Safari culls partially off-screen
+     composited layers on first paint, so the peek cards only appeared
+     after a swipe forced a repaint. Slots are positioned with plain
+     left/top px; the track only gets a transform while dragging or
+     animating, and returns to transform:none at rest. */
+  #track { position:absolute; inset:0; }
+  .plate-wrap { position:absolute; }
   .plate {
     position:relative; width:100%; height:100%;
     background:
@@ -56,7 +64,7 @@
     padding:4% 6%; text-align:center; overflow:hidden;
   }
   .plate::before {
-    content:""; position:absolute; inset:0; pointer-events:none; opacity:.35; mix-blend-mode:multiply;
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
   }
   .plate .frame { position:absolute; inset:12px; border:2px solid currentColor; border-radius:9px; opacity:.75; pointer-events:none; }
@@ -93,7 +101,7 @@
     position:absolute; right:46px; bottom:22px; z-index:4;
     font-family:Cinzel,serif; font-weight:700; letter-spacing:.18em; text-indent:.18em;
     border:1.5px double currentColor; border-radius:4px; padding:2px 6px 2px 7px;
-    transform:rotate(-2deg); opacity:.85; mix-blend-mode:multiply; pointer-events:none;
+    transform:rotate(-2deg); opacity:.85; pointer-events:none;
     white-space:nowrap; line-height:1.25;
   }
   /* Shop/club logo: small crest above the abbreviation, like a printed
@@ -110,10 +118,10 @@
     position:absolute; right:6%; top:9%; z-index:5;
     font-family:Cinzel,serif; font-weight:900; letter-spacing:.14em;
     color:#a52a21; border:3px double #a52a21; border-radius:6px; padding:4px 12px;
-    transform:rotate(-9deg); opacity:.88; mix-blend-mode:multiply; pointer-events:none;
+    transform:rotate(-9deg); opacity:.88; pointer-events:none;
   }
   #counter {
-    position:absolute; right:18px; bottom:64px; z-index:25;
+    position:absolute; right:calc(18px + var(--safeX)); bottom:64px; z-index:25;
     min-width:118px; padding:8px 16px 9px; border-radius:10px; text-align:center;
     background:linear-gradient(165deg,#e9cf8f 0%,#c9a24f 38%,#a37c2e 62%,#d9b96a 100%);
     border:1px solid #7d5f22; color:#3d2c0d; user-select:none; -webkit-user-select:none;
@@ -141,7 +149,7 @@
   #counterMinus:active { transform:translateY(1px); }
   #counterMinus:disabled { opacity:.4; cursor:default; }
   #gameMeta {
-    position:absolute; left:18px; bottom:64px; z-index:25; color:rgba(243,234,216,.92);
+    position:absolute; left:calc(18px + var(--safeX)); bottom:64px; z-index:25; color:rgba(243,234,216,.92);
     font-family:Cinzel,serif; letter-spacing:.18em; font-size:14px; text-shadow:0 2px 6px rgba(0,0,0,.6);
   }
   #gameMeta .next { display:block; margin-top:3px; font-family:"EB Garamond",serif; font-style:italic;
@@ -151,10 +159,10 @@
     width:44px; height:72px; border:none; background:transparent; color:rgba(243,234,216,.85);
     font-size:34px; text-shadow:0 2px 8px rgba(0,0,0,.7);
   }
-  #prevBtn{left:2px} #nextBtn{right:2px}
+  #prevBtn{left:calc(2px + var(--safeX))} #nextBtn{right:calc(2px + var(--safeX))}
   #tabs {
     position:absolute; left:0; right:0; bottom:0; z-index:30;
-    display:flex; gap:8px; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    display:flex; gap:8px; padding:10px calc(14px + var(--safeX)) calc(10px + env(safe-area-inset-bottom));
     overflow-x:auto; scrollbar-width:none;
     background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.38));
   }
@@ -233,6 +241,16 @@
   #cropZoom { width:100%; accent-color:#1d6a4c; margin-top:8px; }
   .crop-hint { text-align:center; font-style:italic; opacity:.7; font-size:14px; }
   .close-x { position:absolute; right:14px; top:12px; border:none; background:transparent; font-size:24px; color:#6b5626; }
+  /* Save/action feedback toast: cream plate chip, fades in/out. */
+  #toast {
+    position:absolute; left:50%; bottom:76px; z-index:80; pointer-events:none;
+    transform:translate(-50%,8px); opacity:0; transition:opacity .22s ease, transform .22s ease;
+    background:linear-gradient(180deg,#fbf3dd,#efdfba); color:#4a3a1c;
+    border:1px solid rgba(120,90,40,.65); border-radius:999px; padding:8px 20px;
+    font-size:16px; letter-spacing:.1em; white-space:nowrap;
+    box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
 </style>
 </head>
 <body>
@@ -258,6 +276,9 @@
     <div class="dots" id="handDots"></div>
   </div>
   <div id="tabs"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="safeProbe" style="position:absolute;visibility:hidden;pointer-events:none;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
   <div class="sheet" id="setsSheet"><div class="panel">
     <button class="close-x" data-close="setsSheet">×</button>
     <h2>SETS</h2><div class="sub">セットの選択・作成・編集</div>
@@ -442,6 +463,14 @@ function loadState(){
   } catch(e){ return defaultState(); }
 }
 function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){} }
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+}
 function cardById(id){ return S.cards.find(c => c.id === id) || null; }
 function currentSet(){
   return S.sets.find(s => s.id === S.currentSetId) || S.sets[0];
@@ -464,6 +493,7 @@ const stage = $("stage"), track = $("track");
 
 /* ===== Layout / rotation ===== */
 let stageW = 0, stageH = 0, cardW = 0, cardH = 0, step = 0, rotated = null; // null | "cw" | "ccw"
+let safeX = 0; // symmetric left/right cut (clock / Dynamic Island side)
 function applyLayout(){
   const vw = window.innerWidth, vh = window.innerHeight;
   const landscape = vw > vh;
@@ -479,19 +509,33 @@ function applyLayout(){
   }
   stage.style.width = stageW + "px";
   stage.style.height = stageH + "px";
+  /* Symmetric safe-area cut: the clock / Dynamic Island sits over the
+     left edge in landscape (and over one content edge when rotated),
+     so reserve the same margin on BOTH content edges and lay the whole
+     scene out inside it, instead of letting the left side slide under
+     the clock while the right side stays clear. */
+  const probe = getComputedStyle($("safeProbe"));
+  const ins = [probe.paddingTop, probe.paddingRight, probe.paddingBottom, probe.paddingLeft]
+    .map(v => parseFloat(v) || 0);
+  const edge = rotated ? Math.max(ins[0], ins[2]) : Math.max(ins[1], ins[3]);
+  const coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+  safeX = Math.max(edge, coarse && (landscape || rotated) ? 40 : 0);
+  safeX = Math.min(safeX, stageW * 0.09);
+  document.documentElement.style.setProperty("--safeX", safeX + "px");
+  const availW = stageW - safeX * 2;
   /* Real game-card proportions (~1.6:1 placard), centred on the felt
      instead of stretched across the landscape screen. Height (and thus
      type size) is unchanged; only the excessive width is trimmed. */
   cardH = stageH * 0.66;
-  cardW = Math.min(cardH * 1.6, stageW * 0.72);
+  cardW = Math.min(cardH * 1.6, availW * 0.72);
   cardH = cardW / 1.6;
-  step = cardW + Math.max(28, stageW * 0.13);
+  step = cardW + Math.max(28, availW * 0.13);
   /* Guarantee the prev/next cards visibly peek in from the start, in
      every orientation: peek = stageW/2 - step + cardW/2 must stay
      >= ~36px. On a narrow (portrait) stage the uncapped step pushed
      the side cards almost entirely off-screen, so they only appeared
      once a swipe dragged them in. */
-  step = Math.min(step, stageW / 2 + cardW / 2 - Math.max(30, stageW * 0.045));
+  step = Math.min(step, availW / 2 + cardW / 2 - Math.max(34, availW * 0.05));
   step = Math.max(step, cardW * 0.6);
   renderCarousel();
 }
@@ -618,8 +662,8 @@ function renderCarousel(){
        (their layout box sat on-screen centre while the visual box was
        at the edge), and they only popped in once a swipe changed the
        track transform and forced a repaint. */
-    wrap.style.left = "calc(50% + " + (slot * step) + "px)";
-    wrap.style.marginLeft = "0px";
+    wrap.style.left = (stageW / 2 + slot * step - cardW / 2) + "px";
+    wrap.style.top = (stageH / 2 - cardH * 0.57) + "px";
     wrap.style.opacity = slot === 0 ? "1" : "0.92";
     if (!n) {
       wrap.style.display = slot === 0 ? "" : "none";
@@ -631,7 +675,7 @@ function renderCarousel(){
     wrap.style.display = "";
     updateSlot(wrap, items[((S.index + slot) % n + n) % n], slot === 0);
   }
-  track.style.transform = "translate3d(" + offset + "px,0,0)";
+  track.style.transform = offset ? "translate3d(" + offset + "px,0,0)" : "none";
 }
 let tabsKey = "", dotsKey = -1;
 function renderMeta(){
@@ -685,7 +729,7 @@ function renderAll(){ renderCarousel(); renderMeta(); }
 /* ===== Carousel motion (spring, no flicker on commit) ===== */
 let anim = null; // {raf}
 function cancelAnim(){ if (anim) { cancelAnimationFrame(anim.raf); anim = null; } }
-function setOffset(x){ offset = x; track.style.transform = "translate3d(" + x + "px,0,0)"; }
+function setOffset(x){ offset = x; track.style.transform = x ? "translate3d(" + x + "px,0,0)" : "none"; }
 function springTo(target, velocity, onDone){
   cancelAnim();
   const omega = 19, zeta = 0.86;
@@ -856,6 +900,7 @@ function renderSetList(){
     use.addEventListener("click", () => {
       S.currentSetId = set.id; S.index = 0; S.handCount = 1; save();
       offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
+      toast("「" + set.name + "」に切り替えました");
     });
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.textContent = "編集";
@@ -865,6 +910,7 @@ function renderSetList(){
     dup.addEventListener("click", () => {
       const copy = { id: uid("set"), name: set.name + " コピー", preset:false, items: set.items.slice() };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
+      scrollEditorIntoView($("setEditor")); toast("セットを複製しました");
     });
     row.append(use, edit, dup);
     if (S.sets.length > 1) {
@@ -876,6 +922,7 @@ function renderSetList(){
         if (S.currentSetId === set.id) { S.currentSetId = S.sets[0].id; S.index = 0; S.handCount = 1; }
         if (editingSetId === set.id) editingSetId = null;
         save(); offset = 0; renderAll(); renderSetList(); renderSetEditor();
+        toast("セットを削除しました");
       });
       row.appendChild(del);
     }
@@ -886,6 +933,7 @@ $("newSetBtn").addEventListener("click", () => {
   const set = { id: uid("set"), name: "マイセット", preset:false, items: [] };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
+  toast("新規セットを作成しました");
 });
 $("restoreBtn").addEventListener("click", () => {
   const presets = presetSets();
@@ -895,6 +943,7 @@ $("restoreBtn").addEventListener("click", () => {
   });
   DEFAULT_CARDS.forEach(dc => { if (!cardById(dc.id)) S.cards.push(JSON.parse(JSON.stringify(dc))); });
   save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
+  toast("プリセットを復元しました");
 });
 function renderSetEditor(){
   const box = $("setEditor");
@@ -910,6 +959,7 @@ function renderSetEditor(){
     '<button class="mini-btn primary" id="addCardBtn">追加</button></div>';
   $("setNameInput").addEventListener("change", e => {
     set.name = e.target.value.trim() || set.name; save(); renderAll(); renderSetList();
+    toast("セット名を保存しました");
   });
   const sel = $("addCardSelect");
   S.cards.forEach(c => {
@@ -920,6 +970,8 @@ function renderSetEditor(){
   $("addCardBtn").addEventListener("click", () => {
     if (!sel.value) return;
     set.items.push(sel.value); save(); renderAll(); renderSetList(); renderSetEditor();
+    const added = cardById(sel.value);
+    toast((added ? added.abbr : "") + " を追加しました");
   });
   renderSetItems(set);
 }
@@ -938,7 +990,9 @@ function renderSetItems(set){
     down.addEventListener("click", () => moveItem(set, i, 1));
     const del = document.createElement("button"); del.className = "mini-btn danger"; del.textContent = "外す";
     del.addEventListener("click", () => {
+      const removed = cardById(set.items[i]);
       set.items.splice(i, 1); save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
+      toast((removed ? removed.abbr : "") + " を外しました");
     });
     row.append(up, down, del);
     box.appendChild(row);
@@ -1054,7 +1108,9 @@ function renderCardEditor(){
     card.holeCards = Math.max(0, Math.min(10, parseInt($("ceHole").value, 10) || 0));
     card.split = $("ceSplit").checked;
     card.ink = ink;
-    save(); renderAll(); renderCardList();
+    save(); editingCardId = null;
+    renderAll(); renderCardList(); renderCardEditor();
+    toast("保存しました");
   });
   $("ceDelete").addEventListener("click", () => {
     if (!confirm("カード「" + card.abbr + "」を削除しますか？（各セットからも外れます）")) return;
@@ -1062,6 +1118,7 @@ function renderCardEditor(){
     S.sets.forEach(s => { s.items = s.items.filter(id => id !== card.id); });
     editingCardId = null;
     save(); clampIndex(); renderAll(); renderCardList(); renderCardEditor();
+    toast("カードを削除しました");
   });
 }
 
@@ -1078,10 +1135,12 @@ function renderSettings(){
 $("targetHandsInput").addEventListener("change", e => {
   S.targetHands = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0));
   save(); renderAll();
+  toast(S.targetHands ? "目安を" + S.targetHands + "ハンドに設定しました" : "ハンド数目安を無効にしました");
 });
 document.querySelectorAll("[data-rot]").forEach(b =>
   b.addEventListener("click", () => {
     S.rotation = b.getAttribute("data-rot"); save(); applyLayout(); renderAll(); renderSettings();
+    toast("表示回転を変更しました");
   }));
 $("rotateBtn").addEventListener("click", () => {
   S.rotation = S.rotation === "cw" ? "ccw" : S.rotation === "ccw" ? "portrait" : "cw";
@@ -1089,9 +1148,11 @@ $("rotateBtn").addEventListener("click", () => {
 });
 $("handMinusBtn").addEventListener("click", () => {
   S.handCount = Math.max(1, S.handCount - 1); save(); renderAll();
+  toast("ハンド数 " + S.handCount);
 });
 $("resetCountBtn").addEventListener("click", () => {
   S.handCount = 1; S.gameNo = 1; save(); renderAll();
+  toast("カウントをリセットしました");
 });
 
 /* ===== Shop/club logo: pick, crop (drag + pinch), save ===== */
@@ -1133,6 +1194,7 @@ buildShapeButtons("logoShapeBtns", "data-logo-shape", key => {
   S.logo.shape = key;
   S.logo.ver = (S.logo.ver || 0) + 1;
   save(); renderAll(); renderLogoSettings();
+  toast("ロゴの形を変更しました");
 });
 buildShapeButtons("cropShapeBtns", "data-crop-shape", key => {
   if (!crop) return;
@@ -1144,6 +1206,7 @@ buildShapeButtons("cropShapeBtns", "data-crop-shape", key => {
 $("logoDeleteBtn").addEventListener("click", () => {
   if (!confirm("ロゴを削除しますか？")) return;
   S.logo = null; save(); renderAll(); renderLogoSettings();
+  toast("ロゴを削除しました");
 });
 $("logoPickBtn").addEventListener("click", () => $("logoFile").click());
 $("logoFile").addEventListener("change", e => {
@@ -1295,6 +1358,7 @@ $("cropSaveBtn").addEventListener("click", () => {
   S.logo = { src: canvas.toDataURL("image/png"), shape: crop.shape,
              ver: ((S.logo && S.logo.ver) || 0) + 1 };
   save(); closeCropper(); renderAll(); renderLogoSettings();
+  toast("ロゴを保存しました");
 });
 
 /* ===== Wake Lock ===== */
@@ -1325,11 +1389,19 @@ document.addEventListener("pointerdown", () => { if (!wakeLock) requestWakeLock(
    peek cards are painted from the start, with no visible movement. */
 function ensurePeekPainted(){
   if (offset !== 0 || anim || drag) return;
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  /* Force the side plates themselves through a paint: read their layout
+     (sync reflow), then flip opacity by a hair for one frame. Combined
+     with the no-transform-at-rest layout above, the peek cards are in
+     the very first presented frame instead of popping in after a swipe. */
+  [slots[0], slots[2]].forEach(w => { void w.offsetHeight; });
+  requestAnimationFrame(() => {
     if (offset !== 0 || anim || drag) return;
-    track.style.transform = "translate3d(0.01px,0,0)";
-    requestAnimationFrame(() => { if (offset === 0 && !anim && !drag) setOffset(0); });
-  }));
+    [slots[0], slots[2]].forEach(w => { w.style.opacity = "0.915"; });
+    requestAnimationFrame(() => {
+      if (offset === 0 && !anim && !drag)
+        [slots[0], slots[2]].forEach(w => { w.style.opacity = "0.92"; });
+    });
+  });
 }
 function relayout(){ applyLayout(); renderMeta(); ensurePeekPainted(); }
 window.addEventListener("resize", relayout);
