@@ -223,7 +223,7 @@
   .row.dragging { opacity:.55; }
   .mini-btn {
     border:1px solid rgba(120,90,40,.6); background:linear-gradient(180deg,#fffaf0,#f0e2c2);
-    color:#4a3a1c; border-radius:8px; padding:6px 11px; font-size:14px; flex:0 0 auto;
+    color:#4a3a1c; border-radius:8px; padding:6px 11px; font-size:14px; flex:0 0 auto; min-height:44px;
   }
   .mini-btn:active { transform:translateY(1px); }
   .mini-btn.danger { color:#a52a21; border-color:rgba(165,42,33,.55); }
@@ -963,7 +963,7 @@ body.display-locked #voiceBtn.off{opacity:.55}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 15;
+const APP_VERSION = 16;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1106,13 +1106,21 @@ function applyLogoStyle(img, key, baseH){
 const LS_KEY = "mixGameCard.v1";
 let uidSeq = Date.now();
 function uid(p){ return p + "-" + (++uidSeq).toString(36); }
+function detectLanguage(){
+  const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+  for (const l of langs){
+    const code = String(l).toLowerCase().split("-")[0];
+    if (["ja","en","es","pt","ko","zh"].indexOf(code) >= 0) return code;
+  }
+  return "en";
+}
 function defaultState(){
   return {
     cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
     sets: presetSets(),
     currentSetId: "set-horse",
     index: 0, handCount: 1,
-    targetHands: 0, rotation: "cw", language: "ja",
+    targetHands: 0, rotation: "cw", language: detectLanguage(),
     paid: true,
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
     voiceOn: false, voiceGender: "female",
@@ -1500,69 +1508,69 @@ const I18N = {
     logoSaved:"Logo guardado", emptySetCard:"Añade juegos a este conjunto"
   },
   pt: {
-    title:"Cartão de Jogos Mistos", displayHeading:"Modo de ecrã (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Ecrã normal", modeNightOn:"Ecrã noturno reduzido", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter ecrã ligado", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter ecrã ligado: sim", wakeOffToast:"Manter ecrã ligado: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, o ecrã desloca-se alguns píxeis a cada poucos minutos.",
-    themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e casino", themeChanged:"Design alterado", ioLockedNote:"🔒 Exportar / importar definições é uma função paga. Compre para desbloquear (no protótipo, use o interruptor acima).",
+    title:"Carta de Jogos Mistos", displayHeading:"Modo de tela (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Tela normal", modeNightOn:"Tela noturna reduzida", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter a tela ligada", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter a tela ligada: sim", wakeOffToast:"Manter a tela ligada: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, a tela se desloca alguns pixels a cada poucos minutos.",
+    themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e cassino", themeChanged:"Design alterado", ioLockedNote:"🔒 Exportar / importar configurações é uma função paga. Compre para desbloquear (no protótipo, use o seletor acima).",
     voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada", voiceStartNote:"Sempre desligado ao iniciar. Ligue com o botão de alto-falante na tela principal; isso habilita o som e reproduz uma amostra.",
-    protoTitle:"Protótipo: estado da compra", protoNote:"Interruptor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita ativada", protoPaidOn:"Vista comprada ativada", lockedNote:"🔒 Recurso pago. Compre para desbloquear (use o interruptor do protótipo).", cardsLockedNote:"🔒 Adicionar/editar cartas é recurso pago. A vista gratuita mostra só os jogos grátis.", lockedToast:"Recurso pago", confirmRestore:"Restaurar os predefinidos? Os editados serão substituídos.", saveFailed:"Não foi possível guardar. Verifique o espaço disponível", dataRecovered:"Os dados guardados estavam ilegíveis e foram repostos (original guardado)", displayLocked:"Ecrã bloqueado (pressione longamente para desbloquear)", displayUnlocked:"Ecrã desbloqueado", unlockHint:"Pressione longamente para desbloquear",
+    protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"🔒 Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"🔒 Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", lockedToast:"Recurso pago", confirmRestore:"Restaurar os padrões? Os editados serão substituídos.", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (pressione e segure para desbloquear)", displayUnlocked:"Tela desbloqueada", unlockHint:"Pressione e segure para desbloquear",
     setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
-    cards:"Cartões", settings:"Definições", rotateTitle:"Rodar ecrã",
+    cards:"Cartas", settings:"Configurações", rotateTitle:"Girar a tela",
     prevGame:"Jogo anterior", nextGame:"Jogo seguinte",
     counterLabel:"Contador de mãos (toque para +1)", counterMinusLabel:"Diminuir 1 mão",
-    wakeInit:"Ecrã ativo", wakeOn:"Ecrã sempre ativo", wakeWait:"Ecrã ativo: em espera",
-    wakeUnsupported:"Ecrã ativo não suportado",
-    setsSub:"Selecione, crie e edite conjuntos", newSet:"＋ Novo conjunto", restorePresets:"Repor predefinições",
-    cardsSub:"Crie e edite cartões de jogo", newCard:"＋ Novo cartão",
-    settingsSub:"Definições de ecrã e contador", language:"Idioma",
-    logoHeading:"Logótipo da sala / clube", logoAlt:"Logótipo", logoNone:"Sem logótipo",
+    wakeInit:"Tela ativa", wakeOn:"Tela sempre ativa", wakeWait:"Tela ativa: em espera",
+    wakeUnsupported:"Tela ativa não suportado",
+    setsSub:"Selecione, crie e edite conjuntos", newSet:"＋ Novo conjunto", restorePresets:"Restaurar padrões",
+    cardsSub:"Crie e edite cartas de jogo", newCard:"＋ Novo carta",
+    settingsSub:"Configurações de tela e contador", language:"Idioma",
+    logoHeading:"Logotipo da sala / clube", logoAlt:"Logotipo", logoNone:"Sem logotipo",
     logoShapeHint:"Escolha uma forma abaixo", logoPick:"Escolher das Fotos",
-    logoEdit:"Ajustar posição e tamanho", logoDelete:"Eliminar logótipo",
-    targetHandsHeading:"Mãos por jogo (0 = desligado)", rotationHeading:"Rotação do ecrã",
-    rotCw:"Horizontal (rodar para a direita)", rotCcw:"Horizontal (rodar para a esquerda)", rotPortrait:"Vertical",
-    rotationNote:"Enquanto um ecrã de edição está aberto, a vista passa a vertical para coincidir com o teclado. Ao fechá-lo, volta à orientação anterior.",
+    logoEdit:"Ajustar posição e tamanho", logoDelete:"Excluir logotipo",
+    targetHandsHeading:"Mãos por jogo (0 = desligado)", rotationHeading:"Rotação da tela",
+    rotCw:"Horizontal (girar para a direita)", rotCcw:"Horizontal (girar para a esquerda)", rotPortrait:"Vertical",
+    rotationNote:"Enquanto uma tela de edição está aberta, a exibição passa a vertical para coincidir com o teclado. Ao fechá-lo, volta à orientação anterior.",
     countHeading:"Contador", handMinus:"Mão −1", resetCount:"Reiniciar contador",
-    ioHeading:"Exportar / importar definições",
-    ioDesc:"Transforma os seus conjuntos, cartões e definições de ecrã em texto. Copie-o e cole-o no ecrã de definições de outro dispositivo para transferir. A imagem do logótipo não está incluída (a importação mantém o seu logótipo atual).",
-    exportAria:"Texto de definições exportado", copyExport:"Copiar texto de definições",
-    importPlaceholder:"Cole aqui o texto de definições exportado noutro dispositivo",
-    importAria:"Texto de definições a importar", importBtn:"Importar texto colado",
-    logoSub:"Arraste para mover, belisque para ampliar. Escolha uma forma para pré-visualizar",
-    cropHint:"Arraste para mover / belisque ou desloque para ampliar", cropZoomAria:"Zoom",
-    cropSave:"Guardar nesta posição", cancel:"Cancelar",
+    ioHeading:"Exportar / importar configurações",
+    ioDesc:"Transforma seus conjuntos, cartas e configurações de tela em texto. Copie-o e cole-o na tela de configurações de outro dispositivo para transferir. A imagem do logotipo não está incluída (a importação mantém seu logotipo atual).",
+    exportAria:"Texto de configurações exportado", copyExport:"Copiar texto de configurações",
+    importPlaceholder:"Cole aqui o texto de configurações exportado em outro dispositivo",
+    importAria:"Texto de configurações a importar", importBtn:"Importar texto colado",
+    logoSub:"Arraste para mover, pinçe para ampliar. Escolha uma forma para pré-visualizar",
+    cropHint:"Arraste para mover / pinçe ou arraste para ampliar", cropZoomAria:"Zoom",
+    cropSave:"Salvar nesta posição", cancel:"Cancelar",
     customMark:" (Personalizado)", noGames:"Sem jogos", inUse:"Em uso", useSet:"Usar",
     edit:"Editar", duplicate:"Duplicar", copySuffix:" cópia", duplicatedSet:"Conjunto duplicado",
-    delete:"Eliminar", confirmDeleteSet:"Eliminar o conjunto «{name}»?", deletedSet:"Conjunto eliminado",
+    delete:"Excluir", confirmDeleteSet:"Excluir o conjunto «{name}»?", deletedSet:"Conjunto excluído",
     switchedSet:"Mudado para «{name}»",
-    mySet:"Meu conjunto", createdSet:"Novo conjunto criado", restoredPresets:"Predefinições repostas",
+    mySet:"Meu conjunto", createdSet:"Novo conjunto criado", restoredPresets:"Padrões restaurados",
     setEditorHeading:"Editar conjunto", setName:"Nome do conjunto",
     gameOrder:"Ordem dos jogos (arraste ou use ↑↓)", addGameHeading:"Adicionar um jogo", add:"Adicionar",
-    savedSetName:"Nome do conjunto guardado", addedGame:"{abbr} adicionado",
+    savedSetName:"Nome do conjunto salvo", addedGame:"{abbr} adicionado",
     dragReorder:"Arrastar para reordenar", remove:"Remover", removedGame:"{abbr} removido",
     noGamesYet:"Ainda não há jogos. Adicione alguns abaixo.",
-    holeCardsCount:"{n} cartas", noneOption:"Nenhum", cardEditorHeading:"Editar cartão",
+    holeCardsCount:"{n} cartas", noneOption:"Nenhum", cardEditorHeading:"Editar carta",
     abbrLabel:"Abreviatura", fullNameLabel:"Nome completo", startingCardsLabel:"Cartas iniciais (0 = oculto)",
     splitCheck:"Pote dividido (mostrar SPLIT POT)", noteShowCheck:"Mostrar nota",
     noteLabel:"Nota (texto livre)", notePlaceholder:"ex.: Cap / Ante / regras da casa",
-    inkLabel:"Cor da tinta", save:"Guardar", deleteCardBtn:"Eliminar este cartão", saved:"Guardado",
-    confirmDeleteCard:"Eliminar o cartão «{abbr}»? (Também será removido de todos os conjuntos.)",
-    deletedCard:"Cartão eliminado",
-    wakeNoteOn:"O ecrã mantém-se ativo enquanto um cartão é mostrado, para não escurecer automaticamente.",
-    wakeNoteOff:"Este ambiente não suporta Wake Lock, pelo que o ecrã pode escurecer automaticamente.",
+    inkLabel:"Cor da tinta", save:"Salvar", deleteCardBtn:"Excluir este carta", saved:"Salvo",
+    confirmDeleteCard:"Excluir o carta «{abbr}»? (Também será removido de todos os conjuntos.)",
+    deletedCard:"Carta excluído",
+    wakeNoteOn:"A tela permanece ativa enquanto uma carta é mostrada, para não escurecer automaticamente.",
+    wakeNoteOff:"Este ambiente não suporta Wake Lock, por isso a tela pode escurecer automaticamente.",
     targetHandsSet:"Definido para {n} mãos por jogo", targetHandsOff:"Guia de mãos por jogo desligado",
-    rotationChanged:"Rotação do ecrã alterada", handCountToast:"Mãos: {n}",
+    rotationChanged:"Rotação da tela alterada", handCountToast:"Mãos: {n}",
     countReset:"Contador reiniciado", exportChars:"{n} caracteres",
-    errEmpty:"O texto está vazio. Cole o texto de definições exportado.",
+    errEmpty:"O texto está vazio. Cole o texto de configurações exportado.",
     errUnreadable:"Não foi possível ler o texto. Verifique se foi copiado por completo (pode estar cortado).",
-    errFormat:"Este não é um texto de definições válido.",
-    errNotApp:"Este texto de definições não é desta aplicação.",
-    errNewer:"Este texto de definições usa um formato mais recente. Recarregue primeiro esta página para obter a versão mais recente.",
-    errBroken:"O conteúdo das definições está danificado (não foram encontrados conjuntos nem cartões). Exporte novamente.",
-    copied:"Texto de definições copiado", copyLongPress:"Selecionado — prima sem soltar para copiar",
-    importSummary:"{sets} conjuntos, {cards} cartões",
-    confirmImport:"Importar definições com {summary}?\nAs suas definições atuais serão substituídas (o logótipo mantém-se).",
-    imported:"Definições importadas",
-    logoShapeChanged:"Forma do logótipo alterada", confirmDeleteLogo:"Eliminar o logótipo?",
-    deletedLogo:"Logótipo eliminado", imageLoadFailed:"Não foi possível carregar a imagem.",
-    logoSaved:"Logótipo guardado", emptySetCard:"Adicione jogos a este conjunto"
+    errFormat:"Este não é um texto de configurações válido.",
+    errNotApp:"Este texto de configurações não é deste aplicativo.",
+    errNewer:"Este texto de configurações usa um formato mais recente. Recarregue primeiro esta página para obter a versão mais recente.",
+    errBroken:"O conteúdo das configurações está danificado (não foram encontrados conjuntos nem cartas). Exporte novamente.",
+    copied:"Texto de configurações copiado", copyLongPress:"Selecionado — pressione e segure para copiar",
+    importSummary:"{sets} conjuntos, {cards} cartas",
+    confirmImport:"Importar configurações com {summary}?\nSuas configurações atuais serão substituídas (o logotipo é mantido).",
+    imported:"Configurações importadas",
+    logoShapeChanged:"Forma do logotipo alterada", confirmDeleteLogo:"Excluir o logotipo?",
+    deletedLogo:"Logotipo excluído", imageLoadFailed:"Não foi possível carregar a imagem.",
+    logoSaved:"Logotipo salvo", emptySetCard:"Adicione jogos a este conjunto"
   },
   ko: {
     title:"믹스 게임 카드", displayHeading:"표시 모드(장시간 표시 대책)", modeNormal:"일반", modeNight:"야간(감광)", modeNormalOn:"일반 표시로 했습니다", modeNightOn:"야간(감광) 표시로 했습니다", autoDimHeading:"자동 감광(미조작 시 어둡게, 탭으로 복귀)", autoDimOff:"끄기", autoDimUnit:"분", autoDimSet:"{n}분 후 자동 감광합니다", autoDimOffToast:"자동 감광을 껐습니다", wakeToggleHeading:"상시 점등", wakeOnBtn:"켜기", wakeOffBtn:"끄기", wakeOnToast:"상시 점등을 켰습니다", wakeOffToast:"상시 점등을 껐습니다", wakeOffState:"상시 점등 꺼짐", pixelShiftNote:"번인 방지를 위해 표시 위치를 몇 분마다 몇 픽셀씩 자동으로 이동합니다.",
