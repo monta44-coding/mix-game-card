@@ -42,8 +42,8 @@
   #wakeStatus .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#8a8a7a; margin-right:5px; vertical-align:1px; }
   #wakeStatus.on .dot { background:#e8c877; box-shadow:0 0 8px rgba(232,200,119,.9); }
   #carousel { position:absolute; inset:0; z-index:10; touch-action:none; }
-  #track { position:absolute; inset:0; will-change:transform; }
-  .plate-wrap { position:absolute; top:50%; left:50%; transform:translate(-50%,-57%); }
+  #track { position:absolute; inset:0; will-change:transform; transform:translate3d(0,0,0); backface-visibility:hidden; }
+  .plate-wrap { position:absolute; top:50%; left:50%; transform:translate(-50%,-57%); backface-visibility:hidden; }
   .plate {
     position:relative; width:100%; height:100%;
     background:
@@ -100,6 +100,17 @@
   #counter .dots { display:flex; gap:5px; justify-content:center; margin-top:3px; min-height:8px; flex-wrap:wrap; }
   #counter .dots i { width:8px; height:8px; border-radius:50%; border:1px solid rgba(61,44,13,.7); }
   #counter .dots i.fill { background:#3d2c0d; }
+  #counterMinus {
+    position:absolute; left:-58px; bottom:2px; width:48px; height:48px; border-radius:50%;
+    padding:0; font-family:Cinzel,serif; font-size:28px; font-weight:900; line-height:1;
+    background:radial-gradient(circle at 35% 28%, #f3e0a4 0%, #d9b96a 42%, #a37c2e 78%, #8a6524 100%);
+    border:1px solid #7d5f22; color:#3d2c0d; cursor:pointer;
+    box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,246,214,.9), inset 0 -2px 5px rgba(90,64,16,.55);
+    text-shadow:0 1px 0 rgba(255,246,214,.8); touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #counterMinus:active { transform:translateY(1px); }
+  #counterMinus:disabled { opacity:.4; cursor:default; }
   #gameMeta {
     position:absolute; left:18px; bottom:64px; z-index:25; color:rgba(243,234,216,.92);
     font-family:Cinzel,serif; letter-spacing:.18em; font-size:14px; text-shadow:0 2px 6px rgba(0,0,0,.6);
@@ -182,7 +193,8 @@
   <button class="nav-arrow" id="prevBtn" aria-label="前のゲーム">‹</button>
   <button class="nav-arrow" id="nextBtn" aria-label="次のゲーム">›</button>
   <div id="gameMeta"><span id="gameNo">GAME No. 1</span><span class="next" id="nextName"></span></div>
-  <div id="counter" role="button" aria-label="ハンド数カウント">
+  <div id="counter" role="button" aria-label="ハンド数カウント（タップで+1）">
+    <button id="counterMinus" type="button" aria-label="ハンド数を1減らす" title="ハンド −1">−</button>
     <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
     <div class="label">HANDS</div>
     <div class="num" id="handNum">0</div>
@@ -320,9 +332,13 @@ function applyLayout(){
   }
   stage.style.width = stageW + "px";
   stage.style.height = stageH + "px";
-  cardW = Math.min(stageW * 0.80, stageH * 2.05);
-  cardH = Math.min(stageH * 0.66, cardW * 0.62);
-  step = cardW + Math.max(18, stageW * 0.035);
+  /* Real game-card proportions (~1.6:1 placard), centred on the felt
+     instead of stretched across the landscape screen. Height (and thus
+     type size) is unchanged; only the excessive width is trimmed. */
+  cardH = stageH * 0.66;
+  cardW = Math.min(cardH * 1.6, stageW * 0.72);
+  cardH = cardW / 1.6;
+  step = cardW + Math.max(28, stageW * 0.13);
   renderCarousel();
 }
 /* physical pointer delta -> content delta */
@@ -334,84 +350,132 @@ function toContent(dx, dy){
 
 /* ===== Rendering ===== */
 let offset = 0; // carousel track offset in px (content coords)
-function plateHTML(card, isCurrent){
+/* Persistent DOM: slots/tabs/dots are built once and updated in place.
+   Rebuilding innerHTML on every game switch forced iOS to repaint the
+   plates (blend modes + noise + shadows) from scratch, which flashed
+   for a frame after the snap. In-place text/style updates paint in the
+   same frame as the index commit, so nothing stale is ever shown. */
+function buildSlot(){
+  const wrap = document.createElement("div");
+  wrap.className = "plate-wrap";
+  wrap.innerHTML =
+    '<div class="plate">' +
+    '<div class="frame"></div>' +
+    '<span class="corner tl">\u25c6</span><span class="corner tr">\u25c6</span>' +
+    '<span class="corner bl">\u25c6</span><span class="corner br">\u25c6</span>' +
+    '<div class="stamp" style="display:none">NEXT GAME</div>' +
+    '<div class="abbr"></div>' +
+    '<div class="rule"><span>\u25c6</span></div>' +
+    '<div class="fullname"></div>' +
+    '<div class="structure"></div>' +
+    '</div>';
+  wrap._plate = wrap.querySelector(".plate");
+  wrap._stamp = wrap.querySelector(".stamp");
+  wrap._abbr = wrap.querySelector(".abbr");
+  wrap._name = wrap.querySelector(".fullname");
+  wrap._struct = wrap.querySelector(".structure");
+  wrap._key = "";
+  return wrap;
+}
+const slots = [buildSlot(), buildSlot(), buildSlot()]; // prev / current / next
+slots.forEach(s => track.appendChild(s));
+function setText(el, text){ if (el.textContent !== text) el.textContent = text; }
+function updateSlot(wrap, card, isCurrent){
   const abbrSize = Math.min(cardH * 0.34, (cardW * 0.86) / Math.max(2.2, card.abbr.length * 0.72));
   const nameSize = Math.max(15, Math.min(cardH * 0.105, (cardW * 0.84) / Math.max(8, card.name.length * 0.46)));
   const structSize = Math.max(11, cardH * 0.052);
-  const stamp = (isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands)
-    ? '<div class="stamp" style="font-size:' + Math.max(15, cardH*0.07) + 'px">NEXT GAME</div>' : "";
-  return '<div class="plate" style="color:' + esc(card.ink) + '">' +
-    '<div class="frame"></div>' +
-    '<span class="corner tl">◆</span><span class="corner tr">◆</span>' +
-    '<span class="corner bl">◆</span><span class="corner br">◆</span>' + stamp +
-    '<div class="abbr" style="font-size:' + abbrSize + 'px">' + esc(card.abbr) + '</div>' +
-    '<div class="rule"><span>◆</span></div>' +
-    '<div class="fullname" style="font-size:' + nameSize + 'px">' + esc(card.name) + '</div>' +
-    (card.structure ? '<div class="structure" style="font-size:' + structSize + 'px">' + esc(card.structure) + '</div>' : "") +
-    '</div>';
+  const showStamp = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
+  const key = [card.id, card.abbr, card.name, card.structure, card.ink,
+               Math.round(cardW), Math.round(cardH), showStamp ? 1 : 0].join("|");
+  if (wrap._key === key) return;
+  wrap._key = key;
+  wrap._plate.style.color = card.ink;
+  setText(wrap._abbr, card.abbr);
+  wrap._abbr.style.fontSize = abbrSize + "px";
+  setText(wrap._name, card.name);
+  wrap._name.style.fontSize = nameSize + "px";
+  setText(wrap._struct, card.structure || "");
+  wrap._struct.style.fontSize = structSize + "px";
+  wrap._struct.style.display = card.structure ? "" : "none";
+  wrap._stamp.style.display = showStamp ? "" : "none";
+  if (showStamp) wrap._stamp.style.fontSize = Math.max(15, cardH * 0.07) + "px";
 }
 function renderCarousel(){
   clampIndex();
   const items = setItems();
-  track.innerHTML = "";
-  if (!items.length) {
-    track.innerHTML = '<div class="plate-wrap" style="width:' + cardW + 'px;height:' + cardH + 'px">' +
-      plateHTML({abbr:"—",name:"セットにゲームを追加してください",structure:"",ink:"#333333"}, false) + "</div>";
-    track.style.transform = "translateX(0px)";
-    return;
-  }
   const n = items.length;
-  for (let slot = -1; slot <= 1; slot++) {
-    if (n === 1 && slot !== 0) continue;
-    const card = items[((S.index + slot) % n + n) % n];
-    const wrap = document.createElement("div");
-    wrap.className = "plate-wrap";
+  for (let i = 0; i < 3; i++) {
+    const slot = i - 1;
+    const wrap = slots[i];
     wrap.style.width = cardW + "px";
     wrap.style.height = cardH + "px";
     wrap.style.marginLeft = (slot * step) + "px";
-    if (slot !== 0) wrap.style.opacity = "0.92";
-    wrap.innerHTML = plateHTML(card, slot === 0);
-    track.appendChild(wrap);
+    wrap.style.opacity = slot === 0 ? "1" : "0.92";
+    if (!n) {
+      wrap.style.display = slot === 0 ? "" : "none";
+      if (slot === 0) updateSlot(wrap,
+        {id:"__empty", abbr:"\u2014", name:"\u30bb\u30c3\u30c8\u306b\u30b2\u30fc\u30e0\u3092\u8ffd\u52a0\u3057\u3066\u304f\u3060\u3055\u3044", structure:"", ink:"#333333"}, false);
+      continue;
+    }
+    if (n === 1 && slot !== 0) { wrap.style.display = "none"; continue; }
+    wrap.style.display = "";
+    updateSlot(wrap, items[((S.index + slot) % n + n) % n], slot === 0);
   }
-  track.style.transform = "translateX(" + offset + "px)";
+  track.style.transform = "translate3d(" + offset + "px,0,0)";
 }
+let tabsKey = "", dotsKey = -1;
 function renderMeta(){
   const set = currentSet();
   const items = setItems();
   clampIndex();
-  $("setNameBtn").textContent = set.name;
-  $("gameNo").textContent = "GAME No. " + S.gameNo + (items.length ? "　·　" + (S.index + 1) + " / " + items.length : "");
+  setText($("setNameBtn"), set.name);
+  setText($("gameNo"), "GAME No. " + S.gameNo + (items.length ? "\u3000\u00b7\u3000" + (S.index + 1) + " / " + items.length : ""));
   const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
-  $("nextName").textContent = next ? "Next: " + next.abbr + " — " + next.name : "";
-  $("handNum").textContent = S.handCount;
+  setText($("nextName"), next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
+  setText($("handNum"), String(S.handCount));
+  $("counterMinus").disabled = S.handCount <= 0;
   const dots = $("handDots");
-  dots.innerHTML = "";
-  if (S.targetHands > 0) {
-    const show = Math.min(S.targetHands, 20);
-    for (let i = 0; i < show; i++) {
-      const d = document.createElement("i");
-      if (i < S.handCount) d.className = "fill";
-      dots.appendChild(d);
-    }
+  const show = S.targetHands > 0 ? Math.min(S.targetHands, 20) : 0;
+  if (dotsKey !== show) {
+    dotsKey = show;
+    dots.innerHTML = "";
+    for (let i = 0; i < show; i++) dots.appendChild(document.createElement("i"));
   }
+  for (let i = 0; i < dots.children.length; i++)
+    dots.children[i].className = i < S.handCount ? "fill" : "";
   const tabs = $("tabs");
-  tabs.innerHTML = "";
-  items.forEach((card, i) => {
-    const b = document.createElement("button");
-    b.className = "tab" + (i === S.index ? " active" : "");
-    b.textContent = card.abbr;
-    b.addEventListener("click", () => goTo(i));
-    tabs.appendChild(b);
-  });
-  const active = tabs.querySelector(".tab.active");
-  if (active) active.scrollIntoView({ block:"nearest", inline:"center", behavior:"smooth" });
+  const key = items.map(c => c.id + ":" + c.abbr).join("|");
+  if (tabsKey !== key) {
+    tabsKey = key;
+    tabs.innerHTML = "";
+    items.forEach((card, i) => {
+      const b = document.createElement("button");
+      b.className = "tab";
+      b.textContent = card.abbr;
+      b.addEventListener("click", () => goTo(i));
+      tabs.appendChild(b);
+    });
+  }
+  let active = null;
+  for (let i = 0; i < tabs.children.length; i++) {
+    const on = i === S.index;
+    if (tabs.children[i].classList.contains("active") !== on)
+      tabs.children[i].classList.toggle("active", on);
+    if (on) active = tabs.children[i];
+  }
+  /* Centre the active tab instantly (no smooth scroll): the old smooth
+     scrollIntoView animated after every switch and read as flicker. */
+  if (active) {
+    const target = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+    if (Math.abs(tabs.scrollLeft - target) > 2) tabs.scrollLeft = Math.max(0, target);
+  }
 }
 function renderAll(){ renderCarousel(); renderMeta(); }
 
 /* ===== Carousel motion (spring, no flicker on commit) ===== */
 let anim = null; // {raf}
 function cancelAnim(){ if (anim) { cancelAnimationFrame(anim.raf); anim = null; } }
-function setOffset(x){ offset = x; track.style.transform = "translateX(" + x + "px)"; }
+function setOffset(x){ offset = x; track.style.transform = "translate3d(" + x + "px,0,0)"; }
 function springTo(target, velocity, onDone){
   cancelAnim();
   const omega = 19, zeta = 0.86;
@@ -513,6 +577,11 @@ document.addEventListener("keydown", e => {
 /* hand counter */
 $("counter").addEventListener("click", () => {
   S.handCount += 1; save(); renderMeta(); renderCarousel();
+});
+$("counterMinus").addEventListener("click", e => {
+  e.stopPropagation();   // don't let the tap also count as +1 on the plate
+  if (S.handCount <= 0) return;
+  S.handCount -= 1; save(); renderMeta(); renderCarousel();
 });
 
 /* ===== Sheets: common ===== */
