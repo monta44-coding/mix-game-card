@@ -81,9 +81,13 @@
   .plate .rule::before,.plate .rule::after { content:""; flex:1; height:1px; background:currentColor; opacity:.65; }
   .plate .rule span { font-size:13px; }
   .plate .fullname { font-style:italic; font-weight:600; letter-spacing:.06em; line-height:1.15; white-space:nowrap; }
-  .plate .structure {
-    margin-top:1.4%; font-family:Cinzel,serif; font-weight:700; letter-spacing:.42em; text-indent:.42em;
+  .plate .styleline {
+    margin-top:1.4%; font-family:Cinzel,serif; font-weight:700; letter-spacing:.30em; text-indent:.30em;
     opacity:.85; white-space:nowrap;
+  }
+  .plate .noteline {
+    margin-top:1.1%; font-style:italic; font-weight:600; letter-spacing:.05em;
+    opacity:.78; white-space:nowrap; max-width:62%; overflow:hidden; text-overflow:ellipsis;
   }
   /* Hole-card count + split-pot marks: small engraved-style footnotes in
      the plate's bottom corners, ink-coloured like the rest of the print. */
@@ -369,28 +373,32 @@
 "use strict";
 /* ===== Default data ===== */
 const INKS = ["#27364f","#6d1f1a","#1e4d3a","#4a2c5a","#7a4a12","#173f4d","#5c1f33","#333333"];
-function C(id,abbr,name,structure,ink,holeCards,split){return{id,abbr,name,structure,ink,holeCards:holeCards||0,split:!!split};}
+const GAME_STYLES = { flop:"Flop Game", draw:"Draw Game", stud:"Stud Game" };
+const LIMIT_STYLES = { nolimit:"No Limit", potlimit:"Pot Limit", halfpotlimit:"Half Pot Limit", fixedlimit:"Fixed Limit" };
+function C(id,abbr,name,gameStyle,limitStyle,ink,holeCards,split){
+  return {id,abbr,name,gameStyle,limitStyle,noteShow:false,note:"",ink,holeCards:holeCards||0,split:!!split};
+}
 const DEFAULT_CARDS = [
-  C("nlhe","NLHE","No Limit Hold'em","NO LIMIT","#27364f",2,false),
-  C("lhe","LHE","Limit Hold'em","FIXED LIMIT","#27364f",2,false),
-  C("o8","O8","Omaha Hi-Lo 8 or Better","FIXED LIMIT","#6d1f1a",4,true),
-  C("razz","RAZZ","Razz","FIXED LIMIT","#1e4d3a",2,false),
-  C("stud","STUD","Seven Card Stud","FIXED LIMIT","#4a2c5a",2,false),
-  C("stud8","STUD 8","Seven Card Stud Hi-Lo","FIXED LIMIT","#4a2c5a",2,true),
-  C("plo","PLO","Pot Limit Omaha","POT LIMIT","#7a4a12",4,false),
-  C("plo8","PLO8","Pot Limit Omaha Hi-Lo","POT LIMIT","#7a4a12",4,true),
-  C("nlo8","NLO8","No Limit Omaha Hi-Lo","NO LIMIT","#6d1f1a",4,true),
-  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo)","POT LIMIT","#173f4d",5,true),
-  C("td27","2-7 TD","2-7 Triple Draw","FIXED LIMIT","#173f4d",5,false),
-  C("sd27","NL 2-7 SD","No Limit 2-7 Single Draw","NO LIMIT","#173f4d",5,false),
-  C("badugi","BADUGI","Badugi","FIXED LIMIT","#5c1f33",4,false),
-  C("badeucey","BADEUCEY","Badeucey","FIXED LIMIT","#5c1f33",5,true),
-  C("badacey","BADACEY","Badacey","FIXED LIMIT","#5c1f33",5,true),
-  C("a5td","A-5 TD","A-5 Triple Draw","FIXED LIMIT","#1e4d3a",5,false),
-  C("drawmaha","DRAWMAHA","Drawmaha","POT LIMIT","#333333",5,true),
-  C("cd5","5CD","Five Card Draw","NO LIMIT","#333333",5,false),
-  C("plo5","PLO5","5-Card Pot Limit Omaha","POT LIMIT","#7a4a12",5,false),
-  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo)","FIXED LIMIT","#6d1f1a",5,true)
+  C("nlhe","NLHE","No Limit Hold'em","flop","nolimit","#27364f",2,false),
+  C("lhe","LHE","Limit Hold'em","flop","fixedlimit","#27364f",2,false),
+  C("o8","O8","Omaha Hi-Lo 8 or Better","flop","fixedlimit","#6d1f1a",4,true),
+  C("razz","RAZZ","Razz","stud","fixedlimit","#1e4d3a",2,false),
+  C("stud","STUD","Seven Card Stud","stud","fixedlimit","#4a2c5a",2,false),
+  C("stud8","STUD 8","Seven Card Stud Hi-Lo","stud","fixedlimit","#4a2c5a",2,true),
+  C("plo","PLO","Pot Limit Omaha","flop","potlimit","#7a4a12",4,false),
+  C("plo8","PLO8","Pot Limit Omaha Hi-Lo","flop","potlimit","#7a4a12",4,true),
+  C("nlo8","NLO8","No Limit Omaha Hi-Lo","flop","nolimit","#6d1f1a",4,true),
+  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo)","flop","potlimit","#173f4d",5,true),
+  C("td27","2-7 TD","2-7 Triple Draw","draw","fixedlimit","#173f4d",5,false),
+  C("sd27","NL 2-7 SD","No Limit 2-7 Single Draw","draw","nolimit","#173f4d",5,false),
+  C("badugi","BADUGI","Badugi","draw","fixedlimit","#5c1f33",4,false),
+  C("badeucey","BADEUCEY","Badeucey","draw","fixedlimit","#5c1f33",5,true),
+  C("badacey","BADACEY","Badacey","draw","fixedlimit","#5c1f33",5,true),
+  C("a5td","A-5 TD","A-5 Triple Draw","draw","fixedlimit","#1e4d3a",5,false),
+  C("drawmaha","DRAWMAHA","Drawmaha","flop","potlimit","#333333",5,true),
+  C("cd5","5CD","Five Card Draw","draw","nolimit","#333333",5,false),
+  C("plo5","PLO5","5-Card Pot Limit Omaha","flop","potlimit","#7a4a12",5,false),
+  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo)","draw","fixedlimit","#6d1f1a",5,true)
 ];
 function presetSets(){
   return [
@@ -477,9 +485,37 @@ function normalizeState(s){
      known games take their correct defaults, custom cards start blank. */
   state.cards.forEach(card => {
     const dc = DEFAULT_CARDS.find(d => d.id === card.id);
-    ["abbr","name","structure","ink"].forEach(k => {
+    ["abbr","name","ink"].forEach(k => {
       if (typeof card[k] !== "string") card[k] = dc ? dc[k] : "";
     });
+    /* Game/Limit style (select) + optional free-text note replaced the
+       old free-text "structure" field. Migrate: known games take their
+       defaults; custom cards are parsed from the old structure text,
+       and any non-standard wording is preserved as the note. */
+    const oldStruct = typeof card.structure === "string" ? card.structure.trim() : "";
+    if (!GAME_STYLES[card.gameStyle]) {
+      if (dc) card.gameStyle = dc.gameStyle;
+      else {
+        const hay = (card.abbr + " " + card.name).toLowerCase();
+        card.gameStyle = /stud|razz/.test(hay) ? "stud"
+          : /draw|badugi|badeucey|badacey/.test(hay) ? "draw"
+          : /hold|omaha/.test(hay) ? "flop" : "";
+      }
+    }
+    if (!LIMIT_STYLES[card.limitStyle]) {
+      const up = oldStruct.toUpperCase();
+      card.limitStyle = /NO\s*LIMIT/.test(up) ? "nolimit"
+        : /HALF\s*POT/.test(up) ? "halfpotlimit"
+        : /POT\s*LIMIT/.test(up) ? "potlimit"
+        : /LIMIT/.test(up) ? "fixedlimit"
+        : dc ? dc.limitStyle : "";
+    }
+    if (typeof card.note !== "string") card.note = "";
+    if (typeof card.noteShow !== "boolean") card.noteShow = !!card.note;
+    if (oldStruct && !/^(NO LIMIT|POT LIMIT|HALF POT LIMIT|FIXED LIMIT|LIMIT)$/i.test(oldStruct) && !card.note) {
+      card.note = oldStruct; card.noteShow = true;
+    }
+    delete card.structure;
     if (typeof card.holeCards !== "number" || !isFinite(card.holeCards))
       card.holeCards = dc ? dc.holeCards : 0;
     card.holeCards = Math.max(0, Math.min(10, Math.round(card.holeCards)));
@@ -637,7 +673,8 @@ function buildSlot(){
     '<div class="abbr"></div>' +
     '<div class="rule"><span>\u25c6</span></div>' +
     '<div class="fullname"></div>' +
-    '<div class="structure"></div>' +
+    '<div class="styleline"></div>' +
+    '<div class="noteline" style="display:none"></div>' +
     '<div class="holemark" style="display:none"><span class="minicards"></span></div>' +
     '<div class="splitmark" style="display:none">SPLIT POT</div>' +
     '</div>';
@@ -648,7 +685,8 @@ function buildSlot(){
   wrap._logoSrc = "";
   wrap._abbr = wrap.querySelector(".abbr");
   wrap._name = wrap.querySelector(".fullname");
-  wrap._struct = wrap.querySelector(".structure");
+  wrap._style = wrap.querySelector(".styleline");
+  wrap._note = wrap.querySelector(".noteline");
   wrap._hole = wrap.querySelector(".holemark");
   wrap._split = wrap.querySelector(".splitmark");
   /* Pre-build the mini card icons once (max 10) and toggle visibility,
@@ -670,14 +708,17 @@ const slots = [buildSlot(), buildSlot(), buildSlot()]; // prev / current / next
 slots.forEach(s => track.appendChild(s));
 function setText(el, text){ if (el.textContent !== text) el.textContent = text; }
 function updateSlot(wrap, card, isCurrent){
-  const abbrSize = Math.min(cardH * (S.logo ? 0.29 : 0.34),
+  const showNote = !!(card.noteShow && card.note);
+  const abbrSize = Math.min(cardH * ((S.logo ? 0.29 : 0.34) - (showNote ? 0.03 : 0)),
                             (cardW * 0.86) / Math.max(2.2, card.abbr.length * 0.72));
   const nameSize = Math.max(15, Math.min(cardH * 0.105, (cardW * 0.84) / Math.max(8, card.name.length * 0.46)));
-  const structSize = Math.max(11, cardH * 0.052);
+  const styleSize = Math.max(11, cardH * 0.052);
+  const noteSize = Math.max(12, cardH * 0.062);
   const showStamp = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
   const hole = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
   const logoKey = S.logo ? S.logo.shape + ":" + (S.logo.ver || 0) + ":" + S.logo.src.length : "";
-  const key = [card.id, card.abbr, card.name, card.structure, card.ink, hole,
+  const key = [card.id, card.abbr, card.name, card.gameStyle, card.limitStyle,
+               showNote ? card.note : "", card.ink, hole,
                card.split ? 1 : 0, logoKey,
                Math.round(cardW), Math.round(cardH), showStamp ? 1 : 0].join("|");
   if (wrap._key === key) return;
@@ -698,9 +739,14 @@ function updateSlot(wrap, card, isCurrent){
   wrap._abbr.style.fontSize = abbrSize + "px";
   setText(wrap._name, card.name);
   wrap._name.style.fontSize = nameSize + "px";
-  setText(wrap._struct, card.structure || "");
-  wrap._struct.style.fontSize = structSize + "px";
-  wrap._struct.style.display = card.structure ? "" : "none";
+  const styleText = [GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]]
+    .filter(Boolean).join(" \u00b7 ").toUpperCase();
+  setText(wrap._style, styleText);
+  wrap._style.style.fontSize = styleSize + "px";
+  wrap._style.style.display = styleText ? "" : "none";
+  setText(wrap._note, showNote ? card.note : "");
+  wrap._note.style.fontSize = noteSize + "px";
+  wrap._note.style.display = showNote ? "" : "none";
   /* starting-hand count: fanned mini cards only, bottom-left corner */
   wrap._hole.style.display = hole > 0 ? "" : "none";
   if (hole > 0) {
@@ -739,7 +785,7 @@ function renderCarousel(){
     if (!n) {
       wrap.style.display = slot === 0 ? "" : "none";
       if (slot === 0) updateSlot(wrap,
-        {id:"__empty", abbr:"\u2014", name:"\u30bb\u30c3\u30c8\u306b\u30b2\u30fc\u30e0\u3092\u8ffd\u52a0\u3057\u3066\u304f\u3060\u3055\u3044", structure:"", ink:"#333333", holeCards:0, split:false}, false);
+        {id:"__empty", abbr:"\u2014", name:"\u30bb\u30c3\u30c8\u306b\u30b2\u30fc\u30e0\u3092\u8ffd\u52a0\u3057\u3066\u304f\u3060\u3055\u3044", gameStyle:"", limitStyle:"", noteShow:false, note:"", ink:"#333333", holeCards:0, split:false}, false);
       continue;
     }
     if (n === 1 && slot !== 0) { wrap.style.display = "none"; continue; }
@@ -1155,7 +1201,10 @@ function renderCardList(){
     row.className = "row";
     row.innerHTML = '<span style="width:18px;height:18px;border-radius:50%;flex:0 0 auto;background:' +
       esc(card.ink) + '"></span><div class="grow"><div class="title">' + esc(card.abbr) +
-      '</div><div class="desc">' + esc(card.name) + (card.structure ? " · " + esc(card.structure) : "") +
+      '</div><div class="desc">' + esc(card.name) +
+      ([GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]].filter(Boolean).length
+        ? " · " + [GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]].filter(Boolean).join(" · ") : "") +
+      (card.noteShow && card.note ? " · " + esc(card.note) : "") +
       (card.holeCards ? " · " + card.holeCards + "枚" : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.textContent = "編集";
@@ -1165,10 +1214,15 @@ function renderCardList(){
   });
 }
 $("newCardBtn").addEventListener("click", () => {
-  const card = { id: uid("card"), abbr:"NEW", name:"New Game", structure:"FIXED LIMIT", ink:INKS[0], holeCards:2, split:false };
+  const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", limitStyle:"fixedlimit", noteShow:false, note:"", ink:INKS[0], holeCards:2, split:false };
   S.cards.push(card); save(); editingCardId = card.id;
   renderCardList(); renderCardEditor(); scrollEditorIntoView($("cardEditor"));
 });
+function styleOptions(map, current){
+  return '<option value=""' + (!current ? " selected" : "") + '>指定なし</option>' +
+    Object.keys(map).map(k =>
+      '<option value="' + k + '"' + (k === current ? " selected" : "") + '>' + map[k] + '</option>').join("");
+}
 function renderCardEditor(){
   const box = $("cardEditor");
   const card = cardById(editingCardId);
@@ -1176,13 +1230,18 @@ function renderCardEditor(){
   box.innerHTML = "<h3>カード編集</h3>" +
     '<div class="form-grid">' +
     '<div><label>略称</label><input type="text" id="ceAbbr" value="' + esc(card.abbr) + '"></div>' +
-    '<div><label>構造</label><input type="text" id="ceStruct" value="' + esc(card.structure) + '" placeholder="FIXED LIMIT"></div>' +
+    '<div><label>Game Style</label><select id="ceGameStyle">' + styleOptions(GAME_STYLES, card.gameStyle) + '</select></div>' +
     '<div style="grid-column:1/-1"><label>正式名称</label><input type="text" id="ceName" value="' + esc(card.name) + '"></div>' +
+    '<div><label>Limit Style</label><select id="ceLimitStyle">' + styleOptions(LIMIT_STYLES, card.limitStyle) + '</select></div>' +
     '<div><label>スターティング枚数（0で非表示）</label>' +
     '<input type="number" id="ceHole" min="0" max="10" step="1" value="' + (card.holeCards || 0) + '"></div>' +
     "</div>" +
     '<label class="check-row"><input type="checkbox" id="ceSplit"' + (card.split ? " checked" : "") +
     '>スプリットポット（SPLIT POT表示）</label>' +
+    '<label class="check-row"><input type="checkbox" id="ceNoteShow"' + (card.noteShow ? " checked" : "") +
+    '>注記を表示する</label>' +
+    '<div><label>注記（フリーテキスト）</label>' +
+    '<input type="text" id="ceNote" value="' + esc(card.note || "") + '" placeholder="例：Cap / Ante / 特殊ルールなど"></div>' +
     '<label style="font-size:13px;opacity:.8;display:block;margin-top:12px">インク色</label>' +
     '<div class="swatches" id="ceSwatches"></div>' +
     '<div class="actions"><button class="mini-btn primary" id="ceSave">保存</button>' +
@@ -1211,7 +1270,10 @@ function renderCardEditor(){
   $("ceSave").addEventListener("click", () => {
     card.abbr = $("ceAbbr").value.trim() || card.abbr;
     card.name = $("ceName").value.trim() || card.name;
-    card.structure = $("ceStruct").value.trim();
+    card.gameStyle = $("ceGameStyle").value;
+    card.limitStyle = $("ceLimitStyle").value;
+    card.noteShow = $("ceNoteShow").checked;
+    card.note = $("ceNote").value.trim();
     card.holeCards = Math.max(0, Math.min(10, parseInt($("ceHole").value, 10) || 0));
     card.split = $("ceSplit").checked;
     card.ink = ink;
