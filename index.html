@@ -1093,7 +1093,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 26;
+const APP_VERSION = 27;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1135,7 +1135,7 @@ function C(id,abbr,name,gameStyle,limitStyle,ink,holeCards,split){
   return {id,abbr,name,gameStyle,limitStyle,noteShow:false,note:"",ink,holeCards:holeCards||0,split:!!split};
 }
 const DEFAULT_CARDS = [
-  C("nlhe","NLHE","No Limit Hold'em","flop","nolimit","#27364f",2,false),
+  C("nlhe","NLH","No Limit Hold'em","flop","nolimit","#27364f",2,false),
   C("lhe","LHE","Limit Hold'em","flop","fixedlimit","#27364f",2,false),
   C("o8","FLO8","Fixed Limit Omaha Hi-Lo 8 or Better","flop","fixedlimit","#6d1f1a",4,true),
   C("razz","RAZZ","Razz","stud","fixedlimit","#1e4d3a",2,false),
@@ -1145,12 +1145,12 @@ const DEFAULT_CARDS = [
   C("plo8","PLO8","Pot Limit Omaha Hi-Lo 8 or Better","flop","potlimit","#7a4a12",4,true),
   C("nlo8","NLO8","No Limit Omaha Hi-Lo 8 or Better","flop","nolimit","#6d1f1a",4,true),
   C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo 8 or Better)","flop","potlimit","#173f4d",5,true),
-  C("td27","2-7 TD","2-7 Triple Draw","draw","fixedlimit","#173f4d",5,false),
-  C("sd27","NL 2-7 SD","No Limit 2-7 Single Draw","draw","nolimit","#173f4d",5,false),
+  C("td27","2-7TD","Deuce to Seven Triple Draw","draw","fixedlimit","#173f4d",5,false),
+  C("sd27","NL2-7SD","No Limit Deuce to Seven Single Draw","draw","nolimit","#173f4d",5,false),
   C("badugi","BADUGI","Badugi","draw","fixedlimit","#5c1f33",4,false),
   C("badeucey","BADEUCEY","Badeucey","draw","fixedlimit","#5c1f33",5,true),
   C("badacey","BADACEY","Badacey","draw","fixedlimit","#5c1f33",5,true),
-  C("a5td","A-5 TD","A-5 Triple Draw","draw","fixedlimit","#1e4d3a",5,false),
+  C("a5td","A-5TD","A-5 Triple Draw","draw","fixedlimit","#1e4d3a",5,false),
   C("drawmaha","DRAWMAHA","Drawmaha","flop","potlimit","#333333",5,true),
   C("cd5","5CD","Five Card Draw","draw","nolimit","#333333",5,false),
   C("plo5","PLO5","5-Card Pot Limit Omaha","flop","potlimit","#7a4a12",5,false),
@@ -1400,9 +1400,11 @@ function normalizeState(s){
     if (dc && (card.id === "razz" || card.id === "stud" || card.id === "stud8") && card.holeCards === 7)
       card.holeCards = 2;
     if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
-    /* Renamed defaults (FLO8 / STUD8, "8 or Better" full names):
-       cards still carrying the old default abbreviation/name take the
-       new wording; anything the user actually typed is preserved. */
+    /* Renamed defaults (FLO8 / STUD8, "8 or Better" full names;
+       NLH, spaceless 2-7TD / NL2-7SD / A-5TD, "Deuce to Seven"
+       full names): cards still carrying the old default
+       abbreviation/name take the new wording; anything the user
+       actually typed is preserved. */
     if (dc) {
       const OLD_DEFAULT_TEXT = {
         o8:["O8","Omaha Hi-Lo 8 or Better"],
@@ -1410,7 +1412,11 @@ function normalizeState(s){
         plo8:[null,"Pot Limit Omaha Hi-Lo"],
         nlo8:[null,"No Limit Omaha Hi-Lo"],
         bigo:[null,"Big O (5-Card Omaha Hi-Lo)"],
-        archie:[null,"Archie (Triple Draw Hi-Lo)"]
+        archie:[null,"Archie (Triple Draw Hi-Lo)"],
+        nlhe:["NLHE",null],
+        td27:["2-7 TD","2-7 Triple Draw"],
+        sd27:["NL 2-7 SD","No Limit 2-7 Single Draw"],
+        a5td:["A-5 TD",null]
       }[card.id];
       if (OLD_DEFAULT_TEXT) {
         if (OLD_DEFAULT_TEXT[0] && card.abbr === OLD_DEFAULT_TEXT[0]) card.abbr = dc.abbr;
