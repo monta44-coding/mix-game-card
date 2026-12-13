@@ -113,7 +113,7 @@
   .plate .rule span { font-size:13px; }
   /* Fixed width (not shrink-to-fit): with a shrink-to-fit box Chrome
      clips the tail silently; a definite width ellipsises properly. */
-  .plate .fullname { font-style:italic; font-weight:600; letter-spacing:.06em; line-height:1.15; width:92%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .plate .fullname { font-style:italic; font-weight:600; letter-spacing:.06em; line-height:1.38; padding:.04em 0 .10em; margin:-.04em 0 -.10em; width:92%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .plate .styleline {
     margin-top:1.4%; font-family:"MGC Display",serif; font-weight:700; letter-spacing:.20em; text-indent:.20em; max-width:90%; overflow:hidden; text-overflow:ellipsis;
     opacity:.85; white-space:nowrap;
@@ -121,7 +121,7 @@
   .plate .noteline {
     margin-top:1.1%; font-style:italic; font-weight:600; letter-spacing:.05em;
     opacity:.78; white-space:nowrap; width:84%; overflow:hidden; text-overflow:ellipsis;
-    text-align:center; line-height:1.25;
+    text-align:center; line-height:1.42; padding-bottom:.08em;
   }
   /* Hole-card count + split-pot marks: small engraved-style marks in
      the plate's corners (starting-hand count top-left, split-pot
@@ -484,7 +484,7 @@ body[data-theme="felt"] .plate{background:
     inset 0 1px 0 rgba(255,244,214,.25)}
 body[data-theme="felt"] .plate::before{opacity:.5}
 body[data-theme="felt"] .plate .frame{inset:13px;border:2px solid rgba(217,185,106,.85);border-radius:12px;opacity:1}
-body[data-theme="felt"] .plate .frame::after{inset:5px;border:1px dashed rgba(217,185,106,.55);border-radius:8px;opacity:1}
+body[data-theme="felt"] .plate .frame::after{inset:5px;border:1px solid rgba(217,185,106,.55);border-radius:8px;opacity:1;box-shadow:inset 0 0 0 3px rgba(6,35,26,.35),inset 0 1px 2px rgba(0,0,0,.55),0 1px 0 rgba(255,240,205,.14)}
 body[data-theme="felt"] .plate .corner{display:block;color:#d9b96a;font-size:16px;opacity:.7}
 body[data-theme="felt"] .plate .corner.red{color:#e08a7d;opacity:.75}
 body[data-theme="felt"] .plate .abbr{color:#fbf3dd;letter-spacing:.05em;
@@ -542,7 +542,7 @@ body[data-theme="felt"] #gameMeta .next{color:#fbf3dd}
      modern  : blackened brushed-metal plaque, gold-foil type
      classic : letterpress-printed thick card stock on a felt table
      felt    : padded felt panel inside a polished wooden rail,
-               gilt stitching, chip counter
+               gilt double frame, chip counter
    One texture family per theme (brushed grain / paper fibre / felt
    nap), richness spent on the plate, chrome kept quiet. Light comes
    from above everywhere: bright top edge, shaded bottom edge, cast
@@ -709,7 +709,7 @@ body[data-theme="classic"] .sheet .panel{
 body[data-theme="classic"] .row{box-shadow:inset 0 1px 3px rgba(120,90,40,.18),
   0 1px 0 rgba(255,255,255,.6)}
 
-/* --- C: Felt — padded felt in a wooden rail, gilt stitching --- */
+/* --- C: Felt — padded felt in a wooden rail, gilt double frame --- */
 body[data-theme="felt"] #stage{background:
   radial-gradient(95% 80% at 50% 26%,rgba(255,226,150,.18),rgba(0,0,0,0) 55%),
   radial-gradient(135% 120% at 50% 46%,#1f7050 0%,#14503a 46%,#0a3527 80%,#052016 100%)}
@@ -725,9 +725,9 @@ body[data-theme="felt"] .plate{background:
     inset 0 3px 14px rgba(0,0,0,.6),inset 0 -3px 10px rgba(255,226,150,.10),
     inset 3px 0 10px rgba(0,0,0,.35),inset -3px 0 10px rgba(0,0,0,.35)}
 body[data-theme="felt"] .plate::before{opacity:.42}
-body[data-theme="felt"] .plate .frame{border-color:rgba(232,200,119,.9);
-  box-shadow:inset 0 1px 3px rgba(0,0,0,.65),0 1px 0 rgba(255,240,205,.16)}
-body[data-theme="felt"] .plate .frame::after{border-color:rgba(232,200,119,.6)}
+body[data-theme="felt"] .plate .frame{border:1.5px solid rgba(232,200,119,.92);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.65),inset 0 0 18px rgba(0,0,0,.28),0 1px 0 rgba(255,240,205,.18)}
+body[data-theme="felt"] .plate .frame::after{border:1px solid rgba(232,200,119,.52);box-shadow:inset 0 0 0 3px rgba(6,35,26,.30),inset 0 1px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,240,205,.12)}
 body[data-theme="felt"] .plate .corner{color:#e8c877;
   text-shadow:0 2px 3px rgba(0,0,0,.65)}
 body[data-theme="felt"] .plate .corner.red{color:#e89a8d}
@@ -805,6 +805,18 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
 #voiceBtn.off .slash{opacity:1}
 /* Voice button hides with the rest in display lock: only the
    unlock button remains on the top bar. */
+
+
+/* Select chevron: native arrow inherits poorly on dark sheets (nearly
+   invisible in Modern Luxury), so draw a gilt chevron per theme. */
+.sheet select{appearance:none;-webkit-appearance:none;padding-right:36px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7.5 12.5 1.5' fill='none' stroke='%23e8c877' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;background-size:14px 9px}
+body[data-theme="classic"] .sheet select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7.5 12.5 1.5' fill='none' stroke='%237d5f22' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+body[data-theme="felt"] .sheet select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7.5 12.5 1.5' fill='none' stroke='%23f0d996' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.sheet select:disabled{opacity:.85}
 
 /* ===== Paywall presentation: contents stay visible, locked =====
    Free view shows a real preview of every paid surface (card/set
@@ -1093,7 +1105,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 28;
+const APP_VERSION = 29;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2138,8 +2150,8 @@ function updateSlot(wrap, card, isCurrent){
   const splitReserve = card.split ? 50 : 0;
   const fixedH = cardW * 0.028 + 13
     + (styleText ? cardW * 0.014 : 0) + (showNote ? cardW * 0.011 : 0);
-  const scalableH = abbrSize * 1.02 + nameSize * 1.15
-    + (styleText ? styleSize * 1.25 : 0) + noteLines * noteSize * 1.25;
+  const scalableH = abbrSize * 1.02 + nameSize * 1.38
+    + (styleText ? styleSize * 1.25 : 0) + noteLines * noteSize * 1.42;
   /* Hole-card icons sit top-left. A short abbreviation at full size
      (STUD) can reach them horizontally while the centred stack's
      top is still above the icons' bottom edge, so shift the stack
