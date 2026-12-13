@@ -982,7 +982,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 18;
+const APP_VERSION = 19;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1058,7 +1058,9 @@ function presetSets(){
    customisation within those games is allowed. Paid: additional card
    settings, preset collections (ToRSE / 8-Game), logo, settings
    transfer. Paid data is never deleted when switching to free — it is
-   simply not shown, and returns when paid again. The paid flag here
+   simply not shown, and returns when paid again. Custom sets carry
+   createdPaid (entitlement at creation): paid-made sets hide while
+   free, free-made sets stay usable. The paid flag here
    is a prototype toggle (Settings); the product replaces it with the
    store entitlement. */
 const FREE_CARD_IDS = ["lhe","o8","razz","stud","stud8","td27","badugi","nlhe","plo","sd27"];
@@ -1082,8 +1084,16 @@ function setVisibleItems(set){
 function setVisible(set){
   if (isPaid()) return true;
   if (PAID_SET_IDS.indexOf(set.id) >= 0) return false;
-  /* Custom sets whose games are all paid-only stay hidden while free;
-     empty custom sets (creatable while free) remain visible. */
+  if (FREE_SET_IDS.indexOf(set.id) >= 0) return true;
+  /* Custom sets record the entitlement at creation time (createdPaid):
+     one made while paid stays hidden while free even if its games are
+     all free games, and returns when paid again. One made while free
+     stays usable while free (free set customisation). Sets saved
+     before this was recorded have no createdPaid and count as
+     paid-made. */
+  if (set.createdPaid !== false) return false;
+  /* A free-made set whose games are all paid-only (filled while paid)
+     has nothing to show while free; empty free-made sets stay visible. */
   if (set.items.length && !setVisibleItems(set).length) return false;
   return true;
 }
@@ -1168,6 +1178,16 @@ function normalizeState(s){
       set.name = {ja:"セット",en:"Set",es:"Conjunto",pt:"Conjunto",ko:"세트",zh:"组合"}[state.language] || "セット";
     set.items = set.items.filter(id => typeof id === "string").slice(0, 100);
     set.name = set.name.slice(0, 32);
+    /* Creation-time entitlement for custom sets. Presets follow the
+       fixed free/paid split and carry no such record; a custom set
+       with no record (saved before this existed, or from an older
+       settings text) counts as paid-made, so it hides while free.
+       A recorded true/false is kept as-is, so export/import carries
+       it without carrying the entitlement itself. */
+    if (FREE_SET_IDS.indexOf(set.id) >= 0 || PAID_SET_IDS.indexOf(set.id) >= 0)
+      delete set.createdPaid;
+    else if (typeof set.createdPaid !== "boolean")
+      set.createdPaid = true;
   });
   if (!state.sets.some(set => set.id === state.currentSetId))
     state.currentSetId = state.sets[0].id;
@@ -2630,7 +2650,7 @@ function renderSetList(){
     const dup = document.createElement("button");
     dup.className = "mini-btn"; dup.textContent = t("duplicate");
     dup.addEventListener("click", () => {
-      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, items: set.items.slice() };
+      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice() };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
       scrollEditorIntoView($("setEditor")); toast(t("duplicatedSet"));
     });
@@ -2652,7 +2672,7 @@ function renderSetList(){
   });
 }
 $("newSetBtn").addEventListener("click", () => {
-  const set = { id: uid("set"), name: t("mySet"), preset:false, items: [] };
+  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [] };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
   toast(t("createdSet"));
@@ -2674,7 +2694,9 @@ $("restoreBtn").addEventListener("click", () => {
 function renderSetEditor(){
   const box = $("setEditor");
   const set = S.sets.find(s => s.id === editingSetId);
-  if (!set) { box.innerHTML = ""; return; }
+  /* A set hidden by the current entitlement (e.g. paid-made custom set
+     while free) must not stay open in the editor after switching. */
+  if (!set || !setVisible(set)) { box.innerHTML = ""; return; }
   box.innerHTML = "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
     '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
     '<input type="text" id="setNameInput" maxlength="32" value="' + esc(set.name) + '">' +
