@@ -1051,6 +1051,22 @@ body.large-ui #toast{font-size:calc(17px*var(--ui));bottom:calc(84px*var(--ui))}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
+
+/* ===== Bottom-band spacing v36 =====
+   The tab bar reserves the bottom safe area, so everything above it
+   (Next text, counter, minus disc, toast) must reserve it too —
+   otherwise on a real iPhone (21px home-indicator inset) they sit
+   ON the tabs. --safeB is set in applyLayout() (0 when rotated,
+   where the physical bottom inset is not the content bottom).
+   Gaps above the tab bar: Next/counter 14px, minus disc 16px. */
+:root{--safeB:0px}
+#tabs{padding-bottom:calc(4px + var(--safeB))}
+#counter{bottom:calc(66px + var(--safeB))}
+#gameMeta{bottom:calc(66px + var(--safeB))}
+#toast{bottom:calc(84px + var(--safeB))}
+body.large-ui #counter{bottom:calc(74px*var(--ui) + var(--safeB))}
+body.large-ui #gameMeta{bottom:calc(74px*var(--ui) + var(--safeB))}
+body.large-ui #toast{bottom:calc(92px*var(--ui) + var(--safeB))}
 </style>
 </head>
 <body>
@@ -1284,7 +1300,7 @@ body.large-ui #toast{font-size:calc(17px*var(--ui));bottom:calc(84px*var(--ui))}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 35;
+const APP_VERSION = 36;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2373,6 +2389,7 @@ function isStandalone(){
     (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 }
 let safeX = 0; // symmetric left/right cut (clock / Dynamic Island side)
+let safeB = 0; // content-bottom safe inset (home indicator), 0 when rotated
 function applyLayout(){
   const vw = window.innerWidth;
   let vh = window.innerHeight, stageTop = "50%";
@@ -2411,6 +2428,8 @@ function applyLayout(){
   safeX = Math.max(edge, coarse && (landscape || rotated) ? 40 : 0);
   safeX = Math.min(safeX, stageW * 0.09);
   document.documentElement.style.setProperty("--safeX", safeX + "px");
+  safeB = rotated ? 0 : ins[2];
+  document.documentElement.style.setProperty("--safeB", safeB + "px");
   const availW = stageW - safeX * 2;
   /* iPad-size stage: scale the chrome up with the plate (CSS --ui)
      and cap the plate, so the bottom does not become empty felt
@@ -2420,11 +2439,11 @@ function applyLayout(){
     ? Math.min(1.4, Math.max(1.12, Math.min(stageW / 900, stageH / 620))) : 1;
   document.documentElement.style.setProperty("--ui", String(uiScale));
   document.body.classList.toggle("large-ui", largeUI);
-  plateTopFactor = largeUI ? 0.54 : 0.57;
+  plateTopFactor = largeUI ? 0.54 : 0.585;
   /* Real game-card proportions (~1.6:1 placard), centred on the felt
      instead of stretched across the landscape screen. Height (and thus
      type size) is unchanged; only the excessive width is trimmed. */
-  cardH = stageH * (largeUI ? 0.60 : 0.66);
+  cardH = (stageH - safeB) * (largeUI ? 0.60 : 0.62);
   cardW = Math.min(cardH * 1.6, availW * (largeUI ? 0.68 : 0.72));
   if (largeUI) cardW = Math.min(cardW, 920);
   cardH = cardW / 1.6;
@@ -2644,7 +2663,7 @@ function renderCarousel(){
        at the edge), and they only popped in once a swipe changed the
        track transform and forced a repaint. */
     wrap.style.left = (stageW / 2 + slot * step - cardW / 2) + "px";
-    wrap.style.top = (stageH / 2 - cardH * plateTopFactor) + "px";
+    wrap.style.top = ((stageH - safeB) / 2 - cardH * plateTopFactor) + "px";
     wrap.style.opacity = slot === 0 ? "1" : "0.92";
     /* Peek cards sit behind the centre plate: a shading overlay on
        the plate (not a transform/filter on the wrap, which iOS used
