@@ -255,16 +255,19 @@
   .mini-btn.primary { background:linear-gradient(180deg,#1d6a4c,#124c36); color:#f3ead8; border-color:#0d3a29; }
   .mini-btn.sel { box-shadow:inset 0 0 0 2px #a37c2e; }
   .handle { cursor:grab; padding:4px 6px; font-size:18px; opacity:.6; touch-action:none; flex:0 0 auto; }
-  .sheet input[type=text], .sheet input[type=number], .sheet select, .sheet textarea {
+  .sheet input[type=text], .sheet input[type=number], .sheet select {
     font-family:inherit; font-size:16px; padding:8px 10px; border:1px solid rgba(120,90,40,.55);
     border-radius:8px; background:#fffdf6; color:#3c2f16; width:100%;
   }
-  .sheet textarea { font-family:ui-monospace,Menlo,monospace; font-size:11px; line-height:1.45;
-    height:74px; resize:vertical; word-break:break-all; }
   .io-note { font-size:13px; opacity:.75; margin-top:6px; }
   .io-error { display:none; font-size:14px; color:#a52a21; margin-top:8px;
     border:1px solid rgba(165,42,33,.5); border-radius:8px; padding:8px 10px;
     background:rgba(165,42,33,.07); }
+  .io-summary { margin-top:12px; border:1px solid rgba(201,162,79,.65);
+    border-radius:8px; padding:10px 12px; font-size:14.5px; line-height:1.5;
+    background:rgba(201,162,79,.08); }
+  .io-summary[hidden] { display:none; }
+  .io-summary .actions { margin-top:10px; }
   .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .form-grid label { font-size:13px; letter-spacing:.08em; display:block; margin-bottom:4px; opacity:.8; }
   .sheet .actions { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
@@ -394,7 +397,7 @@ body{color:#f2ead8}
 .mini-btn.primary{background:linear-gradient(180deg,#8a6524,#6d501c);border-color:#c9a24f;color:#fff8e6}
 .mini-btn.danger{color:#e08a7d;border-color:rgba(224,138,125,.55)}
 .mini-btn.sel{box-shadow:inset 0 0 0 2px #c9a24f}
-.sheet input[type=text],.sheet input[type=number],.sheet select,.sheet textarea{
+.sheet input[type=text],.sheet input[type=number],.sheet select{
   background:#0b100e;border-color:rgba(201,162,79,.4);color:#f2ead8;border-radius:5px}
 .close-x{color:#c9a24f}
 .shape-btn{background:rgba(255,255,255,.05);border-color:rgba(201,162,79,.45);color:#f2ead8}
@@ -468,7 +471,7 @@ body[data-theme="classic"] .mini-btn{background:linear-gradient(180deg,#fffaf0,#
 body[data-theme="classic"] .mini-btn.primary{background:linear-gradient(180deg,#1d6a4c,#124c36);border-color:#0d3a29;color:#f3ead8}
 body[data-theme="classic"] .mini-btn.danger{color:#a52a21;border-color:rgba(165,42,33,.55)}
 body[data-theme="classic"] .sheet input[type=text],body[data-theme="classic"] .sheet input[type=number],
-body[data-theme="classic"] .sheet select,body[data-theme="classic"] .sheet textarea{
+body[data-theme="classic"] .sheet select{
   background:#fffdf6;border-color:rgba(120,90,40,.55);color:#3c2f16;border-radius:8px}
 body[data-theme="classic"] .close-x{color:#6b5626}
 body[data-theme="classic"] .shape-btn{background:linear-gradient(180deg,#fffaf0,#f0e2c2);border-color:rgba(120,90,40,.6);color:#4a3a1c}
@@ -542,7 +545,7 @@ body[data-theme="felt"] .row.current{border-color:#d9b96a;box-shadow:inset 0 0 0
 body[data-theme="felt"] .mini-btn{background:rgba(255,255,255,.06);border-color:rgba(217,185,106,.5);color:#f5edd6;border-radius:8px}
 body[data-theme="felt"] .mini-btn.primary{background:linear-gradient(180deg,#c9a24f,#8a6524);border-color:#e8c877;color:#2c1f08}
 body[data-theme="felt"] .sheet input[type=text],body[data-theme="felt"] .sheet input[type=number],
-body[data-theme="felt"] .sheet select,body[data-theme="felt"] .sheet textarea{
+body[data-theme="felt"] .sheet select{
   background:#07271c;border-color:rgba(217,185,106,.45);color:#f5edd6;border-radius:8px}
 body[data-theme="felt"] .close-x{color:#d9b96a}
 body[data-theme="felt"] .shape-btn{background:rgba(255,255,255,.06);border-color:rgba(217,185,106,.5);color:#f5edd6}
@@ -824,9 +827,9 @@ body[data-theme="felt"] .sheet .panel{
     inset 0 0 0 1px rgba(217,185,106,.25)}
 body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
   0 1px 0 rgba(255,244,214,.06)}
-/* Locked export/import controls must look and be unusable while free. */
-.lockable.locked textarea,.lockable.locked button{cursor:not-allowed}
-.sheet textarea:disabled,.sheet button:disabled{opacity:.55}
+/* Locked backup controls must look and be unusable while free. */
+.lockable.locked button{cursor:not-allowed}
+.sheet button:disabled{opacity:.55}
 
 /* Main-screen voice switch: tapping it is the audio unlock, so it
    lives on the top bar. */
@@ -854,7 +857,7 @@ body[data-theme="felt"] .sheet select{
 
 /* ===== Paywall presentation: contents stay visible, locked =====
    Free view shows a real preview of every paid surface (card/set
-   editors, logo, export/import) under a transparent lock overlay;
+   editors, logo, backup) under a transparent lock overlay;
    tapping the lock or any locked control opens the paywall box at
    the top of Settings. Nothing paid is blanked out. */
 .paywall-box{border:1px solid rgba(201,162,79,.75);border-radius:10px;
@@ -909,9 +912,8 @@ body[data-theme="classic"] .paywall-features li::before{color:#7d5f22;border-col
 .lockable.locked{opacity:1;pointer-events:auto;filter:none;
   border:1px dashed rgba(201,162,79,.65);border-radius:10px;padding:2px 14px 14px;margin-top:10px}
 .lockable.locked>*:not(.lock-overlay){opacity:.92}
-.lockable.locked textarea{height:52px}
 .sheet .locked-preview-inner input:disabled,.sheet .locked-preview-inner select:disabled,
-.sheet .locked-preview-inner button:disabled,.sheet .lockable.locked textarea:disabled,
+.sheet .locked-preview-inner button:disabled,
 .sheet .lockable.locked button:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .lock-overlay{position:absolute;inset:0;z-index:5;display:none;align-items:flex-start;justify-content:flex-end;
   background:transparent;border:none;width:100%;padding:8px;cursor:pointer;touch-action:pan-y}
@@ -1001,7 +1003,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
         <li data-i18n="featSets">セット編集・カスタムセット作成（順番変更・複製も）</li>
         <li data-i18n="featCards">追加カード設定（カードの作成・編集）</li>
         <li data-i18n="featLogo">店・クラブのロゴ表示</li>
-        <li data-i18n="featIo">設定の書き出し／取り込み（端末間の移行）</li>
+        <li data-i18n="featIo">設定バックアップ（ファイルで端末間移行・ロゴ含む）</li>
       </ul>
       <div class="paywall-actions">
         <button class="mini-btn" id="buyBtn" type="button">¥500 で購入</button>
@@ -1094,17 +1096,22 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
     <div class="lock-banner" id="ioLockBanner"></div>
     <div class="paywall-cta"><button class="paywall-cta-btn" type="button"></button><span class="paywall-cta-note" data-i18n="paywallPriceNote"></span></div>
     <div class="lockable" id="ioSection">
-    <h3 data-i18n="ioHeading">設定の書き出し／取り込み</h3>
-    <p class="sub" style="margin-bottom:8px" data-i18n="ioDesc">セット・カード・表示設定をテキスト化します。コピーして他の端末の設定画面に貼り付けると移行できます。ロゴ画像は移行対象外です（取り込んでも今のロゴはそのまま残ります）。</p>
-    <textarea id="exportText" readonly aria-label="書き出した設定テキスト" data-i18n-aria="exportAria"></textarea>
+    <h3 data-i18n="ioHeading">設定バックアップ</h3>
+    <p class="sub" style="margin-bottom:8px" data-i18n="ioDesc">セット・カード・表示設定・ロゴをファイルに保存します。共有・保存したファイルを他の端末で取り込むと移行できます。</p>
     <div class="actions" style="margin-top:8px">
-      <button class="mini-btn primary" id="copyExportBtn" data-i18n="copyExport">設定テキストをコピー</button>
-      <span class="io-note" id="exportNote"></span>
+      <button class="mini-btn primary" id="backupShareBtn" type="button" data-i18n="backupShare">バックアップを共有・保存</button>
+      <button class="mini-btn" id="backupImportBtn" type="button" data-i18n="backupImport">ファイルから取り込む</button>
+      <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none" aria-label="取り込むバックアップファイル" data-i18n-aria="backupFileAria">
     </div>
-    <textarea id="importText" style="margin-top:14px" placeholder="他の端末で書き出した設定テキストをここに貼り付け" aria-label="取り込む設定テキスト" data-i18n-placeholder="importPlaceholder" data-i18n-aria="importAria"></textarea>
-    <div class="io-error" id="importError"></div>
-    <div class="actions" style="margin-top:8px">
-      <button class="mini-btn" id="importBtn" data-i18n="importBtn">貼り付けた設定を取り込む</button>
+    <p class="io-note" id="backupNote"></p>
+    <div class="io-error" id="backupError"></div>
+    <div class="io-summary" id="backupSummary" hidden>
+      <div id="backupSummaryText"></div>
+      <p class="io-note" data-i18n="backupOverwriteNote">現在の設定は上書きされます。</p>
+      <div class="actions">
+        <button class="mini-btn primary" id="backupOverwriteBtn" type="button" data-i18n="backupOverwrite">この内容で上書きする</button>
+        <button class="mini-btn" id="backupCancelBtn" type="button" data-i18n="cancel">キャンセル</button>
+      </div>
     </div>
     <button class="lock-overlay" id="ioLockOverlay" type="button"><span class="lock-chip"></span></button>
     </div>
@@ -1139,7 +1146,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 33;
+const APP_VERSION = 34;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1175,13 +1182,13 @@ const APP_VERSION = 33;
 })();
 /* ===== Size limits (owner-decided) =====
    Cards 300 total (defaults included), sets 30 total (the three
-   fixed presets included), 100 games per set. The import text cap
-   sits well above the largest legitimate export (~270k chars at
-   these limits) so anything bigger is abnormal data. */
+   fixed presets included), 100 games per set. Backup files are
+   capped at 2 MB, well above the largest legitimate backup at
+   these limits (logo included). */
 const MAX_CARDS = 300;
 const MAX_SETS = 30;
 const MAX_SET_ITEMS = 100;
-const MAX_IMPORT_CHARS = 400000;
+const MAX_IMPORT_FILE_BYTES = 2 * 1024 * 1024;
 
 /* ===== Default data ===== */
 /* Default ink = game family, so the kind of game reads at a glance
@@ -1347,10 +1354,10 @@ function defaultState(){
 let recoveredFromCorruption = false;
 let S = loadState();
 /* Validate + backfill a state object (from localStorage or an imported
-   settings text). Returns null when the shape is unusable. */
+   backup file). Returns null when the shape is unusable. */
 /* Drop every key outside the known schema, so imported/saved data
    cannot smuggle in unknown fields that then persist (and bloat
-   storage / every later export). Legacy keys that still need
+   storage / every later backup). Legacy keys that still need
    migration (card.structure) are listed where they are read and
    deleted by that migration. */
 function keepOnly(obj, keys){
@@ -1422,8 +1429,8 @@ function normalizeState(s){
     /* Creation-time entitlement for custom sets. Presets follow the
        fixed free/paid split and carry no such record; a custom set
        with no record (saved before this existed, or from an older
-       settings text) counts as paid-made, so it hides while free.
-       A recorded true/false is kept as-is, so export/import carries
+       backup) counts as paid-made, so it hides while free.
+       A recorded true/false is kept as-is, so a backup carries
        it without carrying the entitlement itself. */
     if (isPresetSetId(set.id))
       delete set.createdPaid;
@@ -1640,13 +1647,13 @@ const $ = id => document.getElementById(id);
 
 /* ===== i18n (ja / en / es / pt / ko / zh-Hans UI) =====
    Only UI wording switches; card/set contents are user data and stay
-   as entered. Language lives in state, so export/import carries it. */
+   as entered. Language lives in state, so a backup carries it. */
 const I18N = {
   ja: {
     title:"ミックスゲーム カード", displayHeading:"表示モード（長時間表示対策）", modeNormal:"通常", modeNight:"夜間（減光）", modeNormalOn:"通常表示にしました", modeNightOn:"夜間（減光）表示にしました", autoDimHeading:"自動減光（無操作で暗く、タップで復帰）", autoDimOff:"オフ", autoDimUnit:"分", autoDimSet:"{n}分で自動減光します", autoDimOffToast:"自動減光をオフにしました", wakeToggleHeading:"常時点灯", wakeOnBtn:"オン", wakeOffBtn:"オフ", wakeOnToast:"常時点灯をオンにしました", wakeOffToast:"常時点灯をオフにしました", wakeOffState:"常時点灯 オフ", pixelShiftNote:"焼き付き対策として、表示位置を数分ごとに数ピクセル自動でずらします。",
-    themeHeading:"デザイン", themeModern:"モダン・ラグジュアリー", themeClassic:"クラシック・プレート", themeFelt:"フェルト＆カジノ", themeChanged:"デザインを変更しました", ioLockedNote:"設定の書き出し／取り込みは有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。",
+    themeHeading:"デザイン", themeModern:"モダン・ラグジュアリー", themeClassic:"クラシック・プレート", themeFelt:"フェルト＆カジノ", themeChanged:"デザインを変更しました", ioLockedNote:"設定のバックアップ／復元は有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。",
     voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました", voiceStartNote:"起動時は常にオフです。メイン画面のスピーカーボタンでオンにすると音声が有効になり、サンプルが流れます。",
-    paywallTitle:"有料機能のご案内", paywallOnce:"買い切り", paywallSub:"一度の購入で、以下すべてが使えるようになります。", featSets:"セット編集・カスタムセット作成（順番変更・複製も）", featCards:"追加カード設定（カードの作成・編集）", featLogo:"店・クラブのロゴ表示", featIo:"設定の書き出し／取り込み（端末間の移行）", buyBtn:"{price} で購入", purchasedBtn:"✓ 購入済み", restoreBtn:"購入を復元", paywallPriceNote:"表示価格は目安です。正式な価格はストアの購入画面でご確認ください。", protoBuyNote:"プロトタイプでは下の切り替えで「課金済」にしてください（製品版ではストア課金になります）", protoRestoreNote:"プロトタイプでは復元できません（製品版ではストアから復元します）", lockOverlay:"{price} で解放", bannerCta:"タップで購入案内（{price}・買い切り）", ioSampleNote:"サンプル表示です。購入すると実際の設定テキストが表示されます", protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", setsLockedNote:"セットの作成・編集は有料機能です。無課金ではセットの選択のみできます。", lockedToast:"有料機能です", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
+    paywallTitle:"有料機能のご案内", paywallOnce:"買い切り", paywallSub:"一度の購入で、以下すべてが使えるようになります。", featSets:"セット編集・カスタムセット作成（順番変更・複製も）", featCards:"追加カード設定（カードの作成・編集）", featLogo:"店・クラブのロゴ表示", featIo:"設定バックアップ（ファイルで端末間移行・ロゴ含む）", buyBtn:"{price} で購入", purchasedBtn:"✓ 購入済み", restoreBtn:"購入を復元", paywallPriceNote:"表示価格は目安です。正式な価格はストアの購入画面でご確認ください。", protoBuyNote:"プロトタイプでは下の切り替えで「課金済」にしてください（製品版ではストア課金になります）", protoRestoreNote:"プロトタイプでは復元できません（製品版ではストアから復元します）", lockOverlay:"{price} で解放", bannerCta:"タップで購入案内（{price}・買い切り）", ioSampleNote:"サンプル表示です。購入するとバックアップファイルを作成・取り込みできます", protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", setsLockedNote:"セットの作成・編集は有料機能です。無課金ではセットの選択のみできます。", lockedToast:"有料機能です", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
     setSwitch:"セット切替", setsEdit:"セット編集",
     cards:"カード", settings:"設定", rotateTitle:"表示回転",
     prevGame:"前のゲーム", nextGame:"次のゲーム",
@@ -1662,11 +1669,9 @@ const I18N = {
     rotCw:"横向き（右回転）", rotCcw:"横向き（左回転）", rotPortrait:"縦向き",
     rotationNote:"編集画面を開いている間は、キーボードに合わせて縦向き表示になります。閉じると元の向きに戻ります。",
     countHeading:"カウント", handMinus:"ハンド −1", resetCount:"カウントをリセット",
-    ioHeading:"設定の書き出し／取り込み",
-    ioDesc:"セット・カード・表示設定をテキスト化します。コピーして他の端末の設定画面に貼り付けると移行できます。ロゴ画像は移行対象外です（取り込んでも今のロゴはそのまま残ります）。",
-    exportAria:"書き出した設定テキスト", copyExport:"設定テキストをコピー",
-    importPlaceholder:"他の端末で書き出した設定テキストをここに貼り付け",
-    importAria:"取り込む設定テキスト", importBtn:"貼り付けた設定を取り込む",
+    ioHeading:"設定バックアップ",
+    ioDesc:"セット・カード・表示設定・ロゴをファイルに保存します。共有・保存したファイルを他の端末で取り込むと移行できます。",
+    backupShare:"バックアップを共有・保存", backupImport:"ファイルから取り込む", backupFileAria:"取り込むバックアップファイル", backupOverwrite:"この内容で上書きする", backupOverwriteNote:"現在の設定は上書きされます。", backupLogoYes:"ロゴあり", backupLogoNo:"ロゴなし", backupDateUnknown:"不明", backupSaved:"バックアップを作成しました", backupFailed:"バックアップを作成できませんでした", errLogo:"ロゴ画像の形式またはサイズが不正です。",
     logoSub:"指で動かして、ピンチで拡大縮小。形を選んでプレビュー",
     cropHint:"ドラッグで移動 ／ ピンチ・ホイールで拡大縮小", cropZoomAria:"拡大縮小",
     cropSave:"この位置で保存", cancel:"キャンセル",
@@ -1691,27 +1696,23 @@ const I18N = {
     wakeNoteOff:"この環境は常時点灯（Wake Lock）に対応していないため、画面の自動消灯を防げません。",
     targetHandsSet:"目安を{n}ハンドに設定しました", targetHandsOff:"ハンド数目安を無効にしました",
     rotationChanged:"表示回転を変更しました", handCountToast:"ハンド数 {n}",
-    countReset:"カウントをリセットしました", exportChars:"{n}文字",
-    cardLimitReached:"カードは最大{n}枚までです", setLimitReached:"セットは最大{n}個までです", setItemsLimitReached:"1セットは最大{n}件までです", errTooLarge:"設定テキストが大きすぎます（最大{n}文字）。書き出し直してください。",
-    errEmpty:"テキストが空です。書き出した設定テキストを貼り付けてください。",
-    errUnreadable:"テキストを読み取れませんでした。全文がコピーできているか確認してください（途中で切れている可能性があります）。",
-    errFormat:"設定テキストの形式が違います。",
-    errNotApp:"このアプリの設定テキストではありません。",
-    errNewer:"新しい形式の設定テキストです。先にこのページを再読み込みして最新版にしてください。",
-    errBroken:"設定の中身が壊れています（セットやカードが見つかりません）。書き出し直してください。",
-    copied:"設定テキストをコピーしました", copyLongPress:"選択したので長押しでコピーしてください",
-    importSummary:"セット{sets}件・カード{cards}件",
-    confirmImport:"{summary}の設定を取り込みます。\n現在の設定は上書きされます（ロゴはそのまま残ります）。よろしいですか？",
-    imported:"設定を取り込みました",
+    countReset:"カウントをリセットしました", cardLimitReached:"カードは最大{n}枚までです", setLimitReached:"セットは最大{n}個までです", setItemsLimitReached:"1セットは最大{n}件までです", errTooLarge:"バックアップファイルが大きすぎます（最大{n}）。",
+    errUnreadable:"バックアップファイルを読み取れませんでした。",
+    errFormat:"バックアップファイルの形式が違います。",
+    errNotApp:"このアプリのバックアップファイルではありません。",
+    errNewer:"新しい形式のバックアップです。先にこのページを再読み込みして最新版にしてください。",
+    errBroken:"バックアップの中身が壊れています（セットやカードが見つかりません）。",
+    importSummary:"セット{sets}件・カード{cards}件・{logo}・書き出し日：{date}",
+    imported:"バックアップを取り込みました",
     logoShapeChanged:"ロゴの形を変更しました", confirmDeleteLogo:"ロゴを削除しますか？",
     deletedLogo:"ロゴを削除しました", imageLoadFailed:"画像を読み込めませんでした。",
     logoSaved:"ロゴを保存しました", emptySetCard:"セットにゲームを追加してください"
   },
   en: {
     title:"Mix Game Card", displayHeading:"Display mode (long sessions)", modeNormal:"Normal", modeNight:"Night (dim)", modeNormalOn:"Normal display", modeNightOn:"Night (dim) display", autoDimHeading:"Auto-dim (dims when idle, tap to wake)", autoDimOff:"Off", autoDimUnit:"min", autoDimSet:"Auto-dim after {n} min", autoDimOffToast:"Auto-dim off", wakeToggleHeading:"Keep screen on", wakeOnBtn:"On", wakeOffBtn:"Off", wakeOnToast:"Keep screen on: on", wakeOffToast:"Keep screen on: off", wakeOffState:"Screen lock allowed", pixelShiftNote:"To prevent burn-in, the display shifts by a few pixels every few minutes.",
-    themeHeading:"Design", themeModern:"Modern Luxury", themeClassic:"Classic Plate", themeFelt:"Felt & Casino", themeChanged:"Design changed", ioLockedNote:"Export / import settings is a paid feature. Purchase to unlock (in the prototype, use the switch above).",
+    themeHeading:"Design", themeModern:"Modern Luxury", themeClassic:"Classic Plate", themeFelt:"Felt & Casino", themeChanged:"Design changed", ioLockedNote:"Settings backup / restore is a paid feature. Purchase to unlock (in the prototype, use the switch above).",
     voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected", voiceStartNote:"Always off at startup. Turn it on with the speaker button on the main screen; that enables sound and plays a sample.",
-    paywallTitle:"Premium features", paywallOnce:"one-time", paywallSub:"One purchase unlocks everything below.", featSets:"Set editing & custom sets (reorder and duplicate too)", featCards:"Additional card settings (create & edit cards)", featLogo:"Shop / club logo display", featIo:"Export / import settings (move between devices)", buyBtn:"Buy for {price}", purchasedBtn:"✓ Purchased", restoreBtn:"Restore purchase", paywallPriceNote:"Shown price is a guide. The store purchase screen shows the official price.", protoBuyNote:"In the prototype, use the switch below to set Purchased (store billing in the product)", protoRestoreNote:"Restore is unavailable in the prototype (store restore in the product)", lockOverlay:"Unlock for {price}", bannerCta:"Tap for purchase info ({price}, one-time)", ioSampleNote:"Sample only. Your real settings text appears after purchase", protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"Adding/editing cards is a paid feature. Free view shows the free games only.", setsLockedNote:"Creating/editing sets is a paid feature. Free view can only select sets.", lockedToast:"Paid feature", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
+    paywallTitle:"Premium features", paywallOnce:"one-time", paywallSub:"One purchase unlocks everything below.", featSets:"Set editing & custom sets (reorder and duplicate too)", featCards:"Additional card settings (create & edit cards)", featLogo:"Shop / club logo display", featIo:"Settings backup (file transfer between devices, logo included)", buyBtn:"Buy for {price}", purchasedBtn:"✓ Purchased", restoreBtn:"Restore purchase", paywallPriceNote:"Shown price is a guide. The store purchase screen shows the official price.", protoBuyNote:"In the prototype, use the switch below to set Purchased (store billing in the product)", protoRestoreNote:"Restore is unavailable in the prototype (store restore in the product)", lockOverlay:"Unlock for {price}", bannerCta:"Tap for purchase info ({price}, one-time)", ioSampleNote:"Sample only. Purchase to create and import backup files", protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"Adding/editing cards is a paid feature. Free view shows the free games only.", setsLockedNote:"Creating/editing sets is a paid feature. Free view can only select sets.", lockedToast:"Paid feature", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
     setSwitch:"Switch set", setsEdit:"Edit Sets",
     cards:"Cards", settings:"Settings", rotateTitle:"Rotate display",
     prevGame:"Previous game", nextGame:"Next game",
@@ -1728,11 +1729,9 @@ const I18N = {
     rotCw:"Landscape (rotate right)", rotCcw:"Landscape (rotate left)", rotPortrait:"Portrait",
     rotationNote:"While an edit screen is open, the display switches to portrait to match the keyboard. Closing it restores the previous orientation.",
     countHeading:"Counter", handMinus:"Hand −1", resetCount:"Reset Counter",
-    ioHeading:"Export / Import Settings",
-    ioDesc:"Turns your sets, cards and display settings into text. Copy it and paste it into the settings screen on another device to transfer. The logo image is not included (importing keeps your current logo).",
-    exportAria:"Exported settings text", copyExport:"Copy Settings Text",
-    importPlaceholder:"Paste settings text exported on another device here",
-    importAria:"Settings text to import", importBtn:"Import Pasted Settings",
+    ioHeading:"Settings Backup",
+    ioDesc:"Saves your sets, cards, display settings and logo to a file. Share or save it, then import the file on another device to transfer.",
+    backupShare:"Share / Save Backup", backupImport:"Import from File", backupFileAria:"Backup file to import", backupOverwrite:"Overwrite with This Backup", backupOverwriteNote:"Your current settings will be overwritten.", backupLogoYes:"logo included", backupLogoNo:"no logo", backupDateUnknown:"unknown", backupSaved:"Backup created", backupFailed:"Could not create the backup", errLogo:"The logo image format or size is invalid.",
     logoSub:"Drag to move, pinch to zoom. Pick a shape to preview",
     cropHint:"Drag to move / pinch or scroll to zoom", cropZoomAria:"Zoom",
     cropSave:"Save at This Position", cancel:"Cancel",
@@ -1757,27 +1756,23 @@ const I18N = {
     wakeNoteOff:"This environment does not support Wake Lock, so the screen may dim automatically.",
     targetHandsSet:"Set to {n} hands per game", targetHandsOff:"Hands-per-game guide turned off",
     rotationChanged:"Display rotation changed", handCountToast:"Hands: {n}",
-    countReset:"Counter reset", exportChars:"{n} chars",
-    cardLimitReached:"Cards are limited to {n}.", setLimitReached:"Sets are limited to {n}.", setItemsLimitReached:"A set can hold up to {n} games.", errTooLarge:"The settings text is too large (max {n} characters). Please export it again.",
-    errEmpty:"The text is empty. Paste the exported settings text.",
-    errUnreadable:"Could not read the text. Check that it was copied in full (it may be cut off).",
-    errFormat:"This is not a valid settings text.",
-    errNotApp:"This settings text is not from this app.",
-    errNewer:"This settings text uses a newer format. Reload this page to get the latest version first.",
-    errBroken:"The settings contents are broken (no sets or cards found). Please export again.",
-    copied:"Settings text copied", copyLongPress:"Selected — long-press to copy",
-    importSummary:"{sets} sets, {cards} cards",
-    confirmImport:"Import settings with {summary}?\nYour current settings will be overwritten (your logo stays as is).",
-    imported:"Settings imported",
+    countReset:"Counter reset", cardLimitReached:"Cards are limited to {n}.", setLimitReached:"Sets are limited to {n}.", setItemsLimitReached:"A set can hold up to {n} games.", errTooLarge:"The backup file is too large (max {n}).",
+    errUnreadable:"Could not read the backup file.",
+    errFormat:"This is not a valid backup file.",
+    errNotApp:"This backup file is not from this app.",
+    errNewer:"This backup uses a newer format. Reload this page to get the latest version first.",
+    errBroken:"The backup contents are broken (no sets or cards found).",
+    importSummary:"{sets} sets, {cards} cards, {logo}, exported: {date}",
+    imported:"Backup imported",
     logoShapeChanged:"Logo shape changed", confirmDeleteLogo:"Delete the logo?",
     deletedLogo:"Logo deleted", imageLoadFailed:"Could not load the image.",
     logoSaved:"Logo saved", emptySetCard:"Add games to this set"
   },
   es: {
     title:"Tarjeta de Juegos Mixtos", displayHeading:"Modo de pantalla (sesiones largas)", modeNormal:"Normal", modeNight:"Noche (atenuado)", modeNormalOn:"Pantalla normal", modeNightOn:"Pantalla nocturna atenuada", autoDimHeading:"Atenuación automática (toca para despertar)", autoDimOff:"No", autoDimUnit:"min", autoDimSet:"Atenuar tras {n} min", autoDimOffToast:"Atenuación automática desactivada", wakeToggleHeading:"Mantener pantalla encendida", wakeOnBtn:"Sí", wakeOffBtn:"No", wakeOnToast:"Pantalla siempre encendida: sí", wakeOffToast:"Pantalla siempre encendida: no", wakeOffState:"Bloqueo permitido", pixelShiftNote:"Para evitar quemado de pantalla, la imagen se desplaza unos píxeles cada pocos minutos.",
-    themeHeading:"Diseño", themeModern:"Lujo moderno", themeClassic:"Placa clásica", themeFelt:"Fieltro y casino", themeChanged:"Diseño cambiado", ioLockedNote:"Exportar / importar ajustes es una función de pago. Compra para desbloquearla (en el prototipo, usa el interruptor de arriba).",
+    themeHeading:"Diseño", themeModern:"Lujo moderno", themeClassic:"Placa clásica", themeFelt:"Fieltro y casino", themeChanged:"Diseño cambiado", ioLockedNote:"La copia de seguridad / restauración de ajustes es una función de pago. Compra para desbloquearla (en el prototipo, usa el interruptor de arriba).",
     voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada", voiceStartNote:"Siempre desactivado al iniciar. Actívalo con el botón de altavoz de la pantalla principal; eso habilita el sonido y reproduce una muestra.",
-    paywallTitle:"Funciones premium", paywallOnce:"pago único", paywallSub:"Una compra desbloquea todo lo siguiente.", featSets:"Editar conjuntos y crear conjuntos personalizados (también reordenar y duplicar)", featCards:"Ajustes adicionales de cartas (crear y editar cartas)", featLogo:"Mostrar el logotipo de la tienda / club", featIo:"Exportar / importar ajustes (pasar entre dispositivos)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"El precio mostrado es orientativo. El precio oficial aparece en la tienda.", protoBuyNote:"En el prototipo, usa el interruptor de abajo (pago de la tienda en el producto)", protoRestoreNote:"Restaurar no está disponible en el prototipo (restauración de la tienda en el producto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toca para ver la compra ({price}, pago único)", ioSampleNote:"Solo un ejemplo. Tu texto real aparecerá tras la compra", protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", setsLockedNote:"Crear/editar conjuntos es de pago. En la vista gratuita solo puedes seleccionar conjuntos.", lockedToast:"Función de pago", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
+    paywallTitle:"Funciones premium", paywallOnce:"pago único", paywallSub:"Una compra desbloquea todo lo siguiente.", featSets:"Editar conjuntos y crear conjuntos personalizados (también reordenar y duplicar)", featCards:"Ajustes adicionales de cartas (crear y editar cartas)", featLogo:"Mostrar el logotipo de la tienda / club", featIo:"Copia de seguridad de ajustes (archivo entre dispositivos, logo incluido)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"El precio mostrado es orientativo. El precio oficial aparece en la tienda.", protoBuyNote:"En el prototipo, usa el interruptor de abajo (pago de la tienda en el producto)", protoRestoreNote:"Restaurar no está disponible en el prototipo (restauración de la tienda en el producto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toca para ver la compra ({price}, pago único)", ioSampleNote:"Solo un ejemplo. Compra para crear e importar archivos de copia de seguridad", protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", setsLockedNote:"Crear/editar conjuntos es de pago. En la vista gratuita solo puedes seleccionar conjuntos.", lockedToast:"Función de pago", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
     setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
     cards:"Tarjetas", settings:"Ajustes", rotateTitle:"Girar pantalla",
     prevGame:"Juego anterior", nextGame:"Juego siguiente",
@@ -1794,11 +1789,9 @@ const I18N = {
     rotCw:"Horizontal (girar a la derecha)", rotCcw:"Horizontal (girar a la izquierda)", rotPortrait:"Vertical",
     rotationNote:"Mientras una pantalla de edición está abierta, la vista pasa a vertical para coincidir con el teclado. Al cerrarla vuelve a la orientación anterior.",
     countHeading:"Contador", handMinus:"Mano −1", resetCount:"Reiniciar contador",
-    ioHeading:"Exportar / importar ajustes",
-    ioDesc:"Convierte tus conjuntos, tarjetas y ajustes de pantalla en texto. Cópialo y pégalo en la pantalla de ajustes de otro dispositivo para transferirlos. La imagen del logo no se incluye (al importar se conserva tu logo actual).",
-    exportAria:"Texto de ajustes exportado", copyExport:"Copiar texto de ajustes",
-    importPlaceholder:"Pega aquí el texto de ajustes exportado en otro dispositivo",
-    importAria:"Texto de ajustes a importar", importBtn:"Importar texto pegado",
+    ioHeading:"Copia de seguridad de ajustes",
+    ioDesc:"Guarda tus conjuntos, tarjetas, ajustes de pantalla y logo en un archivo. Compártelo o guárdalo e impórtalo en otro dispositivo para transferirlo.",
+    backupShare:"Compartir / guardar copia", backupImport:"Importar desde archivo", backupFileAria:"Archivo de copia de seguridad a importar", backupOverwrite:"Sobrescribir con esta copia", backupOverwriteNote:"Tus ajustes actuales se sobrescribirán.", backupLogoYes:"con logo", backupLogoNo:"sin logo", backupDateUnknown:"desconocida", backupSaved:"Copia de seguridad creada", backupFailed:"No se pudo crear la copia de seguridad", errLogo:"El formato o tamaño de la imagen del logo no es válido.",
     logoSub:"Arrastra para mover, pellizca para ampliar. Elige una forma para previsualizar",
     cropHint:"Arrastra para mover / pellizca o desplázate para ampliar", cropZoomAria:"Zoom",
     cropSave:"Guardar en esta posición", cancel:"Cancelar",
@@ -1823,27 +1816,23 @@ const I18N = {
     wakeNoteOff:"Este entorno no admite Wake Lock, así que la pantalla puede apagarse automáticamente.",
     targetHandsSet:"Ajustado a {n} manos por juego", targetHandsOff:"Guía de manos por juego desactivada",
     rotationChanged:"Rotación de pantalla cambiada", handCountToast:"Manos: {n}",
-    countReset:"Contador reiniciado", exportChars:"{n} caracteres",
-    cardLimitReached:"Máximo de {n} tarjetas.", setLimitReached:"Máximo de {n} conjuntos.", setItemsLimitReached:"Un conjunto puede tener hasta {n} juegos.", errTooLarge:"El texto de ajustes es demasiado grande (máx. {n} caracteres). Expórtalo de nuevo.",
-    errEmpty:"El texto está vacío. Pega el texto de ajustes exportado.",
-    errUnreadable:"No se pudo leer el texto. Comprueba que se copió completo (puede estar cortado).",
-    errFormat:"Este no es un texto de ajustes válido.",
-    errNotApp:"Este texto de ajustes no es de esta aplicación.",
-    errNewer:"Este texto de ajustes usa un formato más nuevo. Recarga primero esta página para obtener la última versión.",
-    errBroken:"El contenido de los ajustes está dañado (no se encontraron conjuntos ni tarjetas). Exporta de nuevo.",
-    copied:"Texto de ajustes copiado", copyLongPress:"Seleccionado: mantén pulsado para copiar",
-    importSummary:"{sets} conjuntos, {cards} tarjetas",
-    confirmImport:"¿Importar ajustes con {summary}?\nTus ajustes actuales se sobrescribirán (tu logo se conserva).",
-    imported:"Ajustes importados",
+    countReset:"Contador reiniciado", cardLimitReached:"Máximo de {n} tarjetas.", setLimitReached:"Máximo de {n} conjuntos.", setItemsLimitReached:"Un conjunto puede tener hasta {n} juegos.", errTooLarge:"El archivo de copia de seguridad es demasiado grande (máx. {n}).",
+    errUnreadable:"No se pudo leer el archivo de copia de seguridad.",
+    errFormat:"Este no es un archivo de copia de seguridad válido.",
+    errNotApp:"Este archivo de copia de seguridad no es de esta aplicación.",
+    errNewer:"Esta copia de seguridad usa un formato más nuevo. Recarga primero esta página para obtener la última versión.",
+    errBroken:"El contenido de la copia de seguridad está dañado (no se encontraron conjuntos ni tarjetas).",
+    importSummary:"{sets} conjuntos, {cards} tarjetas, {logo}, exportado: {date}",
+    imported:"Copia de seguridad importada",
     logoShapeChanged:"Forma del logo cambiada", confirmDeleteLogo:"¿Eliminar el logo?",
     deletedLogo:"Logo eliminado", imageLoadFailed:"No se pudo cargar la imagen.",
     logoSaved:"Logo guardado", emptySetCard:"Añade juegos a este conjunto"
   },
   pt: {
     title:"Carta de Jogos Mistos", displayHeading:"Modo de tela (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Tela normal", modeNightOn:"Tela noturna reduzida", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter a tela ligada", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter a tela ligada: sim", wakeOffToast:"Manter a tela ligada: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, a tela se desloca alguns pixels a cada poucos minutos.",
-    themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e cassino", themeChanged:"Design alterado", ioLockedNote:"Exportar / importar configurações é uma função paga. Compre para desbloquear (no protótipo, use o seletor acima).",
+    themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e cassino", themeChanged:"Design alterado", ioLockedNote:"Backup / restauração de configurações é uma função paga. Compre para desbloquear (no protótipo, use o seletor acima).",
     voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada", voiceStartNote:"Sempre desligado ao iniciar. Ligue com o botão de alto-falante na tela principal; isso habilita o som e reproduz uma amostra.",
-    paywallTitle:"Recursos premium", paywallOnce:"pagamento único", paywallSub:"Uma compra desbloqueia tudo abaixo.", featSets:"Editar conjuntos e criar conjuntos personalizados (reordenar e duplicar também)", featCards:"Configurações adicionais de cartas (criar e editar cartas)", featLogo:"Exibir o logotipo da loja / clube", featIo:"Exportar / importar configurações (mover entre dispositivos)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"O preço exibido é uma referência. O preço oficial aparece na loja.", protoBuyNote:"No protótipo, use o seletor abaixo (pagamento da loja no produto)", protoRestoreNote:"Restaurar indisponível no protótipo (restauração da loja no produto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toque para ver a compra ({price}, pagamento único)", ioSampleNote:"Apenas exemplo. Seu texto real aparece após a compra", protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", setsLockedNote:"Criar/editar conjuntos é recurso pago. No modo gratuito, só é possível selecionar conjuntos.", lockedToast:"Recurso pago", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
+    paywallTitle:"Recursos premium", paywallOnce:"pagamento único", paywallSub:"Uma compra desbloqueia tudo abaixo.", featSets:"Editar conjuntos e criar conjuntos personalizados (reordenar e duplicar também)", featCards:"Configurações adicionais de cartas (criar e editar cartas)", featLogo:"Exibir o logotipo da loja / clube", featIo:"Backup de configurações (arquivo entre dispositivos, logotipo incluído)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"O preço exibido é uma referência. O preço oficial aparece na loja.", protoBuyNote:"No protótipo, use o seletor abaixo (pagamento da loja no produto)", protoRestoreNote:"Restaurar indisponível no protótipo (restauração da loja no produto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toque para ver a compra ({price}, pagamento único)", ioSampleNote:"Apenas exemplo. Compre para criar e importar arquivos de backup", protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", setsLockedNote:"Criar/editar conjuntos é recurso pago. No modo gratuito, só é possível selecionar conjuntos.", lockedToast:"Recurso pago", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
     setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
     cards:"Cartas", settings:"Configurações", rotateTitle:"Girar a tela",
     prevGame:"Jogo anterior", nextGame:"Jogo seguinte",
@@ -1860,11 +1849,9 @@ const I18N = {
     rotCw:"Horizontal (girar para a direita)", rotCcw:"Horizontal (girar para a esquerda)", rotPortrait:"Vertical",
     rotationNote:"Enquanto uma tela de edição está aberta, a exibição passa a vertical para coincidir com o teclado. Ao fechá-lo, volta à orientação anterior.",
     countHeading:"Contador", handMinus:"Mão −1", resetCount:"Reiniciar contador",
-    ioHeading:"Exportar / importar configurações",
-    ioDesc:"Transforma seus conjuntos, cartas e configurações de tela em texto. Copie-o e cole-o na tela de configurações de outro dispositivo para transferir. A imagem do logotipo não está incluída (a importação mantém seu logotipo atual).",
-    exportAria:"Texto de configurações exportado", copyExport:"Copiar texto de configurações",
-    importPlaceholder:"Cole aqui o texto de configurações exportado em outro dispositivo",
-    importAria:"Texto de configurações a importar", importBtn:"Importar texto colado",
+    ioHeading:"Backup de configurações",
+    ioDesc:"Salva seus conjuntos, cartas, configurações de tela e logotipo em um arquivo. Compartilhe ou salve e importe o arquivo em outro dispositivo para transferir.",
+    backupShare:"Compartilhar / salvar backup", backupImport:"Importar de arquivo", backupFileAria:"Arquivo de backup para importar", backupOverwrite:"Substituir por este backup", backupOverwriteNote:"Suas configurações atuais serão substituídas.", backupLogoYes:"com logotipo", backupLogoNo:"sem logotipo", backupDateUnknown:"desconhecida", backupSaved:"Backup criado", backupFailed:"Não foi possível criar o backup", errLogo:"O formato ou tamanho da imagem do logotipo é inválido.",
     logoSub:"Arraste para mover, pinçe para ampliar. Escolha uma forma para pré-visualizar",
     cropHint:"Arraste para mover / pinçe ou arraste para ampliar", cropZoomAria:"Zoom",
     cropSave:"Salvar nesta posição", cancel:"Cancelar",
@@ -1889,27 +1876,23 @@ const I18N = {
     wakeNoteOff:"Este ambiente não suporta Wake Lock, por isso a tela pode escurecer automaticamente.",
     targetHandsSet:"Definido para {n} mãos por jogo", targetHandsOff:"Guia de mãos por jogo desligado",
     rotationChanged:"Rotação da tela alterada", handCountToast:"Mãos: {n}",
-    countReset:"Contador reiniciado", exportChars:"{n} caracteres",
-    cardLimitReached:"Limite de {n} cartas.", setLimitReached:"Limite de {n} conjuntos.", setItemsLimitReached:"Um conjunto pode ter até {n} jogos.", errTooLarge:"O texto de configurações é grande demais (máx. {n} caracteres). Exporte novamente.",
-    errEmpty:"O texto está vazio. Cole o texto de configurações exportado.",
-    errUnreadable:"Não foi possível ler o texto. Verifique se foi copiado por completo (pode estar cortado).",
-    errFormat:"Este não é um texto de configurações válido.",
-    errNotApp:"Este texto de configurações não é deste aplicativo.",
-    errNewer:"Este texto de configurações usa um formato mais recente. Recarregue primeiro esta página para obter a versão mais recente.",
-    errBroken:"O conteúdo das configurações está danificado (não foram encontrados conjuntos nem cartas). Exporte novamente.",
-    copied:"Texto de configurações copiado", copyLongPress:"Selecionado — pressione e segure para copiar",
-    importSummary:"{sets} conjuntos, {cards} cartas",
-    confirmImport:"Importar configurações com {summary}?\nSuas configurações atuais serão substituídas (o logotipo é mantido).",
-    imported:"Configurações importadas",
+    countReset:"Contador reiniciado", cardLimitReached:"Limite de {n} cartas.", setLimitReached:"Limite de {n} conjuntos.", setItemsLimitReached:"Um conjunto pode ter até {n} jogos.", errTooLarge:"O arquivo de backup é grande demais (máx. {n}).",
+    errUnreadable:"Não foi possível ler o arquivo de backup.",
+    errFormat:"Este não é um arquivo de backup válido.",
+    errNotApp:"Este arquivo de backup não é deste aplicativo.",
+    errNewer:"Este backup usa um formato mais recente. Recarregue primeiro esta página para obter a versão mais recente.",
+    errBroken:"O conteúdo do backup está danificado (não foram encontrados conjuntos nem cartas).",
+    importSummary:"{sets} conjuntos, {cards} cartas, {logo}, exportado em: {date}",
+    imported:"Backup importado",
     logoShapeChanged:"Forma do logotipo alterada", confirmDeleteLogo:"Excluir o logotipo?",
     deletedLogo:"Logotipo excluído", imageLoadFailed:"Não foi possível carregar a imagem.",
     logoSaved:"Logotipo salvo", emptySetCard:"Adicione jogos a este conjunto"
   },
   ko: {
     title:"믹스 게임 카드", displayHeading:"표시 모드(장시간 표시 대책)", modeNormal:"일반", modeNight:"야간(감광)", modeNormalOn:"일반 표시로 했습니다", modeNightOn:"야간(감광) 표시로 했습니다", autoDimHeading:"자동 감광(미조작 시 어둡게, 탭으로 복귀)", autoDimOff:"끄기", autoDimUnit:"분", autoDimSet:"{n}분 후 자동 감광합니다", autoDimOffToast:"자동 감광을 껐습니다", wakeToggleHeading:"상시 점등", wakeOnBtn:"켜기", wakeOffBtn:"끄기", wakeOnToast:"상시 점등을 켰습니다", wakeOffToast:"상시 점등을 껐습니다", wakeOffState:"상시 점등 꺼짐", pixelShiftNote:"번인 방지를 위해 표시 위치를 몇 분마다 몇 픽셀씩 자동으로 이동합니다.",
-    themeHeading:"디자인", themeModern:"모던 럭셔리", themeClassic:"클래식 플레이트", themeFelt:"펠트 & 카지노", themeChanged:"디자인을 변경했습니다", ioLockedNote:"설정 내보내기 / 가져오기는 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환으로 해제).",
+    themeHeading:"디자인", themeModern:"모던 럭셔리", themeClassic:"클래식 플레이트", themeFelt:"펠트 & 카지노", themeChanged:"디자인을 변경했습니다", ioLockedNote:"설정 백업 / 복원은 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환으로 해제).",
     voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다", voiceStartNote:"시작할 때는 항상 꺼져 있습니다. 메인 화면의 스피커 버튼으로 켜면 소리가 활성화되고 샘플이 재생됩니다.",
-    paywallTitle:"유료 기능 안내", paywallOnce:"1회 구매", paywallSub:"한 번 구매하면 아래 기능을 모두 사용할 수 있습니다.", featSets:"세트 편집·커스텀 세트 만들기(순서 변경·복제도)", featCards:"추가 카드 설정(카드 만들기·편집)", featLogo:"가게·클럽 로고 표시", featIo:"설정 내보내기 / 가져오기(기기 간 이동)", buyBtn:"{price}에 구매", purchasedBtn:"✓ 구매 완료", restoreBtn:"구매 복원", paywallPriceNote:"표시 가격은 참고용입니다. 정식 가격은 스토어 구매 화면에서 확인하세요.", protoBuyNote:"프로토타입에서는 아래 전환으로 결제 완료로 바꿔 주세요(제품판에서는 스토어 결제)", protoRestoreNote:"프로토타입에서는 복원할 수 없습니다(제품판에서는 스토어에서 복원)", lockOverlay:"{price}에 해제", bannerCta:"탭하면 구매 안내({price}, 1회 구매)", ioSampleNote:"샘플 표시입니다. 구매하면 실제 설정 텍스트가 표시됩니다", protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", setsLockedNote:"세트 생성·편집은 유료 기능입니다. 무료 보기에서는 세트 선택만 가능합니다.", lockedToast:"유료 기능입니다", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
+    paywallTitle:"유료 기능 안내", paywallOnce:"1회 구매", paywallSub:"한 번 구매하면 아래 기능을 모두 사용할 수 있습니다.", featSets:"세트 편집·커스텀 세트 만들기(순서 변경·복제도)", featCards:"추가 카드 설정(카드 만들기·편집)", featLogo:"가게·클럽 로고 표시", featIo:"설정 백업(파일로 기기 간 이동·로고 포함)", buyBtn:"{price}에 구매", purchasedBtn:"✓ 구매 완료", restoreBtn:"구매 복원", paywallPriceNote:"표시 가격은 참고용입니다. 정식 가격은 스토어 구매 화면에서 확인하세요.", protoBuyNote:"프로토타입에서는 아래 전환으로 결제 완료로 바꿔 주세요(제품판에서는 스토어 결제)", protoRestoreNote:"프로토타입에서는 복원할 수 없습니다(제품판에서는 스토어에서 복원)", lockOverlay:"{price}에 해제", bannerCta:"탭하면 구매 안내({price}, 1회 구매)", ioSampleNote:"샘플 표시입니다. 구매하면 백업 파일을 만들고 가져올 수 있습니다", protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", setsLockedNote:"세트 생성·편집은 유료 기능입니다. 무료 보기에서는 세트 선택만 가능합니다.", lockedToast:"유료 기능입니다", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
     setSwitch:"세트 전환", setsEdit:"세트 편집",
     cards:"카드", settings:"설정", rotateTitle:"화면 회전",
     prevGame:"이전 게임", nextGame:"다음 게임",
@@ -1926,11 +1909,9 @@ const I18N = {
     rotCw:"가로 (오른쪽 회전)", rotCcw:"가로 (왼쪽 회전)", rotPortrait:"세로",
     rotationNote:"편집 화면이 열려 있는 동안에는 키보드에 맞춰 세로 표시로 바뀝니다. 닫으면 원래 방향으로 돌아갑니다.",
     countHeading:"카운터", handMinus:"핸드 −1", resetCount:"카운터 초기화",
-    ioHeading:"설정 내보내기 / 가져오기",
-    ioDesc:"세트·카드·화면 설정을 텍스트로 바꿉니다. 복사해서 다른 기기의 설정 화면에 붙여넣으면 옮길 수 있습니다. 로고 이미지는 포함되지 않습니다(가져와도 현재 로고는 그대로 남습니다).",
-    exportAria:"내보낸 설정 텍스트", copyExport:"설정 텍스트 복사",
-    importPlaceholder:"다른 기기에서 내보낸 설정 텍스트를 여기에 붙여넣기",
-    importAria:"가져올 설정 텍스트", importBtn:"붙여넣은 설정 가져오기",
+    ioHeading:"설정 백업",
+    ioDesc:"세트·카드·화면 설정·로고를 파일에 저장합니다. 공유·저장한 파일을 다른 기기에서 가져오면 옮길 수 있습니다.",
+    backupShare:"백업 공유·저장", backupImport:"파일에서 가져오기", backupFileAria:"가져올 백업 파일", backupOverwrite:"이 내용으로 덮어쓰기", backupOverwriteNote:"현재 설정은 덮어씌워집니다.", backupLogoYes:"로고 있음", backupLogoNo:"로고 없음", backupDateUnknown:"알 수 없음", backupSaved:"백업을 만들었습니다", backupFailed:"백업을 만들 수 없습니다", errLogo:"로고 이미지 형식 또는 크기가 올바르지 않습니다.",
     logoSub:"드래그로 이동, 핀치로 확대·축소. 모양을 골라 미리보기",
     cropHint:"드래그로 이동 / 핀치·스크롤로 확대·축소", cropZoomAria:"확대·축소",
     cropSave:"이 위치로 저장", cancel:"취소",
@@ -1955,27 +1936,23 @@ const I18N = {
     wakeNoteOff:"이 환경은 Wake Lock을 지원하지 않아 화면이 자동으로 꺼질 수 있습니다.",
     targetHandsSet:"게임당 {n}핸드로 설정했습니다", targetHandsOff:"핸드 수 기준을 껐습니다",
     rotationChanged:"화면 회전을 변경했습니다", handCountToast:"핸드 수 {n}",
-    countReset:"카운터를 초기화했습니다", exportChars:"{n}자",
-    cardLimitReached:"카드는 최대 {n}개까지입니다", setLimitReached:"세트는 최대 {n}개까지입니다", setItemsLimitReached:"한 세트에는 최대 {n}개까지 넣을 수 있습니다", errTooLarge:"설정 텍스트가 너무 큽니다(최대 {n}자). 다시 내보내 주세요.",
-    errEmpty:"텍스트가 비어 있습니다. 내보낸 설정 텍스트를 붙여넣으세요.",
-    errUnreadable:"텍스트를 읽을 수 없습니다. 전체가 복사됐는지 확인하세요(중간에 잘렸을 수 있습니다).",
-    errFormat:"설정 텍스트 형식이 아닙니다.",
-    errNotApp:"이 앱의 설정 텍스트가 아닙니다.",
-    errNewer:"새로운 형식의 설정 텍스트입니다. 먼저 이 페이지를 새로고침해 최신 버전으로 만드세요.",
-    errBroken:"설정 내용이 손상됐습니다(세트나 카드를 찾을 수 없음). 다시 내보내세요.",
-    copied:"설정 텍스트를 복사했습니다", copyLongPress:"선택했습니다. 길게 눌러 복사하세요",
-    importSummary:"세트 {sets}개·카드 {cards}개",
-    confirmImport:"{summary} 설정을 가져올까요?\n현재 설정은 덮어씌워집니다(로고는 그대로 남습니다).",
-    imported:"설정을 가져왔습니다",
+    countReset:"카운터를 초기화했습니다", cardLimitReached:"카드는 최대 {n}개까지입니다", setLimitReached:"세트는 최대 {n}개까지입니다", setItemsLimitReached:"한 세트에는 최대 {n}개까지 넣을 수 있습니다", errTooLarge:"백업 파일이 너무 큽니다(최대 {n}).",
+    errUnreadable:"백업 파일을 읽을 수 없습니다.",
+    errFormat:"백업 파일 형식이 아닙니다.",
+    errNotApp:"이 앱의 백업 파일이 아닙니다.",
+    errNewer:"새로운 형식의 백업입니다. 먼저 이 페이지를 새로고침해 최신 버전으로 만드세요.",
+    errBroken:"백업 내용이 손상됐습니다(세트나 카드를 찾을 수 없음).",
+    importSummary:"세트 {sets}개·카드 {cards}개·{logo}·내보낸 날짜: {date}",
+    imported:"백업을 가져왔습니다",
     logoShapeChanged:"로고 모양을 변경했습니다", confirmDeleteLogo:"로고를 삭제할까요?",
     deletedLogo:"로고를 삭제했습니다", imageLoadFailed:"이미지를 불러올 수 없습니다.",
     logoSaved:"로고를 저장했습니다", emptySetCard:"이 세트에 게임을 추가하세요"
   },
   zh: {
     title:"混合游戏卡", displayHeading:"显示模式（长时间显示对策）", modeNormal:"正常", modeNight:"夜间（减光）", modeNormalOn:"已切换为正常显示", modeNightOn:"已切换为夜间减光显示", autoDimHeading:"自动减光（无操作变暗，点按恢复）", autoDimOff:"关", autoDimUnit:"分钟", autoDimSet:"{n}分钟后自动减光", autoDimOffToast:"已关闭自动减光", wakeToggleHeading:"常亮", wakeOnBtn:"开", wakeOffBtn:"关", wakeOnToast:"常亮已开启", wakeOffToast:"常亮已关闭", wakeOffState:"常亮关闭", pixelShiftNote:"为防止烧屏，显示位置每隔几分钟自动移动数像素。",
-    themeHeading:"设计", themeModern:"现代奢华", themeClassic:"经典铭牌", themeFelt:"台呢赌场风", themeChanged:"已更改设计", ioLockedNote:"导出 / 导入设置是付费功能。付费后可用（原型中可用上方开关解锁）。",
+    themeHeading:"设计", themeModern:"现代奢华", themeClassic:"经典铭牌", themeFelt:"台呢赌场风", themeChanged:"已更改设计", ioLockedNote:"设置备份 / 恢复是付费功能。付费后可用（原型中可用上方开关解锁）。",
     voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声", voiceStartNote:"启动时始终关闭。用主画面上的扬声器按钮开启，即可启用声音并播放示例。",
-    paywallTitle:"付费功能介绍", paywallOnce:"一次购买", paywallSub:"一次购买即可使用以下全部功能。", featSets:"编辑组合与创建自定义组合（也可排序、复制）", featCards:"追加卡片设置（创建与编辑卡片）", featLogo:"显示店家 / 俱乐部标志", featIo:"导出 / 导入设置（在设备间迁移）", buyBtn:"{price} 购买", purchasedBtn:"✓ 已购买", restoreBtn:"恢复购买", paywallPriceNote:"所示价格仅供参考，正式价格以商店购买页面为准。", protoBuyNote:"原型中请用下方开关切换为已付费（正式版为商店付费）", protoRestoreNote:"原型中无法恢复（正式版从商店恢复）", lockOverlay:"{price} 解锁", bannerCta:"点按查看购买介绍（{price}，一次购买）", ioSampleNote:"仅为示例，购买后会显示真实的设置文本", protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", setsLockedNote:"创建/编辑组合为付费功能。免费视图仅可选择组合。", lockedToast:"付费功能", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
+    paywallTitle:"付费功能介绍", paywallOnce:"一次购买", paywallSub:"一次购买即可使用以下全部功能。", featSets:"编辑组合与创建自定义组合（也可排序、复制）", featCards:"追加卡片设置（创建与编辑卡片）", featLogo:"显示店家 / 俱乐部标志", featIo:"设置备份（文件迁移，含标志）", buyBtn:"{price} 购买", purchasedBtn:"✓ 已购买", restoreBtn:"恢复购买", paywallPriceNote:"所示价格仅供参考，正式价格以商店购买页面为准。", protoBuyNote:"原型中请用下方开关切换为已付费（正式版为商店付费）", protoRestoreNote:"原型中无法恢复（正式版从商店恢复）", lockOverlay:"{price} 解锁", bannerCta:"点按查看购买介绍（{price}，一次购买）", ioSampleNote:"仅为示例，购买后可创建和导入备份文件", protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", setsLockedNote:"创建/编辑组合为付费功能。免费视图仅可选择组合。", lockedToast:"付费功能", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
     setSwitch:"切换组合", setsEdit:"编辑组合",
     cards:"卡片", settings:"设置", rotateTitle:"旋转显示",
     prevGame:"上一局游戏", nextGame:"下一局游戏",
@@ -1992,11 +1969,9 @@ const I18N = {
     rotCw:"横向（向右旋转）", rotCcw:"横向（向左旋转）", rotPortrait:"竖向",
     rotationNote:"编辑画面打开期间，显示会切换为竖向以配合键盘。关闭后恢复原来的方向。",
     countHeading:"计数", handMinus:"手数 −1", resetCount:"重置计数",
-    ioHeading:"导出 / 导入设置",
-    ioDesc:"将组合、卡片和显示设置转换为文本。复制后粘贴到其他设备的设置画面即可迁移。标志图片不在迁移范围内（导入后当前标志保持不变）。",
-    exportAria:"导出的设置文本", copyExport:"复制设置文本",
-    importPlaceholder:"将其他设备导出的设置文本粘贴到这里",
-    importAria:"要导入的设置文本", importBtn:"导入粘贴的设置",
+    ioHeading:"设置备份",
+    ioDesc:"将组合、卡片、显示设置和标志保存为文件。分享或保存后，在其他设备导入该文件即可迁移。",
+    backupShare:"分享 / 保存备份", backupImport:"从文件导入", backupFileAria:"要导入的备份文件", backupOverwrite:"用此内容覆盖", backupOverwriteNote:"当前设置将被覆盖。", backupLogoYes:"含标志", backupLogoNo:"无标志", backupDateUnknown:"未知", backupSaved:"已创建备份", backupFailed:"无法创建备份", errLogo:"标志图片格式或大小无效。",
     logoSub:"拖动移动，双指缩放。选择形状预览",
     cropHint:"拖动移动 / 双指或滚动缩放", cropZoomAria:"缩放",
     cropSave:"按此位置保存", cancel:"取消",
@@ -2021,18 +1996,14 @@ const I18N = {
     wakeNoteOff:"此环境不支持 Wake Lock（屏幕常亮），屏幕可能会自动熄灭。",
     targetHandsSet:"已设为每局 {n} 手", targetHandsOff:"已关闭手数参考",
     rotationChanged:"已更改显示旋转", handCountToast:"手数 {n}",
-    countReset:"已重置计数", exportChars:"{n}个字符",
-    cardLimitReached:"卡片最多{n}个", setLimitReached:"组合最多{n}个", setItemsLimitReached:"一个组合最多可包含{n}个游戏", errTooLarge:"设置文本过大（最多{n}个字符）。请重新导出。",
-    errEmpty:"文本为空。请粘贴导出的设置文本。",
-    errUnreadable:"无法读取文本。请确认已完整复制（可能中途被截断）。",
-    errFormat:"设置文本格式不正确。",
-    errNotApp:"这不是本应用的设置文本。",
-    errNewer:"这是新格式的设置文本。请先刷新此页面更新到最新版。",
-    errBroken:"设置内容已损坏（找不到组合或卡片）。请重新导出。",
-    copied:"已复制设置文本", copyLongPress:"已选中，请长按复制",
-    importSummary:"组合{sets}个・卡片{cards}个",
-    confirmImport:"要导入包含{summary}的设置吗？\n当前设置将被覆盖（标志保持不变）。",
-    imported:"已导入设置",
+    countReset:"已重置计数", cardLimitReached:"卡片最多{n}个", setLimitReached:"组合最多{n}个", setItemsLimitReached:"一个组合最多可包含{n}个游戏", errTooLarge:"备份文件过大（最多{n}）。",
+    errUnreadable:"无法读取备份文件。",
+    errFormat:"备份文件格式不正确。",
+    errNotApp:"这不是本应用的备份文件。",
+    errNewer:"这是新格式的备份。请先刷新此页面更新到最新版。",
+    errBroken:"备份内容已损坏（找不到组合或卡片）。",
+    importSummary:"组合{sets}个・卡片{cards}个・{logo}・导出日期：{date}",
+    imported:"已导入备份",
     logoShapeChanged:"已更改标志形状", confirmDeleteLogo:"要删除标志吗？",
     deletedLogo:"已删除标志", imageLoadFailed:"无法加载图片。",
     logoSaved:"已保存标志", emptySetCard:"请为此组合添加游戏"
@@ -2908,7 +2879,7 @@ document.querySelectorAll(".sheet .panel").forEach(panel => {
   let dragY = null, startTop = 0, moved = false;
   panel.addEventListener("pointerdown", e => {
     if (!rotated) return;
-    if (e.target.closest("input,select,textarea,.handle,#cropBox")) return;
+    if (e.target.closest("input,select,.handle,#cropBox")) return;
     dragY = e.clientY; dragX0 = e.clientX; startTop = panel.scrollTop; moved = false;
   });
   let dragX0 = 0;
@@ -3364,12 +3335,21 @@ function renderSettings(){
     b.innerHTML = paidLabel(bannerText(ban === "ioLockBanner" ? "ioLockedNote" : "lockedNote"));
     b.classList.toggle("show", !isPaid());
   });
-  /* Export/import is a paid feature: while free the controls are
-     disabled outright and no settings text is generated or kept. */
-  ["exportText","copyExportBtn","importText","importBtn"].forEach(id => {
+  /* Backup / restore is a paid feature: while free the controls are
+     disabled outright and no backup file is generated or kept. The
+     section stays visible as a locked preview with a purchase CTA. */
+  ["backupShareBtn","backupImportBtn","backupFileInput",
+   "backupOverwriteBtn","backupCancelBtn"].forEach(id => {
     $(id).disabled = !isPaid();
   });
-  if (!isPaid()) { $("importText").value = ""; $("importError").style.display = "none"; }
+  $("backupNote").textContent = isPaid() ? "" : t("ioSampleNote");
+  if (!isPaid()) {
+    clearPendingBackup();
+    $("backupError").style.display = "none";
+    $("backupError").textContent = "";
+  } else {
+    renderBackupSummary();
+  }
   document.querySelectorAll("[data-theme-choice]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-theme-choice") === S.theme));
   document.querySelectorAll("[data-mode]").forEach(b =>
@@ -3381,7 +3361,6 @@ function renderSettings(){
   document.querySelectorAll("[data-wake]").forEach(b =>
     b.classList.toggle("sel", (b.getAttribute("data-wake") === "on") === S.wakeOn));
   $("targetHandsInput").value = S.targetHands;
-  updateExportText();
   document.querySelectorAll("[data-rot]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-rot") === S.rotation));
   renderLogoSettings();
@@ -3434,113 +3413,204 @@ $("resetCountBtn").addEventListener("click", () => {
   toast(t("countReset"));
 });
 
-/* ===== Settings export / import (text transfer between devices) =====
-   Format: "MGC1:" + base64url(UTF-8 JSON {app, version, exportedAt, state}).
-   The logo image is NOT included; importing keeps the current logo. */
-const EXPORT_PREFIX = "MGC1:";
-const EXPORT_VERSION = 1;
-function b64urlEncode(str){
-  return btoa(unescape(encodeURIComponent(str)))
-    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+/* ===== Settings backup / restore (file transfer between devices) =====
+   Format: a JSON file {app, version, exportedAt, state}, named
+   mix-game-card-backup-YYYY-MM-DD.json. The logo is included;
+   the entitlement is not, so importing never unlocks paid features. */
+const BACKUP_VERSION = 1;
+let pendingBackup = null; // {state, exportedAt} awaiting overwrite confirm
+function clearPendingBackup(){
+  pendingBackup = null;
+  const box = $("backupSummary");
+  if (box) box.hidden = true;
+  const text = $("backupSummaryText");
+  if (text) text.textContent = "";
 }
-function b64urlDecode(str){
-  let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
-  while (b64.length % 4) b64 += "=";
-  return decodeURIComponent(escape(atob(b64)));
+function renderBackupSummary(){
+  const box = $("backupSummary");
+  if (!pendingBackup) { box.hidden = true; return; }
+  const state = pendingBackup.state;
+  const d = pendingBackup.exportedAt ? new Date(pendingBackup.exportedAt) : null;
+  const date = d && isFinite(d.getTime())
+    ? d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+      "-" + String(d.getDate()).padStart(2, "0")
+    : t("backupDateUnknown");
+  $("backupSummaryText").textContent = t("importSummary", {
+    sets: state.sets.length, cards: state.cards.length,
+    logo: t(state.logo ? "backupLogoYes" : "backupLogoNo"), date
+  });
+  box.hidden = false;
 }
-function exportSettingsText(){
+function showBackupError(msg){
+  const errBox = $("backupError");
+  errBox.textContent = msg;
+  errBox.style.display = "block";
+}
+function hideBackupError(){
+  const errBox = $("backupError");
+  errBox.style.display = "none";
+  errBox.textContent = "";
+}
+function backupFileName(now){
+  const d = now || new Date();
+  return "mix-game-card-backup-" + d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0") + ".json";
+}
+function createBackupFile(){
   const state = JSON.parse(JSON.stringify(S));
-  delete state.logo; // logo image stays on this device only
-  delete state.paid; // entitlement never travels with settings text
+  delete state.paid; // entitlement never travels with a backup
   delete state.handCount; // progress is not settings; import starts at hand 1
   delete state.voiceOn; // voice is session-only; every launch starts OFF
-  return EXPORT_PREFIX + b64urlEncode(JSON.stringify({
-    app: "mix-game-card", version: EXPORT_VERSION,
+  const json = JSON.stringify({
+    app: "mix-game-card", version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(), state
-  }));
+  });
+  const name = backupFileName();
+  try {
+    return new File([json], name, {type: "application/json"});
+  } catch(e) {
+    const blob = new Blob([json], {type: "application/json"});
+    blob.name = name;
+    return blob;
+  }
 }
-function updateExportText(){
-  if (!isPaid()) {
-    /* Preview only: a dummy sample, never the real settings text,
-       so export cannot be bypassed while free. */
-    $("exportText").value = "MGC1:eyJhcHAiOiJtaXgtZ2FtZS1jYXJkIiwidmVyc2lvbiI6MSwic3RhdGUiOnsic2V0cyI6W119fQ";
-    $("exportNote").textContent = t("ioSampleNote");
+function downloadBackupFile(file){
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = file.name || backupFileName();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+$("backupShareBtn").addEventListener("click", async () => {
+  if (!isPaid()) { showPaywall(); return; }
+  hideBackupError();
+  let file;
+  try {
+    file = createBackupFile();
+  } catch(e) {
+    showBackupError(t("backupFailed"));
     return;
   }
-  const text = exportSettingsText();
-  $("exportText").value = text;
-  $("exportNote").textContent = t("exportChars", {n:text.length.toLocaleString()});
-}
-function parseSettingsText(raw){
-  /* Reject oversized text before any decoding/parsing: a legitimate
-     export at the size limits is far below this cap. */
-  if (String(raw || "").length > MAX_IMPORT_CHARS)
-    throw new Error(t("errTooLarge", {n:MAX_IMPORT_CHARS.toLocaleString()}));
-  const text = String(raw || "").replace(/\s+/g, "");
-  if (!text) throw new Error(t("errEmpty"));
-  let obj = null;
   try {
-    if (text.indexOf(EXPORT_PREFIX) === 0)
-      obj = JSON.parse(b64urlDecode(text.slice(EXPORT_PREFIX.length)));
-    else if (text.charAt(0) === "{")
-      obj = JSON.parse(text); // raw JSON also accepted
-    else
-      obj = JSON.parse(b64urlDecode(text));
-  } catch(e){
-    throw new Error(t("errUnreadable"));
-  }
-  if (!obj || typeof obj !== "object")
-    throw new Error(t("errFormat"));
-  let stateRaw = obj;
-  if (obj.app || obj.state) {
-    if (obj.app !== "mix-game-card" || !obj.state)
-      throw new Error(t("errNotApp"));
-    if (typeof obj.version === "number" && obj.version > EXPORT_VERSION)
-      throw new Error(t("errNewer"));
-    stateRaw = obj.state;
-  }
-  const state = normalizeState(JSON.parse(JSON.stringify(stateRaw)));
-  if (!state)
-    throw new Error(t("errBroken"));
-  return state;
-}
-$("copyExportBtn").addEventListener("click", async () => {
-  if (!isPaid()) { showPaywall(); return; }
-  updateExportText();
-  const box = $("exportText");
-  try {
-    await navigator.clipboard.writeText(box.value);
-    toast(t("copied"));
-  } catch(e){
-    box.focus(); box.select();
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch(e2){}
-    toast(ok ? t("copied") : t("copyLongPress"));
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      await navigator.share({files: [file], title: t("ioHeading")});
+    } else {
+      downloadBackupFile(file);
+    }
+    toast(t("backupSaved"));
+  } catch(e) {
+    if (e && e.name === "AbortError") return; // user closed the share sheet
+    /* Sharing failed for another reason: fall back to a download so
+       the backup is not lost. */
+    try {
+      downloadBackupFile(file);
+      toast(t("backupSaved"));
+    } catch(e2) {
+      showBackupError(t("backupFailed"));
+    }
   }
 });
-$("importBtn").addEventListener("click", () => {
-  if (!isPaid()) { showPaywall(); return; }
-  const errBox = $("importError");
-  errBox.style.display = "none"; errBox.textContent = "";
-  let state;
+function validateBackupLogo(stateRaw){
+  if (!stateRaw || stateRaw.logo == null) return;
+  const logo = stateRaw.logo;
+  /* Same bounds normalizeState enforces, but reported as an error
+     here instead of silently dropping the logo: a backup whose logo
+     is malformed or oversized is not imported at all. */
+  if (!logo || typeof logo !== "object" || Array.isArray(logo) ||
+      typeof logo.src !== "string" || logo.src.length > 900000 ||
+      !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(logo.src) ||
+      (logo.shape !== undefined && logo.shape !== "square" &&
+       !LOGO_SHAPES[logo.shape]) ||
+      (logo.ver !== undefined &&
+       (typeof logo.ver !== "number" || !isFinite(logo.ver))))
+    throw new Error(t("errLogo"));
+}
+function parseBackupJson(text){
+  let obj = null;
   try {
-    state = parseSettingsText($("importText").value);
-  } catch(e){
-    errBox.textContent = e.message;
-    errBox.style.display = "block";
+    obj = JSON.parse(text);
+  } catch(e) {
+    throw new Error(t("errUnreadable"));
+  }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj))
+    throw new Error(t("errFormat"));
+  if (obj.app !== "mix-game-card" || !obj.state ||
+      typeof obj.state !== "object" || Array.isArray(obj.state))
+    throw new Error(t("errNotApp"));
+  if (typeof obj.version !== "number" || !isFinite(obj.version))
+    throw new Error(t("errFormat"));
+  if (obj.version > BACKUP_VERSION)
+    throw new Error(t("errNewer"));
+  const stateRaw = JSON.parse(JSON.stringify(obj.state));
+  validateBackupLogo(stateRaw);
+  delete stateRaw.paid; // importing must not unlock paid features
+  /* normalizeState drops unknown fields and applies the
+     300 cards / 30 sets / 100 items caps. */
+  const state = normalizeState(stateRaw);
+  if (!state)
+    throw new Error(t("errBroken"));
+  return {
+    state,
+    exportedAt: typeof obj.exportedAt === "string" ? obj.exportedAt : null
+  };
+}
+function readBackupFile(file){
+  if (file.text) return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(reader.error || new Error("read failed"));
+    reader.readAsText(file);
+  });
+}
+$("backupImportBtn").addEventListener("click", () => {
+  if (!isPaid()) { showPaywall(); return; }
+  $("backupFileInput").click();
+});
+$("backupFileInput").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = ""; // allow re-selecting the same file later
+  if (!file) return;
+  if (!isPaid()) { showPaywall(); return; }
+  hideBackupError();
+  clearPendingBackup();
+  /* Reject oversized files before reading them: a legitimate backup
+     at the size limits (logo included) is far below this cap. */
+  if (file.size > MAX_IMPORT_FILE_BYTES) {
+    showBackupError(t("errTooLarge", {n: "2MB"}));
     return; // current settings untouched
   }
-  const summary = t("importSummary", {sets:state.sets.length, cards:state.cards.length});
-  if (!confirm(t("confirmImport", {summary})))
-    return;
-  state.logo = S.logo; // logo is not part of the transfer; keep this device's
+  try {
+    pendingBackup = parseBackupJson(await readBackupFile(file));
+  } catch(err) {
+    clearPendingBackup();
+    showBackupError(err && err.message ? err.message : t("errUnreadable"));
+    return; // current settings untouched
+  }
+  /* Show what is in the file first; overwriting takes a second,
+     explicit tap on the summary's overwrite button. */
+  renderBackupSummary();
+});
+$("backupCancelBtn").addEventListener("click", () => {
+  clearPendingBackup();
+  hideBackupError();
+});
+$("backupOverwriteBtn").addEventListener("click", () => {
+  if (!isPaid()) { showPaywall(); return; }
+  if (!pendingBackup) return;
+  const state = pendingBackup.state;
   state.paid = S.paid; // importing must not unlock paid features
+  clearPendingBackup();
+  hideBackupError();
   S = state;
   clampIndex(); resetHandCount();
   editingSetId = null; editingCardId = null;
   clampIndex(); save(); applyLanguage(); applyTheme(); applyDisplayMode(); applyLayout(); renderAll();
   renderSetList(); renderSetEditor(); renderCardList(); renderCardEditor(); renderSettings();
-  $("importText").value = "";
   toast(t("imported"));
 });
 
@@ -3793,7 +3863,7 @@ function applyDisplayMode(){
 }
 /* Graphic theme: modern (matte black) / classic (printed plate) /
    felt (casino felt). Free to switch in the prototype; saved in state,
-   so export/import carries it. Night dim overlays any theme. */
+   so a backup carries it. Night dim overlays any theme. */
 function applyTheme(){
   document.body.setAttribute("data-theme", S.theme || "modern");
 }
