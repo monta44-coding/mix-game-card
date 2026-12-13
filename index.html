@@ -308,7 +308,7 @@
   .lock-banner { display:none; border:1px solid rgba(120,90,40,.65); border-radius:9px; padding:10px 12px;
     margin-bottom:12px; background:linear-gradient(180deg,#fffaf0,#f0e2c2); font-size:14px; }
   .lock-banner.show { display:block; }
-  .lockable.locked { opacity:.45; pointer-events:none; filter:saturate(.6); }
+  /* .lockable.locked presentation lives in the paywall block below */
   .paid-badge { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.08em;
     border:1px solid rgba(120,90,40,.7); border-radius:999px; padding:1px 8px; margin-left:8px;
     color:#7d5f22; background:rgba(217,185,106,.35); vertical-align:2px; }
@@ -844,18 +844,34 @@ body[data-theme="classic"] .paywall-features li::before{color:#7d5f22;border-col
 .paywall-cta-note{font-size:12px;opacity:.7}
 .lock-banner{cursor:pointer}
 .lock-banner::after{content:" ›";font-weight:900;opacity:.8}
-.locked-preview-wrap{position:relative}
-.locked-preview-inner{opacity:.58;filter:saturate(.65)}
+/* Locked previews must read clearly: no filter/opacity tricks
+   (iOS drops painting of large filtered areas, leaving a blank).
+   Contents stay at full strength inside a dashed frame; the lock
+   chip sits in the top-right corner, out of the way. */
+.locked-preview-wrap{position:relative;border:1px dashed rgba(201,162,79,.65);
+  border-radius:10px;padding:4px 14px 14px;margin-top:10px}
+.locked-preview-inner{opacity:.92}
+.locked-preview-inner h3{margin:10px 0 6px;padding-right:180px}
+.lockable.locked h3{padding-right:180px}
+.locked-preview-inner .row{padding:5px 10px;margin-bottom:5px}
+.locked-preview-inner .check-row{margin-top:8px}
+.locked-preview-inner .actions{margin-top:10px}
+.locked-preview-inner .swatch{width:26px;height:26px}
 .lockable{position:relative}
-.lockable.locked{opacity:1;pointer-events:auto;filter:none}
-.lockable.locked>*:not(.lock-overlay){opacity:.58;filter:saturate(.65)}
-.lock-overlay{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
-  background:transparent;border:none;width:100%;padding:12px;cursor:pointer;touch-action:pan-y}
+.lockable.locked{opacity:1;pointer-events:auto;filter:none;
+  border:1px dashed rgba(201,162,79,.65);border-radius:10px;padding:2px 14px 14px;margin-top:10px}
+.lockable.locked>*:not(.lock-overlay){opacity:.92}
+.lockable.locked textarea{height:52px}
+.sheet .locked-preview-inner input:disabled,.sheet .locked-preview-inner select:disabled,
+.sheet .locked-preview-inner button:disabled,.sheet .lockable.locked textarea:disabled,
+.sheet .lockable.locked button:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.lock-overlay{position:absolute;inset:0;z-index:5;display:none;align-items:flex-start;justify-content:flex-end;
+  background:transparent;border:none;width:100%;padding:8px;cursor:pointer;touch-action:pan-y}
 .lock-overlay.show{display:flex}
-.lock-chip{display:inline-flex;align-items:center;gap:8px;max-width:92%;
+.lock-chip{position:sticky;top:8px;display:inline-flex;align-items:center;gap:8px;max-width:92%;
   background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);border:1px solid #7d5f22;color:#3d2c0d;
-  border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:700;letter-spacing:.03em;
-  box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,246,214,.9);text-align:center}
+  border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;letter-spacing:.03em;
+  box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,246,214,.9);text-align:center}
 </style>
 </head>
 <body>
@@ -1063,7 +1079,7 @@ body[data-theme="classic"] .paywall-features li::before{color:#7d5f22;border-col
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 23;
+const APP_VERSION = 24;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2917,7 +2933,7 @@ function renderSetEditor(){
 /* Free view: the set editor stays visible as a locked preview
    (sample contents from the current set), never a blank area. */
 function renderSetEditorPreview(box){
-  const items = setVisibleItems(currentSet()).slice(0, 4);
+  const items = setVisibleItems(currentSet()).slice(0, 3);
   box.innerHTML = '<div class="locked-preview-wrap"><div class="locked-preview-inner">' +
     "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
     '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
