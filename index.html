@@ -872,6 +872,18 @@ body[data-theme="classic"] .paywall-features li::before{color:#7d5f22;border-col
   background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);border:1px solid #7d5f22;color:#3d2c0d;
   border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;letter-spacing:.03em;
   box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,246,214,.9);text-align:center}
+
+/* Paid vs display-lock icons must not be confused: paid features use
+   a gold padlock (dark on gold buttons); display lock uses a
+   screen-and-pin mark in the plain UI colour. */
+.paid-ico{width:1.05em;height:1.05em;flex:0 0 auto;vertical-align:-.14em;color:#c9a24f}
+#buyBtn .paid-ico,.paywall-cta-btn .paid-ico,.lock-chip .paid-ico{color:#3d2c0d}
+body[data-theme="classic"] .paid-ico{color:#8a6420}
+body[data-theme="classic"] #buyBtn .paid-ico,body[data-theme="classic"] .paywall-cta-btn .paid-ico,body[data-theme="classic"] .lock-chip .paid-ico{color:#3d2c0d}
+.lock-banner .paid-ico{margin-right:7px}
+.mini-btn .paid-ico,.tb-btn .paid-ico{margin-left:5px}
+#lockBtn .pin-ico{width:19px;height:19px;display:block}
+body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -886,7 +898,7 @@ body[data-theme="classic"] .paywall-features li::before{color:#7d5f22;border-col
     <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
     <button class="tb-btn off" id="voiceBtn" type="button" aria-pressed="false" aria-label="音声アナウンス" title="音声アナウンス"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
     <button class="tb-btn" id="rotateBtn" title="表示回転" data-i18n-title="rotateTitle">⟳</button>
-    <button class="tb-btn" id="lockBtn" type="button" title="表示ロック" aria-label="表示ロック"><span aria-hidden="true">🔒</span><span id="lockBtnLabel" hidden></span></button>
+    <button class="tb-btn" id="lockBtn" type="button" title="表示ロック" aria-label="表示ロック"><svg class="pin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5l.8 6.2L18 12.5H6l2.7-3.3z"/><path d="M12 12.5V21"/></svg><span id="lockBtnLabel" hidden></span></button>
     <button class="tb-btn" id="settingsBtn" data-i18n="settings">設定</button>
   </div>
   <button class="nav-arrow" id="prevBtn" aria-label="前のゲーム" data-i18n-aria="prevGame">‹</button>
@@ -933,7 +945,7 @@ body[data-theme="classic"] .paywall-features li::before{color:#7d5f22;border-col
          the store shows the official price. -->
     <div class="paywall-box" id="paywallBox">
       <div class="paywall-head">
-        <div class="paywall-title" data-i18n="paywallTitle">有料機能のご案内</div>
+        <div class="paywall-title"><span data-i18n="paywallTitle">有料機能のご案内</span></div>
         <div class="paywall-price"><span id="paywallPrice">¥500</span><small data-i18n="paywallOnce">買い切り</small></div>
       </div>
       <p class="paywall-sub" data-i18n="paywallSub">一度の購入で、以下すべてが使えるようになります。</p>
@@ -944,7 +956,7 @@ body[data-theme="classic"] .paywall-features li::before{color:#7d5f22;border-col
         <li data-i18n="featIo">設定の書き出し／取り込み（端末間の移行）</li>
       </ul>
       <div class="paywall-actions">
-        <button class="mini-btn" id="buyBtn" type="button">🔒 ¥500 で購入</button>
+        <button class="mini-btn" id="buyBtn" type="button">¥500 で購入</button>
         <button class="mini-btn" id="restoreBtn" type="button" data-i18n="restoreBtn">購入を復元</button>
       </div>
       <p class="paywall-note" data-i18n="paywallPriceNote">表示価格は目安です。正式な価格はストアの購入画面でご確認ください。</p>
@@ -1079,7 +1091,7 @@ body[data-theme="classic"] .paywall-features li::before{color:#7d5f22;border-col
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 24;
+const APP_VERSION = 25;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1484,9 +1496,9 @@ const $ = id => document.getElementById(id);
 const I18N = {
   ja: {
     title:"ミックスゲーム カード", displayHeading:"表示モード（長時間表示対策）", modeNormal:"通常", modeNight:"夜間（減光）", modeNormalOn:"通常表示にしました", modeNightOn:"夜間（減光）表示にしました", autoDimHeading:"自動減光（無操作で暗く、タップで復帰）", autoDimOff:"オフ", autoDimUnit:"分", autoDimSet:"{n}分で自動減光します", autoDimOffToast:"自動減光をオフにしました", wakeToggleHeading:"常時点灯", wakeOnBtn:"オン", wakeOffBtn:"オフ", wakeOnToast:"常時点灯をオンにしました", wakeOffToast:"常時点灯をオフにしました", wakeOffState:"常時点灯 オフ", pixelShiftNote:"焼き付き対策として、表示位置を数分ごとに数ピクセル自動でずらします。",
-    themeHeading:"デザイン", themeModern:"モダン・ラグジュアリー", themeClassic:"クラシック・プレート", themeFelt:"フェルト＆カジノ", themeChanged:"デザインを変更しました", ioLockedNote:"🔒 設定の書き出し／取り込みは有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。",
+    themeHeading:"デザイン", themeModern:"モダン・ラグジュアリー", themeClassic:"クラシック・プレート", themeFelt:"フェルト＆カジノ", themeChanged:"デザインを変更しました", ioLockedNote:"設定の書き出し／取り込みは有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。",
     voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました", voiceStartNote:"起動時は常にオフです。メイン画面のスピーカーボタンでオンにすると音声が有効になり、サンプルが流れます。",
-    paywallTitle:"有料機能のご案内", paywallOnce:"買い切り", paywallSub:"一度の購入で、以下すべてが使えるようになります。", featSets:"セット編集・カスタムセット作成（順番変更・複製も）", featCards:"追加カード設定（カードの作成・編集）", featLogo:"店・クラブのロゴ表示", featIo:"設定の書き出し／取り込み（端末間の移行）", buyBtn:"🔒 {price} で購入", purchasedBtn:"✓ 購入済み", restoreBtn:"購入を復元", paywallPriceNote:"表示価格は目安です。正式な価格はストアの購入画面でご確認ください。", protoBuyNote:"プロトタイプでは下の切り替えで「課金済」にしてください（製品版ではストア課金になります）", protoRestoreNote:"プロトタイプでは復元できません（製品版ではストアから復元します）", lockOverlay:"🔒 {price} で解放", bannerCta:"タップで購入案内（{price}・買い切り）", ioSampleNote:"サンプル表示です。購入すると実際の設定テキストが表示されます", protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"🔒 有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"🔒 カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", setsLockedNote:"🔒 セットの作成・編集は有料機能です。無課金ではセットの選択のみできます。", lockedToast:"有料機能です", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
+    paywallTitle:"有料機能のご案内", paywallOnce:"買い切り", paywallSub:"一度の購入で、以下すべてが使えるようになります。", featSets:"セット編集・カスタムセット作成（順番変更・複製も）", featCards:"追加カード設定（カードの作成・編集）", featLogo:"店・クラブのロゴ表示", featIo:"設定の書き出し／取り込み（端末間の移行）", buyBtn:"{price} で購入", purchasedBtn:"✓ 購入済み", restoreBtn:"購入を復元", paywallPriceNote:"表示価格は目安です。正式な価格はストアの購入画面でご確認ください。", protoBuyNote:"プロトタイプでは下の切り替えで「課金済」にしてください（製品版ではストア課金になります）", protoRestoreNote:"プロトタイプでは復元できません（製品版ではストアから復元します）", lockOverlay:"{price} で解放", bannerCta:"タップで購入案内（{price}・買い切り）", ioSampleNote:"サンプル表示です。購入すると実際の設定テキストが表示されます", protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", setsLockedNote:"セットの作成・編集は有料機能です。無課金ではセットの選択のみできます。", lockedToast:"有料機能です", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
     setSwitch:"セット切替", setsEdit:"セット編集",
     cards:"カード", settings:"設定", rotateTitle:"表示回転",
     prevGame:"前のゲーム", nextGame:"次のゲーム",
@@ -1548,9 +1560,9 @@ const I18N = {
   },
   en: {
     title:"Mix Game Card", displayHeading:"Display mode (long sessions)", modeNormal:"Normal", modeNight:"Night (dim)", modeNormalOn:"Normal display", modeNightOn:"Night (dim) display", autoDimHeading:"Auto-dim (dims when idle, tap to wake)", autoDimOff:"Off", autoDimUnit:"min", autoDimSet:"Auto-dim after {n} min", autoDimOffToast:"Auto-dim off", wakeToggleHeading:"Keep screen on", wakeOnBtn:"On", wakeOffBtn:"Off", wakeOnToast:"Keep screen on: on", wakeOffToast:"Keep screen on: off", wakeOffState:"Screen lock allowed", pixelShiftNote:"To prevent burn-in, the display shifts by a few pixels every few minutes.",
-    themeHeading:"Design", themeModern:"Modern Luxury", themeClassic:"Classic Plate", themeFelt:"Felt & Casino", themeChanged:"Design changed", ioLockedNote:"🔒 Export / import settings is a paid feature. Purchase to unlock (in the prototype, use the switch above).",
+    themeHeading:"Design", themeModern:"Modern Luxury", themeClassic:"Classic Plate", themeFelt:"Felt & Casino", themeChanged:"Design changed", ioLockedNote:"Export / import settings is a paid feature. Purchase to unlock (in the prototype, use the switch above).",
     voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected", voiceStartNote:"Always off at startup. Turn it on with the speaker button on the main screen; that enables sound and plays a sample.",
-    paywallTitle:"Premium features", paywallOnce:"one-time", paywallSub:"One purchase unlocks everything below.", featSets:"Set editing & custom sets (reorder and duplicate too)", featCards:"Additional card settings (create & edit cards)", featLogo:"Shop / club logo display", featIo:"Export / import settings (move between devices)", buyBtn:"🔒 Buy for {price}", purchasedBtn:"✓ Purchased", restoreBtn:"Restore purchase", paywallPriceNote:"Shown price is a guide. The store purchase screen shows the official price.", protoBuyNote:"In the prototype, use the switch below to set Purchased (store billing in the product)", protoRestoreNote:"Restore is unavailable in the prototype (store restore in the product)", lockOverlay:"🔒 Unlock for {price}", bannerCta:"Tap for purchase info ({price}, one-time)", ioSampleNote:"Sample only. Your real settings text appears after purchase", protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"🔒 Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"🔒 Adding/editing cards is a paid feature. Free view shows the free games only.", setsLockedNote:"🔒 Creating/editing sets is a paid feature. Free view can only select sets.", lockedToast:"Paid feature", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
+    paywallTitle:"Premium features", paywallOnce:"one-time", paywallSub:"One purchase unlocks everything below.", featSets:"Set editing & custom sets (reorder and duplicate too)", featCards:"Additional card settings (create & edit cards)", featLogo:"Shop / club logo display", featIo:"Export / import settings (move between devices)", buyBtn:"Buy for {price}", purchasedBtn:"✓ Purchased", restoreBtn:"Restore purchase", paywallPriceNote:"Shown price is a guide. The store purchase screen shows the official price.", protoBuyNote:"In the prototype, use the switch below to set Purchased (store billing in the product)", protoRestoreNote:"Restore is unavailable in the prototype (store restore in the product)", lockOverlay:"Unlock for {price}", bannerCta:"Tap for purchase info ({price}, one-time)", ioSampleNote:"Sample only. Your real settings text appears after purchase", protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"Adding/editing cards is a paid feature. Free view shows the free games only.", setsLockedNote:"Creating/editing sets is a paid feature. Free view can only select sets.", lockedToast:"Paid feature", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
     setSwitch:"Switch set", setsEdit:"Edit Sets",
     cards:"Cards", settings:"Settings", rotateTitle:"Rotate display",
     prevGame:"Previous game", nextGame:"Next game",
@@ -1613,9 +1625,9 @@ const I18N = {
   },
   es: {
     title:"Tarjeta de Juegos Mixtos", displayHeading:"Modo de pantalla (sesiones largas)", modeNormal:"Normal", modeNight:"Noche (atenuado)", modeNormalOn:"Pantalla normal", modeNightOn:"Pantalla nocturna atenuada", autoDimHeading:"Atenuación automática (toca para despertar)", autoDimOff:"No", autoDimUnit:"min", autoDimSet:"Atenuar tras {n} min", autoDimOffToast:"Atenuación automática desactivada", wakeToggleHeading:"Mantener pantalla encendida", wakeOnBtn:"Sí", wakeOffBtn:"No", wakeOnToast:"Pantalla siempre encendida: sí", wakeOffToast:"Pantalla siempre encendida: no", wakeOffState:"Bloqueo permitido", pixelShiftNote:"Para evitar quemado de pantalla, la imagen se desplaza unos píxeles cada pocos minutos.",
-    themeHeading:"Diseño", themeModern:"Lujo moderno", themeClassic:"Placa clásica", themeFelt:"Fieltro y casino", themeChanged:"Diseño cambiado", ioLockedNote:"🔒 Exportar / importar ajustes es una función de pago. Compra para desbloquearla (en el prototipo, usa el interruptor de arriba).",
+    themeHeading:"Diseño", themeModern:"Lujo moderno", themeClassic:"Placa clásica", themeFelt:"Fieltro y casino", themeChanged:"Diseño cambiado", ioLockedNote:"Exportar / importar ajustes es una función de pago. Compra para desbloquearla (en el prototipo, usa el interruptor de arriba).",
     voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada", voiceStartNote:"Siempre desactivado al iniciar. Actívalo con el botón de altavoz de la pantalla principal; eso habilita el sonido y reproduce una muestra.",
-    paywallTitle:"Funciones premium", paywallOnce:"pago único", paywallSub:"Una compra desbloquea todo lo siguiente.", featSets:"Editar conjuntos y crear conjuntos personalizados (también reordenar y duplicar)", featCards:"Ajustes adicionales de cartas (crear y editar cartas)", featLogo:"Mostrar el logotipo de la tienda / club", featIo:"Exportar / importar ajustes (pasar entre dispositivos)", buyBtn:"🔒 Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"El precio mostrado es orientativo. El precio oficial aparece en la tienda.", protoBuyNote:"En el prototipo, usa el interruptor de abajo (pago de la tienda en el producto)", protoRestoreNote:"Restaurar no está disponible en el prototipo (restauración de la tienda en el producto)", lockOverlay:"🔒 Desbloquear por {price}", bannerCta:"Toca para ver la compra ({price}, pago único)", ioSampleNote:"Solo un ejemplo. Tu texto real aparecerá tras la compra", protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"🔒 Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"🔒 Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", setsLockedNote:"🔒 Crear/editar conjuntos es de pago. En la vista gratuita solo puedes seleccionar conjuntos.", lockedToast:"Función de pago", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
+    paywallTitle:"Funciones premium", paywallOnce:"pago único", paywallSub:"Una compra desbloquea todo lo siguiente.", featSets:"Editar conjuntos y crear conjuntos personalizados (también reordenar y duplicar)", featCards:"Ajustes adicionales de cartas (crear y editar cartas)", featLogo:"Mostrar el logotipo de la tienda / club", featIo:"Exportar / importar ajustes (pasar entre dispositivos)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"El precio mostrado es orientativo. El precio oficial aparece en la tienda.", protoBuyNote:"En el prototipo, usa el interruptor de abajo (pago de la tienda en el producto)", protoRestoreNote:"Restaurar no está disponible en el prototipo (restauración de la tienda en el producto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toca para ver la compra ({price}, pago único)", ioSampleNote:"Solo un ejemplo. Tu texto real aparecerá tras la compra", protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", setsLockedNote:"Crear/editar conjuntos es de pago. En la vista gratuita solo puedes seleccionar conjuntos.", lockedToast:"Función de pago", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
     setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
     cards:"Tarjetas", settings:"Ajustes", rotateTitle:"Girar pantalla",
     prevGame:"Juego anterior", nextGame:"Juego siguiente",
@@ -1678,9 +1690,9 @@ const I18N = {
   },
   pt: {
     title:"Carta de Jogos Mistos", displayHeading:"Modo de tela (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Tela normal", modeNightOn:"Tela noturna reduzida", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter a tela ligada", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter a tela ligada: sim", wakeOffToast:"Manter a tela ligada: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, a tela se desloca alguns pixels a cada poucos minutos.",
-    themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e cassino", themeChanged:"Design alterado", ioLockedNote:"🔒 Exportar / importar configurações é uma função paga. Compre para desbloquear (no protótipo, use o seletor acima).",
+    themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e cassino", themeChanged:"Design alterado", ioLockedNote:"Exportar / importar configurações é uma função paga. Compre para desbloquear (no protótipo, use o seletor acima).",
     voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada", voiceStartNote:"Sempre desligado ao iniciar. Ligue com o botão de alto-falante na tela principal; isso habilita o som e reproduz uma amostra.",
-    paywallTitle:"Recursos premium", paywallOnce:"pagamento único", paywallSub:"Uma compra desbloqueia tudo abaixo.", featSets:"Editar conjuntos e criar conjuntos personalizados (reordenar e duplicar também)", featCards:"Configurações adicionais de cartas (criar e editar cartas)", featLogo:"Exibir o logotipo da loja / clube", featIo:"Exportar / importar configurações (mover entre dispositivos)", buyBtn:"🔒 Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"O preço exibido é uma referência. O preço oficial aparece na loja.", protoBuyNote:"No protótipo, use o seletor abaixo (pagamento da loja no produto)", protoRestoreNote:"Restaurar indisponível no protótipo (restauração da loja no produto)", lockOverlay:"🔒 Desbloquear por {price}", bannerCta:"Toque para ver a compra ({price}, pagamento único)", ioSampleNote:"Apenas exemplo. Seu texto real aparece após a compra", protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"🔒 Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"🔒 Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", setsLockedNote:"🔒 Criar/editar conjuntos é recurso pago. No modo gratuito, só é possível selecionar conjuntos.", lockedToast:"Recurso pago", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
+    paywallTitle:"Recursos premium", paywallOnce:"pagamento único", paywallSub:"Uma compra desbloqueia tudo abaixo.", featSets:"Editar conjuntos e criar conjuntos personalizados (reordenar e duplicar também)", featCards:"Configurações adicionais de cartas (criar e editar cartas)", featLogo:"Exibir o logotipo da loja / clube", featIo:"Exportar / importar configurações (mover entre dispositivos)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"O preço exibido é uma referência. O preço oficial aparece na loja.", protoBuyNote:"No protótipo, use o seletor abaixo (pagamento da loja no produto)", protoRestoreNote:"Restaurar indisponível no protótipo (restauração da loja no produto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toque para ver a compra ({price}, pagamento único)", ioSampleNote:"Apenas exemplo. Seu texto real aparece após a compra", protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", setsLockedNote:"Criar/editar conjuntos é recurso pago. No modo gratuito, só é possível selecionar conjuntos.", lockedToast:"Recurso pago", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
     setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
     cards:"Cartas", settings:"Configurações", rotateTitle:"Girar a tela",
     prevGame:"Jogo anterior", nextGame:"Jogo seguinte",
@@ -1743,9 +1755,9 @@ const I18N = {
   },
   ko: {
     title:"믹스 게임 카드", displayHeading:"표시 모드(장시간 표시 대책)", modeNormal:"일반", modeNight:"야간(감광)", modeNormalOn:"일반 표시로 했습니다", modeNightOn:"야간(감광) 표시로 했습니다", autoDimHeading:"자동 감광(미조작 시 어둡게, 탭으로 복귀)", autoDimOff:"끄기", autoDimUnit:"분", autoDimSet:"{n}분 후 자동 감광합니다", autoDimOffToast:"자동 감광을 껐습니다", wakeToggleHeading:"상시 점등", wakeOnBtn:"켜기", wakeOffBtn:"끄기", wakeOnToast:"상시 점등을 켰습니다", wakeOffToast:"상시 점등을 껐습니다", wakeOffState:"상시 점등 꺼짐", pixelShiftNote:"번인 방지를 위해 표시 위치를 몇 분마다 몇 픽셀씩 자동으로 이동합니다.",
-    themeHeading:"디자인", themeModern:"모던 럭셔리", themeClassic:"클래식 플레이트", themeFelt:"펠트 & 카지노", themeChanged:"디자인을 변경했습니다", ioLockedNote:"🔒 설정 내보내기 / 가져오기는 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환으로 해제).",
+    themeHeading:"디자인", themeModern:"모던 럭셔리", themeClassic:"클래식 플레이트", themeFelt:"펠트 & 카지노", themeChanged:"디자인을 변경했습니다", ioLockedNote:"설정 내보내기 / 가져오기는 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환으로 해제).",
     voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다", voiceStartNote:"시작할 때는 항상 꺼져 있습니다. 메인 화면의 스피커 버튼으로 켜면 소리가 활성화되고 샘플이 재생됩니다.",
-    paywallTitle:"유료 기능 안내", paywallOnce:"1회 구매", paywallSub:"한 번 구매하면 아래 기능을 모두 사용할 수 있습니다.", featSets:"세트 편집·커스텀 세트 만들기(순서 변경·복제도)", featCards:"추가 카드 설정(카드 만들기·편집)", featLogo:"가게·클럽 로고 표시", featIo:"설정 내보내기 / 가져오기(기기 간 이동)", buyBtn:"🔒 {price}에 구매", purchasedBtn:"✓ 구매 완료", restoreBtn:"구매 복원", paywallPriceNote:"표시 가격은 참고용입니다. 정식 가격은 스토어 구매 화면에서 확인하세요.", protoBuyNote:"프로토타입에서는 아래 전환으로 결제 완료로 바꿔 주세요(제품판에서는 스토어 결제)", protoRestoreNote:"프로토타입에서는 복원할 수 없습니다(제품판에서는 스토어에서 복원)", lockOverlay:"🔒 {price}에 해제", bannerCta:"탭하면 구매 안내({price}, 1회 구매)", ioSampleNote:"샘플 표시입니다. 구매하면 실제 설정 텍스트가 표시됩니다", protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"🔒 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"🔒 카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", setsLockedNote:"🔒 세트 생성·편집은 유료 기능입니다. 무료 보기에서는 세트 선택만 가능합니다.", lockedToast:"유료 기능입니다", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
+    paywallTitle:"유료 기능 안내", paywallOnce:"1회 구매", paywallSub:"한 번 구매하면 아래 기능을 모두 사용할 수 있습니다.", featSets:"세트 편집·커스텀 세트 만들기(순서 변경·복제도)", featCards:"추가 카드 설정(카드 만들기·편집)", featLogo:"가게·클럽 로고 표시", featIo:"설정 내보내기 / 가져오기(기기 간 이동)", buyBtn:"{price}에 구매", purchasedBtn:"✓ 구매 완료", restoreBtn:"구매 복원", paywallPriceNote:"표시 가격은 참고용입니다. 정식 가격은 스토어 구매 화면에서 확인하세요.", protoBuyNote:"프로토타입에서는 아래 전환으로 결제 완료로 바꿔 주세요(제품판에서는 스토어 결제)", protoRestoreNote:"프로토타입에서는 복원할 수 없습니다(제품판에서는 스토어에서 복원)", lockOverlay:"{price}에 해제", bannerCta:"탭하면 구매 안내({price}, 1회 구매)", ioSampleNote:"샘플 표시입니다. 구매하면 실제 설정 텍스트가 표시됩니다", protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", setsLockedNote:"세트 생성·편집은 유료 기능입니다. 무료 보기에서는 세트 선택만 가능합니다.", lockedToast:"유료 기능입니다", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
     setSwitch:"세트 전환", setsEdit:"세트 편집",
     cards:"카드", settings:"설정", rotateTitle:"화면 회전",
     prevGame:"이전 게임", nextGame:"다음 게임",
@@ -1808,9 +1820,9 @@ const I18N = {
   },
   zh: {
     title:"混合游戏卡", displayHeading:"显示模式（长时间显示对策）", modeNormal:"正常", modeNight:"夜间（减光）", modeNormalOn:"已切换为正常显示", modeNightOn:"已切换为夜间减光显示", autoDimHeading:"自动减光（无操作变暗，点按恢复）", autoDimOff:"关", autoDimUnit:"分钟", autoDimSet:"{n}分钟后自动减光", autoDimOffToast:"已关闭自动减光", wakeToggleHeading:"常亮", wakeOnBtn:"开", wakeOffBtn:"关", wakeOnToast:"常亮已开启", wakeOffToast:"常亮已关闭", wakeOffState:"常亮关闭", pixelShiftNote:"为防止烧屏，显示位置每隔几分钟自动移动数像素。",
-    themeHeading:"设计", themeModern:"现代奢华", themeClassic:"经典铭牌", themeFelt:"台呢赌场风", themeChanged:"已更改设计", ioLockedNote:"🔒 导出 / 导入设置是付费功能。付费后可用（原型中可用上方开关解锁）。",
+    themeHeading:"设计", themeModern:"现代奢华", themeClassic:"经典铭牌", themeFelt:"台呢赌场风", themeChanged:"已更改设计", ioLockedNote:"导出 / 导入设置是付费功能。付费后可用（原型中可用上方开关解锁）。",
     voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声", voiceStartNote:"启动时始终关闭。用主画面上的扬声器按钮开启，即可启用声音并播放示例。",
-    paywallTitle:"付费功能介绍", paywallOnce:"一次购买", paywallSub:"一次购买即可使用以下全部功能。", featSets:"编辑组合与创建自定义组合（也可排序、复制）", featCards:"追加卡片设置（创建与编辑卡片）", featLogo:"显示店家 / 俱乐部标志", featIo:"导出 / 导入设置（在设备间迁移）", buyBtn:"🔒 {price} 购买", purchasedBtn:"✓ 已购买", restoreBtn:"恢复购买", paywallPriceNote:"所示价格仅供参考，正式价格以商店购买页面为准。", protoBuyNote:"原型中请用下方开关切换为已付费（正式版为商店付费）", protoRestoreNote:"原型中无法恢复（正式版从商店恢复）", lockOverlay:"🔒 {price} 解锁", bannerCta:"点按查看购买介绍（{price}，一次购买）", ioSampleNote:"仅为示例，购买后会显示真实的设置文本", protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"🔒 付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"🔒 添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", setsLockedNote:"🔒 创建/编辑组合为付费功能。免费视图仅可选择组合。", lockedToast:"付费功能", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
+    paywallTitle:"付费功能介绍", paywallOnce:"一次购买", paywallSub:"一次购买即可使用以下全部功能。", featSets:"编辑组合与创建自定义组合（也可排序、复制）", featCards:"追加卡片设置（创建与编辑卡片）", featLogo:"显示店家 / 俱乐部标志", featIo:"导出 / 导入设置（在设备间迁移）", buyBtn:"{price} 购买", purchasedBtn:"✓ 已购买", restoreBtn:"恢复购买", paywallPriceNote:"所示价格仅供参考，正式价格以商店购买页面为准。", protoBuyNote:"原型中请用下方开关切换为已付费（正式版为商店付费）", protoRestoreNote:"原型中无法恢复（正式版从商店恢复）", lockOverlay:"{price} 解锁", bannerCta:"点按查看购买介绍（{price}，一次购买）", ioSampleNote:"仅为示例，购买后会显示真实的设置文本", protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", setsLockedNote:"创建/编辑组合为付费功能。免费视图仅可选择组合。", lockedToast:"付费功能", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
     setSwitch:"切换组合", setsEdit:"编辑组合",
     cards:"卡片", settings:"设置", rotateTitle:"旋转显示",
     prevGame:"上一局游戏", nextGame:"下一局游戏",
@@ -2763,9 +2775,19 @@ document.querySelectorAll(".sheet .panel").forEach(panel => {
    in this prototype the switch in Settings stands in for it. */
 const PRICE_BY_LANG = { ja:"¥500", en:"$3.99", es:"€3.99", pt:"R$14,90", ko:"₩4,900", zh:"¥18" };
 function priceText(){ return PRICE_BY_LANG[lang()] || PRICE_BY_LANG.en; }
+
+/* Gold padlock = paid feature. Distinct from the display-lock
+   screen-and-pin icon in the top bar. */
+const PAID_SVG = '<svg class="paid-ico" viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="2.4"/>' +
+  '<rect x="5" y="10" width="14" height="10" rx="2.2" fill="currentColor"/>' +
+  '<circle cx="12" cy="14.6" r="1.7" fill="rgba(0,0,0,.38)"/>' +
+  '<rect x="11.25" y="15.4" width="1.5" height="2.6" rx=".7" fill="rgba(0,0,0,.38)"/></svg>';
+function paidLabel(text){ return PAID_SVG + esc(text); }
+function paidSuffix(text){ return esc(text) + PAID_SVG; }
 function lockChipHTML(){
   return '<button class="lock-overlay show" type="button" data-lock-overlay>' +
-    '<span class="lock-chip">' + esc(t("lockOverlay", {price:priceText()})) + '</span></button>';
+    '<span class="lock-chip">' + paidLabel(t("lockOverlay", {price:priceText()})) + '</span></button>';
 }
 function bindLockOverlays(root){
   (root || document).querySelectorAll("[data-lock-overlay]").forEach(b =>
@@ -2774,16 +2796,16 @@ function bindLockOverlays(root){
 function renderPaywall(){
   $("paywallPrice").textContent = priceText();
   const buy = $("buyBtn");
-  buy.textContent = isPaid() ? t("purchasedBtn") : t("buyBtn", {price:priceText()});
+  buy.innerHTML = isPaid() ? esc(t("purchasedBtn")) : paidLabel(t("buyBtn", {price:priceText()}));
   buy.disabled = isPaid();
   document.querySelectorAll(".paywall-cta").forEach(el => {
     el.classList.toggle("show", !isPaid());
-    el.querySelector(".paywall-cta-btn").textContent = t("buyBtn", {price:priceText()});
+    el.querySelector(".paywall-cta-btn").innerHTML = paidLabel(t("buyBtn", {price:priceText()}));
   });
   ["logoLockOverlay","ioLockOverlay"].forEach(id => {
     const o = $(id);
     o.classList.toggle("show", !isPaid());
-    o.querySelector(".lock-chip").textContent = t("lockOverlay", {price:priceText()});
+    o.querySelector(".lock-chip").innerHTML = paidLabel(t("lockOverlay", {price:priceText()}));
   });
 }
 function showPaywall(){
@@ -2825,11 +2847,10 @@ let editingSetId = null;
    a visible set stays free. */
 function syncSetsLockUI(){
   renderPaywall();
-  const lock = isPaid() ? "" : " 🔒";
-  $("setsBtn").textContent = t("setsEdit") + lock;
-  $("newSetBtn").textContent = t("newSet") + lock;
+  $("setsBtn").innerHTML = isPaid() ? esc(t("setsEdit")) : paidSuffix(t("setsEdit"));
+  $("newSetBtn").innerHTML = isPaid() ? esc(t("newSet")) : paidSuffix(t("newSet"));
   const banner = $("setsLockBanner");
-  banner.textContent = bannerText("setsLockedNote");
+  banner.innerHTML = paidLabel(bannerText("setsLockedNote"));
   banner.classList.toggle("show", !isPaid());
 }
 function renderSetList(){
@@ -2856,14 +2877,14 @@ function renderSetList(){
     let edit = null;
     if (!set.preset) {
       edit = document.createElement("button");
-      edit.className = "mini-btn"; edit.textContent = isPaid() ? t("edit") : t("edit") + " 🔒";
+      edit.className = "mini-btn"; edit.innerHTML = isPaid() ? esc(t("edit")) : paidSuffix(t("edit"));
       edit.addEventListener("click", () => {
         if (!isPaid()) { showPaywall(); return; }
         editingSetId = set.id; renderSetEditor(); scrollEditorIntoView($("setEditor"));
       });
     }
     const dup = document.createElement("button");
-    dup.className = "mini-btn"; dup.textContent = isPaid() ? t("duplicate") : t("duplicate") + " 🔒";
+    dup.className = "mini-btn"; dup.innerHTML = isPaid() ? esc(t("duplicate")) : paidSuffix(t("duplicate"));
     dup.addEventListener("click", () => {
       if (!isPaid()) { showPaywall(); return; }
       const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice() };
@@ -2873,7 +2894,7 @@ function renderSetList(){
     row.append(use); if (edit) row.appendChild(edit); row.appendChild(dup);
     if (!set.preset && visibleSets().length > 1) {
       const del = document.createElement("button");
-      del.className = "mini-btn danger"; del.textContent = isPaid() ? t("delete") : t("delete") + " 🔒";
+      del.className = "mini-btn danger"; del.innerHTML = isPaid() ? esc(t("delete")) : paidSuffix(t("delete"));
       del.addEventListener("click", () => {
         if (!isPaid()) { showPaywall(); return; }
         if (!confirm(t("confirmDeleteSet", {name:set.name}))) return;
@@ -3034,9 +3055,9 @@ let editingCardId = null;
 function renderCardList(){
   renderPaywall();
   const banner = $("cardsLockBanner");
-  banner.textContent = bannerText("cardsLockedNote");
+  banner.innerHTML = paidLabel(bannerText("cardsLockedNote"));
   banner.classList.toggle("show", !isPaid());
-  $("newCardBtn").textContent = isPaid() ? t("newCard") : t("newCard") + " 🔒";
+  $("newCardBtn").innerHTML = isPaid() ? esc(t("newCard")) : paidSuffix(t("newCard"));
   const box = $("cardList"); box.innerHTML = "";
   S.cards.filter(cardVisible).forEach(rawCard => {
     const card = displayCard(rawCard);
@@ -3050,7 +3071,7 @@ function renderCardList(){
       (card.noteShow && card.note ? " · " + esc(card.note) : "") +
       (card.holeCards ? " · " + t("holeCardsCount", {n:card.holeCards}) : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
     const edit = document.createElement("button");
-    edit.className = "mini-btn"; edit.textContent = isPaid() ? t("edit") : t("edit") + " 🔒";
+    edit.className = "mini-btn"; edit.innerHTML = isPaid() ? esc(t("edit")) : paidSuffix(t("edit"));
     edit.addEventListener("click", () => {
       if (!isPaid()) { showPaywall(); return; }
       editingCardId = card.id; renderCardEditor(); scrollEditorIntoView($("cardEditor"));
@@ -3177,7 +3198,7 @@ function renderSettings(){
   [["logoSection","logoLockBanner"],["ioSection","ioLockBanner"]].forEach(([sec, ban]) => {
     $(sec).classList.toggle("locked", !isPaid());
     const b = $(ban);
-    b.textContent = bannerText(ban === "ioLockBanner" ? "ioLockedNote" : "lockedNote");
+    b.innerHTML = paidLabel(bannerText(ban === "ioLockBanner" ? "ioLockedNote" : "lockedNote"));
     b.classList.toggle("show", !isPaid());
   });
   /* Export/import is a paid feature: while free the controls are
