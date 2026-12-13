@@ -127,7 +127,7 @@
      the plate's corners (starting-hand count top-left, split-pot
      bottom-right), ink-coloured like the rest of the print. */
   .plate .holemark {
-    position:absolute; left:52px; top:30px; z-index:4;
+    position:absolute; left:38px; top:26px; z-index:4;
     display:flex; align-items:flex-end; gap:7px; opacity:.88; pointer-events:none;
   }
   .plate .holemark .minicards { display:flex; align-items:flex-end; }
@@ -192,11 +192,13 @@
     box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 2px 6px rgba(90,64,16,.65), inset 0 -1px 0 rgba(255,246,214,.5);
     text-shadow:0 1px 0 rgba(255,246,214,.55); }
   #gameMeta {
-    position:absolute; left:calc(18px + var(--safeX)); bottom:64px; z-index:25; color:rgba(243,234,216,.92);
+    position:absolute; left:calc(16px + var(--safeX)); bottom:72px; z-index:25; color:rgba(243,234,216,.92);
     font-family:"MGC Display",serif; letter-spacing:.18em; font-size:14px; text-shadow:0 2px 6px rgba(0,0,0,.6);
+    max-width:calc(100% - 300px - var(--safeX) * 2); pointer-events:none;
   }
   #gameMeta .next { display:block; font-family:"MGC Serif",serif; font-weight:600;
-    letter-spacing:.05em; font-size:17px; color:rgba(243,234,216,.95); }
+    letter-spacing:.04em; font-size:15.5px; line-height:1.3; color:rgba(243,234,216,.9);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .nav-arrow {
     position:absolute; top:50%; z-index:25; transform:translateY(-50%);
     width:44px; height:72px; border:none; background:transparent; color:rgba(243,234,216,.85);
@@ -205,13 +207,13 @@
   #prevBtn{left:calc(2px + var(--safeX))} #nextBtn{right:calc(2px + var(--safeX))}
   #tabs {
     position:absolute; left:0; right:0; bottom:0; z-index:30;
-    display:flex; gap:8px; padding:10px calc(14px + var(--safeX)) calc(10px + env(safe-area-inset-bottom));
+    display:flex; gap:8px; padding:8px calc(14px + var(--safeX)) calc(8px + env(safe-area-inset-bottom));
     overflow-x:auto; scrollbar-width:none;
     background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.38));
   }
   #tabs::-webkit-scrollbar { display:none; }
   .tab {
-    flex:0 0 auto; padding:7px 16px; border-radius:8px 8px 3px 3px;
+    flex:0 0 auto; padding:6px 16px; border-radius:8px 8px 3px 3px;
     background:linear-gradient(180deg,#e9dcbc,#d9c69a); color:#4a3a1c;
     border:1px solid rgba(90,64,16,.6); border-bottom:none;
     font-family:"MGC Display",serif; font-weight:700; letter-spacing:.06em; font-size:15px;
@@ -1091,7 +1093,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 25;
+const APP_VERSION = 26;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1135,14 +1137,14 @@ function C(id,abbr,name,gameStyle,limitStyle,ink,holeCards,split){
 const DEFAULT_CARDS = [
   C("nlhe","NLHE","No Limit Hold'em","flop","nolimit","#27364f",2,false),
   C("lhe","LHE","Limit Hold'em","flop","fixedlimit","#27364f",2,false),
-  C("o8","O8","Omaha Hi-Lo 8 or Better","flop","fixedlimit","#6d1f1a",4,true),
+  C("o8","FLO8","Fixed Limit Omaha Hi-Lo 8 or Better","flop","fixedlimit","#6d1f1a",4,true),
   C("razz","RAZZ","Razz","stud","fixedlimit","#1e4d3a",2,false),
   C("stud","STUD","Seven Card Stud","stud","fixedlimit","#4a2c5a",2,false),
-  C("stud8","STUD 8","Seven Card Stud Hi-Lo","stud","fixedlimit","#4a2c5a",2,true),
+  C("stud8","STUD8","Seven Card Stud Hi-Lo 8 or Better","stud","fixedlimit","#4a2c5a",2,true),
   C("plo","PLO","Pot Limit Omaha","flop","potlimit","#7a4a12",4,false),
-  C("plo8","PLO8","Pot Limit Omaha Hi-Lo","flop","potlimit","#7a4a12",4,true),
-  C("nlo8","NLO8","No Limit Omaha Hi-Lo","flop","nolimit","#6d1f1a",4,true),
-  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo)","flop","potlimit","#173f4d",5,true),
+  C("plo8","PLO8","Pot Limit Omaha Hi-Lo 8 or Better","flop","potlimit","#7a4a12",4,true),
+  C("nlo8","NLO8","No Limit Omaha Hi-Lo 8 or Better","flop","nolimit","#6d1f1a",4,true),
+  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo 8 or Better)","flop","potlimit","#173f4d",5,true),
   C("td27","2-7 TD","2-7 Triple Draw","draw","fixedlimit","#173f4d",5,false),
   C("sd27","NL 2-7 SD","No Limit 2-7 Single Draw","draw","nolimit","#173f4d",5,false),
   C("badugi","BADUGI","Badugi","draw","fixedlimit","#5c1f33",4,false),
@@ -1152,7 +1154,7 @@ const DEFAULT_CARDS = [
   C("drawmaha","DRAWMAHA","Drawmaha","flop","potlimit","#333333",5,true),
   C("cd5","5CD","Five Card Draw","draw","nolimit","#333333",5,false),
   C("plo5","PLO5","5-Card Pot Limit Omaha","flop","potlimit","#7a4a12",5,false),
-  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo)","draw","fixedlimit","#6d1f1a",5,true)
+  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo 8 or Better)","draw","fixedlimit","#6d1f1a",5,true)
 ];
 function presetSets(){
   return [
@@ -1398,6 +1400,23 @@ function normalizeState(s){
     if (dc && (card.id === "razz" || card.id === "stud" || card.id === "stud8") && card.holeCards === 7)
       card.holeCards = 2;
     if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
+    /* Renamed defaults (FLO8 / STUD8, "8 or Better" full names):
+       cards still carrying the old default abbreviation/name take the
+       new wording; anything the user actually typed is preserved. */
+    if (dc) {
+      const OLD_DEFAULT_TEXT = {
+        o8:["O8","Omaha Hi-Lo 8 or Better"],
+        stud8:["STUD 8","Seven Card Stud Hi-Lo"],
+        plo8:[null,"Pot Limit Omaha Hi-Lo"],
+        nlo8:[null,"No Limit Omaha Hi-Lo"],
+        bigo:[null,"Big O (5-Card Omaha Hi-Lo)"],
+        archie:[null,"Archie (Triple Draw Hi-Lo)"]
+      }[card.id];
+      if (OLD_DEFAULT_TEXT) {
+        if (OLD_DEFAULT_TEXT[0] && card.abbr === OLD_DEFAULT_TEXT[0]) card.abbr = dc.abbr;
+        if (card.name === OLD_DEFAULT_TEXT[1]) card.name = dc.name;
+      }
+    }
     /* Mark default cards whose contents were edited (paid feature), so
        the pristine default can be shown while free. */
     if (dc && typeof card.customized !== "boolean") {
@@ -2089,9 +2108,9 @@ function updateSlot(wrap, card, isCurrent){
      few percent narrower than the rendered serif (weight synthesis),
      which used to clip the last letters instead of ellipsising. */
   let abbrSize = fitSize(card.abbr,
-    cardH * (0.34 - (showNote ? 0.03 : 0)), cardW * 0.75,
+    cardH * (0.34 - (showNote ? 0.03 : 0)), cardW * 0.80,
     "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06);
-  let nameSize = Math.max(10.5, fitSize(card.name, cardH * 0.105, cardW * 0.76,
+  let nameSize = Math.max(10.5, fitSize(card.name, cardH * 0.105, cardW * 0.74,
     "italic 600 {s}px 'MGC Serif', 'Hiragino Mincho ProN', serif", 0.06));
   let styleSize = Math.max(11, fitSize(styleText, Math.max(13, cardH * 0.068),
     cardW * 0.76, "700 {s}px 'MGC Display', serif", 0.20));
@@ -2110,7 +2129,7 @@ function updateSlot(wrap, card, isCurrent){
   /* Badge top sits ~48px above the plate's bottom edge (22px offset +
      ~26px badge height); reserve 58px so a two-line note keeps a
      clear gap above it. */
-  const splitReserve = card.split ? 58 : 0;
+  const splitReserve = card.split ? 50 : 0;
   const fixedH = cardW * 0.028 + 13
     + (styleText ? cardW * 0.014 : 0) + (showNote ? cardW * 0.011 : 0);
   const scalableH = abbrSize * 1.02 + nameSize * 1.15
@@ -2125,23 +2144,27 @@ function updateSlot(wrap, card, isCurrent){
   const inner0 = cardH - cardW * 0.06 - splitReserve;
   const scaleFor = innerH => (fixedH + scalableH > innerH && scalableH > 0)
     ? Math.max(0.55, (innerH - fixedH) / scalableH) : 1;
-  let holePad = 0;
+  /* holePad is twice the downward shift (paddingTop moves a centred
+     stack by half its value). The shift itself is capped: the old
+     uncapped shift also shrank the height budget by the full pad,
+     which crushed split-pot cards (STUD8 at ~40px vs STUD at 87px).
+     Only the shift, not the pad, eats into the budget. */
+  let holePad = 0, holeShift = 0;
   if (hole > 0) {
     const k0 = scaleFor(inner0);
-    const miniH = Math.max(18, cardH * 0.098), miniW = miniH * 0.72;
-    const holeRight = 52 + miniW + (hole - 1) * miniW * 0.58;
+    const miniH = Math.max(17, cardH * 0.088), miniW = miniH * 0.72;
+    const holeRight = 38 + miniW + (hole - 1) * miniW * 0.58;
     const firstRowW = textWidth100(card.abbr,
           "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06)
           * abbrSize * k0 / 100;
     const stackH = fixedH + scalableH * k0;
     const topEst = cardW * 0.03 + Math.max(0, (inner0 - stackH) / 2);
-    if ((cardW - firstRowW) / 2 < holeRight + 4 && topEst < 30 + miniH + 8) {
-      holePad = Math.round(Math.min(
-        (30 + miniH + 8 - topEst) * 2,
-        Math.max(0, inner0 - fixedH - scalableH * 0.55)));
+    if ((cardW - firstRowW) / 2 < holeRight + 4 && topEst < 26 + miniH + 4) {
+      holeShift = Math.round(Math.min(18, 26 + miniH + 4 - topEst));
+      holePad = holeShift * 2;
     }
   }
-  const k = scaleFor(inner0 - holePad);
+  const k = scaleFor(inner0 - holeShift);
   if (k < 1) {
     abbrSize *= k;
     nameSize = Math.max(10, nameSize * k);
@@ -2182,7 +2205,7 @@ function updateSlot(wrap, card, isCurrent){
   /* starting-hand count: fanned mini cards only, top-left corner */
   wrap._hole.style.display = hole > 0 ? "" : "none";
   if (hole > 0) {
-    const miniH = Math.max(18, cardH * 0.098), miniW = miniH * 0.72;
+    const miniH = Math.max(17, cardH * 0.088), miniW = miniH * 0.72;
     wrap._minis.forEach((m, i) => {
       m.style.display = i < hole ? "" : "none";
       m.style.width = miniW + "px";
