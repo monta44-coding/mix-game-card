@@ -583,21 +583,16 @@ body[data-theme="modern"] .plate{background:
     inset 0 1px 0 rgba(255,248,225,.16),inset 0 -1px 0 rgba(0,0,0,.9),
     inset 1px 0 0 rgba(255,248,225,.05),inset -1px 0 0 rgba(0,0,0,.55)}
 body[data-theme="modern"] .plate::before{opacity:.10}
-body[data-theme="modern"] .plate .frame{border-color:color-mix(in srgb,var(--ink) 45%,rgba(201,162,79,.85));
+body[data-theme="modern"] .plate .frame{border-color:color-mix(in srgb,var(--ink) 24%,rgba(201,162,79,.9));
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,240,205,.10)}
-body[data-theme="modern"] .plate .frame::after{border-color:color-mix(in srgb,var(--ink) 56%,rgba(201,162,79,.45))}
+body[data-theme="modern"] .plate .frame::after{border-color:color-mix(in srgb,var(--ink) 30%,rgba(201,162,79,.5))}
 body[data-theme="modern"] .plate .abbr{
-  /* gold foil tinted with the game-family ink (--ink) */
-  background:linear-gradient(180deg,
-    color-mix(in srgb,var(--ink) 34%,#f7e7bd) 0%,
-    color-mix(in srgb,var(--ink) 58%,#e6c87e) 34%,
-    color-mix(in srgb,var(--ink) 72%,#b98f3e) 52%,
-    color-mix(in srgb,var(--ink) 40%,#e9d193) 68%,
-    color-mix(in srgb,var(--ink) 64%,#c9a24f) 100%);
+  /* gold foil stays gold; family colour lives in frame/rule accents */
+  background:linear-gradient(180deg,#f9ecc6 0%,#ecd28c 34%,#c39a45 52%,#f0d996 68%,#d9b96a 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.75))
     drop-shadow(0 -1px 0 rgba(255,244,205,.18))}
-body[data-theme="modern"] .plate .rule{color:color-mix(in srgb,var(--ink) 40%,#c9a24f)}
+body[data-theme="modern"] .plate .rule{color:color-mix(in srgb,var(--ink) 38%,#e6c87e)}
 body[data-theme="modern"] .plate .rule::before,
 body[data-theme="modern"] .plate .rule::after{
   background:linear-gradient(90deg,rgba(201,162,79,0),rgba(201,162,79,.85),rgba(201,162,79,0));
@@ -605,7 +600,7 @@ body[data-theme="modern"] .plate .rule::after{
 body[data-theme="modern"] .plate .rule span{text-shadow:0 1px 2px rgba(0,0,0,.8)}
 body[data-theme="modern"] .plate .fullname{color:rgba(242,234,216,.88);
   text-shadow:0 1px 0 rgba(0,0,0,.85),0 -1px 0 rgba(255,244,205,.10)}
-body[data-theme="modern"] .plate .styleline{color:color-mix(in srgb,var(--ink) 54%,#d9b96a);
+body[data-theme="modern"] .plate .styleline{color:#ecd28c;
   text-shadow:0 1px 0 rgba(0,0,0,.85)}
 body[data-theme="modern"] .plate .noteline{color:rgba(242,234,216,.74);
   text-shadow:0 1px 0 rgba(0,0,0,.8)}
@@ -730,24 +725,19 @@ body[data-theme="felt"] .plate{background:
     inset 0 3px 14px rgba(0,0,0,.6),inset 0 -3px 10px rgba(255,226,150,.10),
     inset 3px 0 10px rgba(0,0,0,.35),inset -3px 0 10px rgba(0,0,0,.35)}
 body[data-theme="felt"] .plate::before{opacity:.42}
-body[data-theme="felt"] .plate .frame{border:1.5px solid color-mix(in srgb,var(--ink) 42%,rgba(232,200,119,.95));
+body[data-theme="felt"] .plate .frame{border:1.5px solid color-mix(in srgb,var(--ink) 22%,rgba(232,200,119,.95));
   box-shadow:inset 0 1px 3px rgba(0,0,0,.65),inset 0 0 18px rgba(0,0,0,.28),0 1px 0 rgba(255,240,205,.18)}
-body[data-theme="felt"] .plate .frame::after{border:1px solid color-mix(in srgb,var(--ink) 38%,rgba(232,200,119,.7));box-shadow:inset 0 0 0 3px rgba(6,35,26,.30),inset 0 1px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,240,205,.12)}
+body[data-theme="felt"] .plate .frame::after{border:1px solid color-mix(in srgb,var(--ink) 26%,rgba(232,200,119,.75));box-shadow:inset 0 0 0 3px rgba(6,35,26,.30),inset 0 1px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,240,205,.12)}
 body[data-theme="felt"] .plate .corner{color:#e8c877;
   text-shadow:0 2px 3px rgba(0,0,0,.65)}
 body[data-theme="felt"] .plate .corner.red{color:#e89a8d}
 body[data-theme="felt"] .plate .abbr{
-  /* gilt tinted with the game-family ink (--ink) */
-  background:linear-gradient(180deg,
-    color-mix(in srgb,var(--ink) 32%,#fdf3d3) 0%,
-    color-mix(in srgb,var(--ink) 40%,#eed28c) 36%,
-    color-mix(in srgb,var(--ink) 68%,#c39a45) 54%,
-    color-mix(in srgb,var(--ink) 38%,#f0d996) 70%,
-    color-mix(in srgb,var(--ink) 62%,#d9b96a) 100%);
+  /* gilt stays gilt; family colour lives in frame/rule accents */
+  background:linear-gradient(180deg,#fdf3d3 0%,#eed28c 36%,#c39a45 54%,#f0d996 70%,#d9b96a 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 3px rgba(0,0,0,.65))
     drop-shadow(0 -1px 0 rgba(255,244,205,.22))}
-body[data-theme="felt"] .plate .rule{color:color-mix(in srgb,var(--ink) 36%,#e8c877)}
+body[data-theme="felt"] .plate .rule{color:color-mix(in srgb,var(--ink) 36%,#f0d996)}
 body[data-theme="felt"] .plate .rule::before,
 body[data-theme="felt"] .plate .rule::after{
   background:linear-gradient(90deg,rgba(232,200,119,0),rgba(232,200,119,.9),rgba(232,200,119,0));
@@ -755,7 +745,7 @@ body[data-theme="felt"] .plate .rule::after{
 body[data-theme="felt"] .plate .rule span{text-shadow:0 2px 3px rgba(0,0,0,.65)}
 body[data-theme="felt"] .plate .fullname{color:rgba(248,240,219,.94);
   text-shadow:0 2px 3px rgba(0,0,0,.6)}
-body[data-theme="felt"] .plate .styleline{color:color-mix(in srgb,var(--ink) 34%,#eecf83);
+body[data-theme="felt"] .plate .styleline{color:#f2d98f;
   text-shadow:0 1px 2px rgba(0,0,0,.7)}
 body[data-theme="felt"] .plate .noteline{color:rgba(245,237,214,.84);
   text-shadow:0 1px 2px rgba(0,0,0,.65)}
@@ -1115,7 +1105,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 30;
+const APP_VERSION = 31;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
