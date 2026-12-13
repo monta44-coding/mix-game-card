@@ -1316,7 +1316,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 39;
+const APP_VERSION = 40;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -3458,7 +3458,8 @@ function renderSetList(){
       S.currentSetId = set.id; S.index = 0; resetHandCount(); save();
       offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
       toast(t("switchedSet", {name:set.name}));
-      announceGameChange();
+      /* No voice here: set selection in the sheet is a settings
+         operation, not a table game change (owner, 2026-12-14). */
     });
     /* Presets are fixed: no edit button at all (paid or free).
        Duplicate-to-custom is the way to change one. */
