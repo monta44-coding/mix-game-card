@@ -342,7 +342,7 @@ html,body{background:#070a09}
 body{color:#f2ead8}
 #stage{background:radial-gradient(120% 100% at 50% 38%,#16211c 0%,#0b100e 55%,#050707 100%)}
 #stage::before{opacity:.18}
-.plate{background:linear-gradient(165deg,#171d1a,#0e1311 60%,#0a0e0c);
+.plate{--ink:#27364f;background:linear-gradient(165deg,#171d1a,#0e1311 60%,#0a0e0c);
   border:1px solid rgba(201,162,79,.38);border-radius:6px;
   box-shadow:0 30px 60px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.06)}
 .plate::before{opacity:.14}
@@ -583,16 +583,21 @@ body[data-theme="modern"] .plate{background:
     inset 0 1px 0 rgba(255,248,225,.16),inset 0 -1px 0 rgba(0,0,0,.9),
     inset 1px 0 0 rgba(255,248,225,.05),inset -1px 0 0 rgba(0,0,0,.55)}
 body[data-theme="modern"] .plate::before{opacity:.10}
-body[data-theme="modern"] .plate .frame{border-color:rgba(201,162,79,.55);
+body[data-theme="modern"] .plate .frame{border-color:color-mix(in srgb,var(--ink) 45%,rgba(201,162,79,.85));
   box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,240,205,.10)}
-body[data-theme="modern"] .plate .frame::after{border-color:rgba(201,162,79,.26)}
+body[data-theme="modern"] .plate .frame::after{border-color:color-mix(in srgb,var(--ink) 56%,rgba(201,162,79,.45))}
 body[data-theme="modern"] .plate .abbr{
-  background:linear-gradient(180deg,#f7e7bd 0%,#e6c87e 34%,#b98f3e 52%,
-    #e9d193 68%,#c9a24f 100%);
+  /* gold foil tinted with the game-family ink (--ink) */
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--ink) 34%,#f7e7bd) 0%,
+    color-mix(in srgb,var(--ink) 58%,#e6c87e) 34%,
+    color-mix(in srgb,var(--ink) 72%,#b98f3e) 52%,
+    color-mix(in srgb,var(--ink) 40%,#e9d193) 68%,
+    color-mix(in srgb,var(--ink) 64%,#c9a24f) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.75))
     drop-shadow(0 -1px 0 rgba(255,244,205,.18))}
-body[data-theme="modern"] .plate .rule{color:#c9a24f}
+body[data-theme="modern"] .plate .rule{color:color-mix(in srgb,var(--ink) 40%,#c9a24f)}
 body[data-theme="modern"] .plate .rule::before,
 body[data-theme="modern"] .plate .rule::after{
   background:linear-gradient(90deg,rgba(201,162,79,0),rgba(201,162,79,.85),rgba(201,162,79,0));
@@ -600,7 +605,7 @@ body[data-theme="modern"] .plate .rule::after{
 body[data-theme="modern"] .plate .rule span{text-shadow:0 1px 2px rgba(0,0,0,.8)}
 body[data-theme="modern"] .plate .fullname{color:rgba(242,234,216,.88);
   text-shadow:0 1px 0 rgba(0,0,0,.85),0 -1px 0 rgba(255,244,205,.10)}
-body[data-theme="modern"] .plate .styleline{color:#d9b96a;
+body[data-theme="modern"] .plate .styleline{color:color-mix(in srgb,var(--ink) 54%,#d9b96a);
   text-shadow:0 1px 0 rgba(0,0,0,.85)}
 body[data-theme="modern"] .plate .noteline{color:rgba(242,234,216,.74);
   text-shadow:0 1px 0 rgba(0,0,0,.8)}
@@ -725,19 +730,24 @@ body[data-theme="felt"] .plate{background:
     inset 0 3px 14px rgba(0,0,0,.6),inset 0 -3px 10px rgba(255,226,150,.10),
     inset 3px 0 10px rgba(0,0,0,.35),inset -3px 0 10px rgba(0,0,0,.35)}
 body[data-theme="felt"] .plate::before{opacity:.42}
-body[data-theme="felt"] .plate .frame{border:1.5px solid rgba(232,200,119,.92);
+body[data-theme="felt"] .plate .frame{border:1.5px solid color-mix(in srgb,var(--ink) 42%,rgba(232,200,119,.95));
   box-shadow:inset 0 1px 3px rgba(0,0,0,.65),inset 0 0 18px rgba(0,0,0,.28),0 1px 0 rgba(255,240,205,.18)}
-body[data-theme="felt"] .plate .frame::after{border:1px solid rgba(232,200,119,.52);box-shadow:inset 0 0 0 3px rgba(6,35,26,.30),inset 0 1px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,240,205,.12)}
+body[data-theme="felt"] .plate .frame::after{border:1px solid color-mix(in srgb,var(--ink) 38%,rgba(232,200,119,.7));box-shadow:inset 0 0 0 3px rgba(6,35,26,.30),inset 0 1px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,240,205,.12)}
 body[data-theme="felt"] .plate .corner{color:#e8c877;
   text-shadow:0 2px 3px rgba(0,0,0,.65)}
 body[data-theme="felt"] .plate .corner.red{color:#e89a8d}
 body[data-theme="felt"] .plate .abbr{
-  background:linear-gradient(180deg,#fdf3d3 0%,#eed28c 36%,#c39a45 54%,
-    #f0d996 70%,#d9b96a 100%);
+  /* gilt tinted with the game-family ink (--ink) */
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--ink) 32%,#fdf3d3) 0%,
+    color-mix(in srgb,var(--ink) 40%,#eed28c) 36%,
+    color-mix(in srgb,var(--ink) 68%,#c39a45) 54%,
+    color-mix(in srgb,var(--ink) 38%,#f0d996) 70%,
+    color-mix(in srgb,var(--ink) 62%,#d9b96a) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 3px rgba(0,0,0,.65))
     drop-shadow(0 -1px 0 rgba(255,244,205,.22))}
-body[data-theme="felt"] .plate .rule{color:#e8c877}
+body[data-theme="felt"] .plate .rule{color:color-mix(in srgb,var(--ink) 36%,#e8c877)}
 body[data-theme="felt"] .plate .rule::before,
 body[data-theme="felt"] .plate .rule::after{
   background:linear-gradient(90deg,rgba(232,200,119,0),rgba(232,200,119,.9),rgba(232,200,119,0));
@@ -745,7 +755,7 @@ body[data-theme="felt"] .plate .rule::after{
 body[data-theme="felt"] .plate .rule span{text-shadow:0 2px 3px rgba(0,0,0,.65)}
 body[data-theme="felt"] .plate .fullname{color:rgba(248,240,219,.94);
   text-shadow:0 2px 3px rgba(0,0,0,.6)}
-body[data-theme="felt"] .plate .styleline{color:#eecf83;
+body[data-theme="felt"] .plate .styleline{color:color-mix(in srgb,var(--ink) 34%,#eecf83);
   text-shadow:0 1px 2px rgba(0,0,0,.7)}
 body[data-theme="felt"] .plate .noteline{color:rgba(245,237,214,.84);
   text-shadow:0 1px 2px rgba(0,0,0,.65)}
@@ -1105,7 +1115,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 29;
+const APP_VERSION = 30;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1140,33 +1150,43 @@ const APP_VERSION = 29;
   } catch (e) {}
 })();
 /* ===== Default data ===== */
-const INKS = ["#27364f","#6d1f1a","#1e4d3a","#4a2c5a","#7a4a12","#173f4d","#5c1f33","#333333"];
+/* Default ink = game family, so the kind of game reads at a glance
+   across the table: Hold'em navy, Omaha burgundy, Stud violet,
+   Draw teal, hybrid (Drawmaha / Badeucey / Badacey / Archie) plum.
+   Deep jewel tones: printed straight on the classic cream plate,
+   and mixed into the gold foil / gilt frame on modern and felt
+   (see --ink in the theme CSS), so all three themes carry the
+   family colour without losing the luxury finish. */
+const INK_HOLDEM = "#27364f", INK_OMAHA = "#6d1f1a", INK_STUD = "#4a2c5a",
+      INK_DRAW = "#173f4d", INK_HYBRID = "#5c1f33";
+const INKS = [INK_HOLDEM, INK_OMAHA, INK_STUD, INK_DRAW, INK_HYBRID,
+              "#1e4d3a","#7a4a12","#333333"];
 const GAME_STYLES = { flop:"Flop Game", draw:"Draw Game", stud:"Stud Game" };
 const LIMIT_STYLES = { nolimit:"No Limit", potlimit:"Pot Limit", halfpotlimit:"Half Pot Limit", fixedlimit:"Fixed Limit" };
 function C(id,abbr,name,gameStyle,limitStyle,ink,holeCards,split){
   return {id,abbr,name,gameStyle,limitStyle,noteShow:false,note:"",ink,holeCards:holeCards||0,split:!!split};
 }
 const DEFAULT_CARDS = [
-  C("nlhe","NLH","No Limit Hold'em","flop","nolimit","#27364f",2,false),
-  C("lhe","LHE","Limit Hold'em","flop","fixedlimit","#27364f",2,false),
-  C("o8","FLO8","Fixed Limit Omaha Hi-Lo 8 or Better","flop","fixedlimit","#6d1f1a",4,true),
-  C("razz","RAZZ","Razz","stud","fixedlimit","#1e4d3a",2,false),
-  C("stud","STUD","Seven Card Stud","stud","fixedlimit","#4a2c5a",2,false),
-  C("stud8","STUD8","Seven Card Stud Hi-Lo 8 or Better","stud","fixedlimit","#4a2c5a",2,true),
-  C("plo","PLO","Pot Limit Omaha","flop","potlimit","#7a4a12",4,false),
-  C("plo8","PLO8","Pot Limit Omaha Hi-Lo 8 or Better","flop","potlimit","#7a4a12",4,true),
-  C("nlo8","NLO8","No Limit Omaha Hi-Lo 8 or Better","flop","nolimit","#6d1f1a",4,true),
-  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo 8 or Better)","flop","potlimit","#173f4d",5,true),
-  C("td27","2-7TD","Deuce to Seven Triple Draw","draw","fixedlimit","#173f4d",5,false),
-  C("sd27","NL2-7SD","No Limit Deuce to Seven Single Draw","draw","nolimit","#173f4d",5,false),
-  C("badugi","BADUGI","Badugi","draw","fixedlimit","#5c1f33",4,false),
-  C("badeucey","BADEUCEY","Badeucey","draw","fixedlimit","#5c1f33",5,true),
-  C("badacey","BADACEY","Badacey","draw","fixedlimit","#5c1f33",5,true),
-  C("a5td","A-5TD","A-5 Triple Draw","draw","fixedlimit","#1e4d3a",5,false),
-  C("drawmaha","DRAWMAHA","Drawmaha","flop","potlimit","#333333",5,true),
-  C("cd5","5CD","Five Card Draw","draw","nolimit","#333333",5,false),
-  C("plo5","PLO5","5-Card Pot Limit Omaha","flop","potlimit","#7a4a12",5,false),
-  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo 8 or Better)","draw","fixedlimit","#6d1f1a",5,true)
+  C("nlhe","NLH","No Limit Hold'em","flop","nolimit",INK_HOLDEM,2,false),
+  C("lhe","LHE","Limit Hold'em","flop","fixedlimit",INK_HOLDEM,2,false),
+  C("o8","FLO8","Fixed Limit Omaha Hi-Lo 8 or Better","flop","fixedlimit",INK_OMAHA,4,true),
+  C("razz","RAZZ","Razz","stud","fixedlimit",INK_STUD,2,false),
+  C("stud","STUD","Seven Card Stud","stud","fixedlimit",INK_STUD,2,false),
+  C("stud8","STUD8","Seven Card Stud Hi-Lo 8 or Better","stud","fixedlimit",INK_STUD,2,true),
+  C("plo","PLO","Pot Limit Omaha","flop","potlimit",INK_OMAHA,4,false),
+  C("plo8","PLO8","Pot Limit Omaha Hi-Lo 8 or Better","flop","potlimit",INK_OMAHA,4,true),
+  C("nlo8","NLO8","No Limit Omaha Hi-Lo 8 or Better","flop","nolimit",INK_OMAHA,4,true),
+  C("bigo","BIG O","Big O (5-Card Omaha Hi-Lo 8 or Better)","flop","potlimit",INK_OMAHA,5,true),
+  C("td27","2-7TD","Deuce to Seven Triple Draw","draw","fixedlimit",INK_DRAW,5,false),
+  C("sd27","NL2-7SD","No Limit Deuce to Seven Single Draw","draw","nolimit",INK_DRAW,5,false),
+  C("badugi","BADUGI","Badugi","draw","fixedlimit",INK_DRAW,4,false),
+  C("badeucey","BADEUCEY","Badeucey","draw","fixedlimit",INK_HYBRID,5,true),
+  C("badacey","BADACEY","Badacey","draw","fixedlimit",INK_HYBRID,5,true),
+  C("a5td","A-5TD","A-5 Triple Draw","draw","fixedlimit",INK_DRAW,5,false),
+  C("drawmaha","DRAWMAHA","Drawmaha","flop","potlimit",INK_HYBRID,5,true),
+  C("cd5","5CD","Five Card Draw","draw","nolimit",INK_DRAW,5,false),
+  C("plo5","PLO5","5-Card Pot Limit Omaha","flop","potlimit",INK_OMAHA,5,false),
+  C("archie","ARCHIE","Archie (Triple Draw Hi-Lo 8 or Better)","draw","fixedlimit",INK_HYBRID,5,true)
 ];
 function presetSets(){
   return [
@@ -1434,6 +1454,19 @@ function normalizeState(s){
         if (OLD_DEFAULT_TEXT[0] && card.abbr === OLD_DEFAULT_TEXT[0]) card.abbr = dc.abbr;
         if (card.name === OLD_DEFAULT_TEXT[1]) card.name = dc.name;
       }
+    }
+    /* Family ink colours: a default card still carrying its old
+       default ink takes the new family colour; an ink the user
+       picked themselves is preserved. (A user who deliberately
+       re-picked the old default colour is indistinguishable and
+       migrates too.) */
+    if (dc) {
+      const OLD_DEFAULT_INK = {
+        razz:"#1e4d3a", plo:"#7a4a12", plo8:"#7a4a12", bigo:"#173f4d",
+        badugi:"#5c1f33", a5td:"#1e4d3a", drawmaha:"#333333",
+        cd5:"#333333", plo5:"#7a4a12", archie:"#6d1f1a"
+      }[card.id];
+      if (OLD_DEFAULT_INK && card.ink === OLD_DEFAULT_INK) card.ink = dc.ink;
     }
     /* Mark default cards whose contents were edited (paid feature), so
        the pristine default can be shown while free. */
@@ -2197,6 +2230,7 @@ function updateSlot(wrap, card, isCurrent){
   if (wrap._key === key) return;
   wrap._key = key;
   wrap._plate.style.color = card.ink;
+  wrap._plate.style.setProperty("--ink", card.ink);
   wrap._plate.style.paddingBottom = splitReserve ? splitReserve + "px" : "";
   wrap._plate.style.paddingTop = holePad ? (cardW * 0.03 + holePad) + "px" : "";
   setText(wrap._abbr, card.abbr);
