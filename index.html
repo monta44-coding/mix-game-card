@@ -982,7 +982,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 17;
+const APP_VERSION = 18;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2348,7 +2348,7 @@ document.querySelectorAll("[data-voice-gender]").forEach(b =>
 let anim = null; // {raf}
 function cancelAnim(){ if (anim) { cancelAnimationFrame(anim.raf); anim = null; } }
 function setOffset(x){ offset = x; track.style.transform = x ? "translate3d(" + x + "px,0,0)" : "none"; }
-function springTo(target, velocity, onDone){
+function springTo(target, velocity){
   cancelAnim();
   const omega = 19, zeta = 0.86;
   let x = offset, v = velocity || 0, last = performance.now();
@@ -2359,10 +2359,7 @@ function springTo(target, velocity, onDone){
     v += a * dt; x += v * dt;
     if (Math.abs(x - target) < 0.6 && Math.abs(v) < 14) {
       anim = null;
-      /* Commit index change and reset offset in the SAME frame, before paint,
-         so the previous card never flashes after the snap. */
-      if (onDone) onDone();
-      setOffset(0);
+      setOffset(target);
       renderAll();
       return;
     }
@@ -2384,11 +2381,38 @@ function commitMove(delta, targetIndex){
   if (S.index !== prevIndex) resetHandCount();
   save();
 }
+/* Commit the index at the DECISION point (swipe release / arrow /
+   tab), not when the spring settles. The old design animated the
+   track a full step with the old index still committed: the centre
+   showed the destination card while the tabs and "Next:" still
+   named the old game, and with only prev/current/next slots the
+   side the card came from had no following card to peek in (the
+   owner's screenshot: BADUGI centred, tab on 2-7TD, "Next: BADUGI",
+   nothing peeking on the right). Worse, grabbing the carousel
+   mid-spring cancelled the animation and its pending commit,
+   freezing that mismatched state. Now the slots, tabs and Next
+   re-render for the new index in the same synchronous frame, with
+   the offset compensated by one step so nothing visually jumps,
+   and the spring merely settles the offset back to 0. Interrupting
+   it can therefore never desync state — at worst the offset is
+   left mid-travel, and the next release springs it home. */
+function commitDeltaAndSpring(delta, velocity){
+  commitMove(delta);
+  /* Cap the compensated offset at one step: rapid arrow clicks /
+     swipes would otherwise accumulate several steps of offset and
+     leave a blank stage while the spring travels home. Entering
+     from one step out is the furthest a card ever needs to be. */
+  let x = offset + delta * step;
+  x = delta > 0 ? Math.min(x, step) : Math.max(x, -step);
+  setOffset(x);
+  renderAll();
+  springTo(0, velocity);
+}
 function moveBy(delta){
   const items = setItems();
-  if (items.length < 2) { springTo(0, 0, null); return; }
+  if (items.length < 2) { springTo(0, 0); return; }
   announceGameChange(); // index always changes (wraps) with 2+ games
-  springTo(-delta * step, -delta * step * 3.2, () => commitMove(delta));
+  commitDeltaAndSpring(delta, -delta * step * 3.2);
 }
 function goTo(i){
   const items = setItems();
@@ -2397,7 +2421,13 @@ function goTo(i){
   let diff = ((i - S.index) % n + n) % n;
   const dir = diff <= n / 2 ? 1 : -1;
   announceGameChange();
-  springTo(-dir * step, -dir * step * 3.2, () => commitMove(0, i));
+  commitMove(0, i);
+  /* Enter from the side the rotation direction implies; for an
+     adjacent tab the prev/next slot is the card being left, so
+     this is pixel-identical to the old slide-out. */
+  setOffset(dir * step);
+  renderAll();
+  springTo(0, -dir * step * 3.2);
 }
 $("prevBtn").addEventListener("click", () => moveBy(-1));
 $("nextBtn").addEventListener("click", () => moveBy(1));
@@ -2406,7 +2436,11 @@ $("nextBtn").addEventListener("click", () => moveBy(1));
 let drag = null;
 const carousel = $("carousel");
 function swipeDelta(dx, v){
-  const projected = offset + v * 0.18;
+  /* Judge by this drag's displacement, not the absolute offset:
+     grabbing mid-spring starts from a compensated offset (the
+     index is already committed), and a no-move release there must
+     settle home, not bounce back to the previous game. */
+  const projected = dx + v * 0.18;
   if (projected < -step * 0.32 || (dx < -24 && v < -650)) return 1;        // swipe left = next
   if (projected > step * 0.32 || (dx > 24 && v > 650)) return -1;         // swipe right = prev
   return 0;
@@ -2419,7 +2453,11 @@ carousel.addEventListener("pointerdown", e => {
   cancelAnim();
   drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, lastT:performance.now(),
            v:0, dx:0, moved:false, samples:[{x:0, t:performance.now()}],
-           announced:false, decidedDelta:0 };
+           announced:false, decidedDelta:0,
+           /* Grabbing mid-spring: continue from the current offset
+              instead of snapping the track back to the finger's
+              displacement from zero. */
+           base: offset };
   try { carousel.setPointerCapture(e.pointerId); } catch(err){}
 });
 carousel.addEventListener("pointermove", e => {
@@ -2433,7 +2471,7 @@ carousel.addEventListener("pointermove", e => {
   drag.lastT = now;
   drag.dx = total.x;
   if (Math.abs(total.x) > 6) drag.moved = true;
-  let x = total.x;
+  let x = drag.base + total.x;
   const items = setItems();
   if (items.length < 2) x = x * 0.32;                       // rubber band: single game
   else if (Math.abs(x) > step) x = Math.sign(x) * (step + (Math.abs(x) - step) * 0.35);
@@ -2446,16 +2484,16 @@ function endDrag(e){
   const finished = drag;
   drag = null;
   const items = setItems();
-  if (items.length < 2) { springTo(0, v, null); return; }
+  if (items.length < 2) { springTo(0, v); return; }
   const delta = swipeDelta(dx, v);
   finished.decidedDelta = delta;
-  if (delta === 0) springTo(0, v, null);
+  if (delta === 0) springTo(0, v);
   else {
     /* Announce at the release decision; the AudioContext was
        resumed on pointerdown/touchstart, so this plays even though
        it is the first swipe after launch. */
     announceSwipeGameChange(finished);
-    springTo(-delta * step, v, () => commitMove(delta));
+    commitDeltaAndSpring(delta, v);
   }
 }
 carousel.addEventListener("pointerup", endDrag);
