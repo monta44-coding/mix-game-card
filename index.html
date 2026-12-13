@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -934,6 +934,123 @@ body[data-theme="classic"] #buyBtn .paid-ico,body[data-theme="classic"] .paywall
 .mini-btn .paid-ico,.tb-btn .paid-ico{margin-left:5px}
 #lockBtn .pin-ico{width:19px;height:19px;display:block}
 body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
+
+/* ===== Quality pass v35: guide, dialog, a11y, large screens =====
+   Tap targets >=44px, visible focus, reduced motion, themed
+   scrollbars, SVG glyphs, first-run guide, in-app dialogs, and a
+   proportional chrome scale for iPad-size stages. */
+:root{--ui:1}
+.tb-btn{min-height:44px}
+#topbar{padding-top:6px;padding-bottom:6px}
+#voiceBtn,#lockBtn,#rotateBtn{min-width:44px}
+#rotateBtn,#lockBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ui-ico{width:20px;height:20px;display:block;flex:0 0 auto}
+.nav-arrow{display:flex;align-items:center;justify-content:center}
+.nav-arrow svg{width:30px;height:30px;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.tab{min-height:44px;padding-top:8px;padding-bottom:8px}
+#tabs{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+.close-x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0}
+.close-x svg{width:20px;height:20px;display:block}
+.swatch{width:44px;height:44px}
+.shape-btn{min-height:44px}
+.handle{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.handle svg{width:18px;height:18px;display:block}
+.check-row{min-height:44px}
+.row .mini-btn{min-width:44px}
+.tb-btn:focus-visible,.tab:focus-visible,.mini-btn:focus-visible,.nav-arrow:focus-visible,
+.close-x:focus-visible,.swatch:focus-visible,.shape-btn:focus-visible,
+#counter:focus-visible{outline:2px solid rgba(232,200,119,.95);outline-offset:2px}
+body[data-theme="classic"] .tb-btn:focus-visible,body[data-theme="classic"] .tab:focus-visible,
+body[data-theme="classic"] .mini-btn:focus-visible,body[data-theme="classic"] #counter:focus-visible{
+  outline-color:#7d5f22}
+/* Themed sheet scrollbar (was the raw grey OS bar on Android/desktop) */
+.sheet .panel{scrollbar-width:thin;scrollbar-color:rgba(201,162,79,.75) transparent}
+.sheet .panel::-webkit-scrollbar{width:8px}
+.sheet .panel::-webkit-scrollbar-track{background:transparent}
+.sheet .panel::-webkit-scrollbar-thumb{background:rgba(201,162,79,.65);border-radius:999px;
+  border:2px solid transparent;background-clip:padding-box}
+body[data-theme="classic"] .sheet .panel{scrollbar-color:rgba(138,100,32,.8) transparent}
+body[data-theme="classic"] .sheet .panel::-webkit-scrollbar-thumb{background:rgba(138,100,32,.75);
+  border:2px solid transparent;background-clip:padding-box}
+/* Lock chip gets its own band at the top of locked previews, so it
+   never sits on top of the heading or description text. */
+.locked-preview-wrap{padding-top:54px}
+.lockable.locked{padding-top:54px}
+.locked-preview-inner h3,.lockable.locked h3{padding-right:0}
+/* NEXT GAME stamp: top-right corner, clear of the abbreviation */
+.stamp{right:4%;top:3.8%;opacity:.85;padding:3px 10px;transform:rotate(-7deg);
+  background:rgba(255,248,230,.14);text-shadow:0 1px 0 rgba(255,248,230,.35)}
+/* Lock banner chevron drawn with borders, not a text glyph */
+.lock-banner{position:relative;padding-right:34px}
+.lock-banner::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;
+  border-top:2px solid currentColor;border-right:2px solid currentColor;opacity:.75;
+  transform:translateY(-50%) rotate(45deg)}
+/* First-run guide */
+#guideOverlay{z-index:90}
+#guideOverlay .panel{width:min(620px,94%)}
+.guide-rows{display:grid;gap:10px;margin:14px 0 18px}
+.guide-row{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:9px;
+  border:1px solid rgba(201,162,79,.35);background:rgba(255,255,255,.04);font-size:15.5px;line-height:1.45}
+body[data-theme="classic"] .guide-row{border-color:rgba(120,90,40,.35);background:rgba(255,252,244,.55)}
+.guide-ico{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(201,162,79,.7);color:#e8c877;background:rgba(201,162,79,.10)}
+body[data-theme="classic"] .guide-ico{color:#7d5f22;border-color:rgba(125,95,34,.7);background:rgba(217,185,106,.22)}
+.guide-ico svg{width:24px;height:24px;display:block}
+#guideCloseBtn{width:100%;min-height:50px;font-size:16px;font-weight:700}
+/* In-app confirm / choice dialog (replaces native confirm/alert) */
+#appDialog{z-index:120;background:rgba(3,6,5,.62)}
+#appDialog .panel{width:min(440px,92%);padding:22px 22px 18px}
+#appDialogTitle{font-family:"MGC Display",serif;font-size:17px;letter-spacing:.08em;margin-bottom:8px}
+#appDialogMsg{font-size:15.5px;line-height:1.55;white-space:pre-line}
+#appDialog .actions{justify-content:flex-end}
+#appDialog .actions .mini-btn{min-width:96px}
+/* iPad-size stages: chrome scales with the plate instead of staying
+   phone-size over a large empty bottom area. --ui is set in
+   applyLayout() from the stage size; phone stages keep --ui:1. */
+body.large-ui .tb-btn{min-height:calc(44px*var(--ui));font-size:calc(14px*var(--ui));
+  padding:calc(6px*var(--ui)) calc(14px*var(--ui))}
+body.large-ui #voiceBtn,body.large-ui #lockBtn,body.large-ui #rotateBtn{min-width:calc(44px*var(--ui))}
+body.large-ui .ui-ico,body.large-ui #voiceBtn svg,body.large-ui #lockBtn .pin-ico{
+  width:calc(20px*var(--ui));height:calc(20px*var(--ui))}
+body.large-ui #wakeStatus{font-size:calc(12px*var(--ui))}
+body.large-ui .tab{min-height:calc(44px*var(--ui));font-size:calc(15px*var(--ui));
+  padding:calc(8px*var(--ui)) calc(20px*var(--ui))}
+body.large-ui #counter{bottom:calc(72px*var(--ui));min-width:calc(128px*var(--ui));
+  padding:calc(10px*var(--ui)) calc(20px*var(--ui)) calc(11px*var(--ui))}
+body.large-ui #counter .label{font-size:calc(11px*var(--ui))}
+body.large-ui #counter .num{font-size:calc(38px*var(--ui))}
+body.large-ui #counterMinus{width:calc(52px*var(--ui));height:calc(52px*var(--ui));
+  left:calc(-64px*var(--ui));font-size:calc(36px*var(--ui))}
+body.large-ui #gameMeta{bottom:calc(76px*var(--ui))}
+body.large-ui #gameMeta .next{font-size:calc(17px*var(--ui))}
+body.large-ui .nav-arrow{width:calc(52px*var(--ui));height:calc(84px*var(--ui))}
+body.large-ui .nav-arrow svg{width:calc(34px*var(--ui));height:calc(34px*var(--ui))}
+body.large-ui .sheet .panel{width:min(840px,94%);max-height:94%;
+  padding:calc(22px*var(--ui)) calc(26px*var(--ui)) calc(26px*var(--ui))}
+body.large-ui #logoSheet .panel{width:min(760px,96%)}
+body.large-ui .sheet h2{font-size:calc(22px*var(--ui))}
+body.large-ui .sheet h3{font-size:calc(15px*var(--ui))}
+body.large-ui .row .title{font-size:calc(18px*var(--ui))}
+body.large-ui .row .desc{font-size:calc(14px*var(--ui))}
+body.large-ui .mini-btn{min-height:calc(46px*var(--ui));font-size:calc(15px*var(--ui))}
+body.large-ui .sheet input[type=text],body.large-ui .sheet input[type=number],
+body.large-ui .sheet select{font-size:calc(16px*var(--ui));padding:calc(10px*var(--ui)) calc(12px*var(--ui))}
+body.large-ui .guide-row{font-size:calc(16.5px*var(--ui))}
+body.large-ui #toast{font-size:calc(17px*var(--ui));bottom:calc(84px*var(--ui))}
+/* Guide must fit a landscape phone without scrolling */
+@media (max-height:520px){
+  #guideOverlay .panel{padding:12px 18px 14px}
+  #guideOverlay h2{font-size:16px;margin-bottom:0}
+  .guide-rows{gap:4px;margin:8px 0 10px}
+  .guide-row{padding:3px 10px;font-size:13.5px;gap:10px;line-height:1.35}
+  .guide-ico{width:28px;height:28px}
+  .guide-ico svg{width:16px;height:16px}
+  #guideCloseBtn{min-height:44px}
+}
+/* Reduced motion: no spring/pulse/fade animation (JS also snaps) */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
 </style>
 </head>
 <body>
@@ -947,18 +1064,18 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
     <div class="spacer"></div>
     <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
     <button class="tb-btn off" id="voiceBtn" type="button" aria-pressed="false" aria-label="音声アナウンス" title="音声アナウンス"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
-    <button class="tb-btn" id="rotateBtn" title="表示回転" data-i18n-title="rotateTitle">⟳</button>
+    <button class="tb-btn" id="rotateBtn" type="button" title="表示回転" aria-label="表示回転" data-i18n-title="rotateTitle" data-i18n-aria="rotateTitle"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 2.8v4.4h-4.4"/></svg></button>
     <button class="tb-btn" id="lockBtn" type="button" title="表示ロック" aria-label="表示ロック"><svg class="pin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5l.8 6.2L18 12.5H6l2.7-3.3z"/><path d="M12 12.5V21"/></svg><span id="lockBtnLabel" hidden></span></button>
     <button class="tb-btn" id="settingsBtn" data-i18n="settings">設定</button>
   </div>
-  <button class="nav-arrow" id="prevBtn" aria-label="前のゲーム" data-i18n-aria="prevGame">‹</button>
-  <button class="nav-arrow" id="nextBtn" aria-label="次のゲーム" data-i18n-aria="nextGame">›</button>
+  <button class="nav-arrow" id="prevBtn" type="button" aria-label="前のゲーム" data-i18n-aria="prevGame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+  <button class="nav-arrow" id="nextBtn" type="button" aria-label="次のゲーム" data-i18n-aria="nextGame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
   <div id="gameMeta"><span class="next" id="nextName"></span></div>
-  <div id="counter" role="button" aria-label="ハンド数カウント（タップで+1）" data-i18n-aria="counterLabel">
+  <div id="counter" role="button" tabindex="0" aria-label="ハンド数カウント（タップで+1）" data-i18n-aria="counterLabel">
     <button id="counterMinus" type="button" aria-label="ハンド数を1減らす" title="ハンド −1" data-i18n-aria="counterMinusLabel" data-i18n-title="handMinus">−</button>
     <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
     <div class="label">HANDS</div>
-    <div class="num" id="handNum">1</div>
+    <div class="num" id="handNum" aria-live="polite">1</div>
     <div class="dots" id="handDots"></div>
   </div>
   <div id="dimOverlay"></div>
@@ -967,7 +1084,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
   <div id="safeProbe" style="position:absolute;visibility:hidden;pointer-events:none;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
   <div class="sheet" id="setsSheet"><div class="panel">
-    <button class="close-x" data-close="setsSheet">×</button>
+    <button class="close-x" type="button" data-close="setsSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2>SETS</h2><div class="sub" data-i18n="setsSub">セットの選択・作成・編集</div>
     <div class="lock-banner" id="setsLockBanner"></div>
     <div class="paywall-cta"><button class="paywall-cta-btn" type="button"></button><span class="paywall-cta-note" data-i18n="paywallPriceNote"></span></div>
@@ -978,16 +1095,16 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
     <div id="setEditor"></div>
   </div></div>
   <div class="sheet" id="cardsSheet"><div class="panel">
-    <button class="close-x" data-close="cardsSheet">×</button>
+    <button class="close-x" type="button" data-close="cardsSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2>GAME CARDS</h2><div class="sub" data-i18n="cardsSub">カードの新規作成・編集</div>
     <div class="lock-banner" id="cardsLockBanner"></div>
     <div class="paywall-cta"><button class="paywall-cta-btn" type="button"></button><span class="paywall-cta-note" data-i18n="paywallPriceNote"></span></div>
-    <div class="actions" style="margin-top:0"><button class="mini-btn primary" id="newCardBtn" data-i18n="newCard">＋ 新規カード</button></div>
+    <div class="actions" id="newCardActions" style="margin-top:0"><button class="mini-btn primary" id="newCardBtn" data-i18n="newCard">＋ 新規カード</button></div>
     <div id="cardEditor"></div>
     <div id="cardList" style="margin-top:14px"></div>
   </div></div>
   <div class="sheet" id="settingsSheet"><div class="panel">
-    <button class="close-x" data-close="settingsSheet">×</button>
+    <button class="close-x" type="button" data-close="settingsSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2>SETTINGS</h2><div class="sub" data-i18n="settingsSub">表示とカウントの設定</div>
     <!-- Paywall: in the product the buy/restore buttons call the
          store IAP (App Store / Google Play) and the prototype switch
@@ -1041,7 +1158,11 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
     </div>
     <p class="sub" style="margin-top:8px" data-i18n="voiceNote">ゲーム切替とハンド進行を音声で知らせます。</p>
     <p class="sub" style="margin-top:-6px" data-i18n="voiceStartNote">初期値はオフです。メイン画面のスピーカーボタンで切り替えます。オンにする操作で音声が有効になり、サンプルが流れます。オンのまま再起動した場合は、最初のタップ（ハンド数など）で有効になるか、ボタンを入れ直してください。</p>
-    <div class="lock-banner" id="logoLockBanner"></div>
+    <h3 data-i18n="guideHeading">使い方</h3>
+    <div class="actions" style="margin-top:0">
+      <button class="mini-btn" id="guideShowBtn" type="button" data-i18n="guideShow">使い方を見る</button>
+    </div>
+    <div class="lock-banner" id="logoLockBanner" style="margin-top:14px"></div>
     <div class="paywall-cta"><button class="paywall-cta-btn" type="button"></button><span class="paywall-cta-note" data-i18n="paywallPriceNote"></span></div>
     <div class="lockable" id="logoSection">
     <h3 data-i18n="logoHeading">店・クラブのロゴ</h3>
@@ -1119,7 +1240,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
     <p class="font-license">Fonts: MGC Display / MGC Serif — original fonts modified from OFL-licensed Cinzel / EB Garamond under the SIL Open Font License 1.1.</p>
   </div></div>
   <div class="sheet" id="logoSheet" style="z-index:60"><div class="panel" style="width:min(660px,96%)">
-    <button class="close-x" data-close="logoSheet">×</button>
+    <button class="close-x" type="button" data-close="logoSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2>LOGO</h2><div class="sub" data-i18n="logoSub">指で動かして、ピンチで拡大縮小。形を選んでプレビュー</div>
     <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;justify-content:center">
       <div>
@@ -1136,6 +1257,23 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
       </div>
     </div>
   </div></div>
+  <div class="sheet" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="panel">
+    <h2 id="guideTitle" data-i18n="guideTitle">はじめに</h2>
+    <div class="guide-rows">
+      <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg></span><span data-i18n="guideSwipe"></span></div>
+      <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M12 9.5v5M9.5 12h5"/></svg></span><span data-i18n="guideCounter"></span></div>
+      <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="9" height="13" rx="1.6"/><path d="M10 7.5h8a1.6 1.6 0 0 1 1.6 1.6V20"/></svg></span><span data-i18n="guideCards"></span></div>
+      <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></span><span data-i18n="guideVoice"></span></div>
+      <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 2.8v4.4h-4.4"/></svg></span><span data-i18n="guideRotate"></span></div>
+      <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5l.8 6.2L18 12.5H6l2.7-3.3z"/><path d="M12 12.5V21"/></svg></span><span data-i18n="guideLock"></span></div>
+    </div>
+    <button class="mini-btn primary" id="guideCloseBtn" type="button" data-i18n="guideClose">はじめる</button>
+  </div></div>
+  <div class="sheet" id="appDialog" role="alertdialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMsg"><div class="panel">
+    <div id="appDialogTitle"></div>
+    <div id="appDialogMsg"></div>
+    <div class="actions" id="appDialogActions"></div>
+  </div></div>
 </div>
 <script>
 "use strict";
@@ -1146,7 +1284,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 34;
+const APP_VERSION = 35;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1347,7 +1485,7 @@ function defaultState(){
     targetHands: 0, rotation: "cw", language: detectLanguage(),
     paid: true,
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
-    voiceOn: false, voiceGender: "female",
+    voiceOn: false, voiceGender: "female", guideSeen: false,
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
   };
 }
@@ -1370,7 +1508,7 @@ function normalizeState(s){
   const state = Object.assign(defaultState(), keepOnly(Object.assign({}, s),
     ["cards","sets","currentSetId","index","handCount","targetHands",
      "rotation","language","paid","displayMode","autoDimMin","wakeOn",
-     "theme","voiceOn","voiceGender","logo"]));
+     "theme","voiceOn","voiceGender","logo","guideSeen"]));
   state.cards = state.cards.filter(c => c && typeof c === "object" && typeof c.id === "string" && c.id);
   const seenCardIds = new Set();
   state.cards = state.cards.filter(c => !seenCardIds.has(c.id) && seenCardIds.add(c.id));
@@ -1420,6 +1558,10 @@ function normalizeState(s){
     }
   });
   if (typeof state.paid !== "boolean") state.paid = true;
+  /* Saved/imported data from before the guide existed counts as
+     already-seen, so existing users are not greeted by it. Only a
+     genuinely fresh state (defaultState, never normalised) shows it. */
+  if (typeof s.guideSeen !== "boolean") state.guideSeen = true;
   state.sets.forEach(set => {
     keepOnly(set, ["id","name","preset","items","createdPaid"]);
     if (typeof set.name !== "string" || !set.name)
@@ -1612,6 +1754,157 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
 }
+
+/* ===== In-app dialog + first-run guide =====
+   Native confirm/alert broke the material design and cannot offer
+   save/discard/cancel, so all confirmations go through this dialog. */
+let dialogResolve = null, dialogCancelValue = false, dialogReturnFocus = null;
+function showDialog(opts){
+  return new Promise(resolve => {
+    dialogResolve = resolve;
+    dialogCancelValue = ("cancelValue" in opts) ? opts.cancelValue : false;
+    dialogReturnFocus = document.activeElement;
+    const title = $("appDialogTitle");
+    title.textContent = opts.title || "";
+    title.style.display = opts.title ? "" : "none";
+    $("appDialogMsg").textContent = opts.message || "";
+    const box = $("appDialogActions"); box.innerHTML = "";
+    (opts.buttons || [{label:t("ok"), value:true, primary:true}]).forEach(b => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-btn" + (b.primary ? " primary" : "") + (b.danger ? " danger" : "");
+      btn.textContent = b.label;
+      btn.addEventListener("click", () => closeDialog(b.value));
+      box.appendChild(btn);
+    });
+    $("appDialog").classList.add("open");
+    /* Focus the safe choice (cancel) when there is one. */
+    const btns = box.querySelectorAll("button");
+    const safe = [...btns].find((b, i) => (opts.buttons || [])[i] &&
+      (opts.buttons || [])[i].value === dialogCancelValue);
+    (safe || btns[btns.length - 1]).focus({preventScroll:true});
+  });
+}
+function closeDialog(value){
+  if (!dialogResolve) return;
+  const resolve = dialogResolve; dialogResolve = null;
+  $("appDialog").classList.remove("open");
+  if (dialogReturnFocus && dialogReturnFocus.focus) dialogReturnFocus.focus();
+  resolve(value);
+}
+function confirmDialog(message, confirmLabel){
+  return showDialog({ message, cancelValue:false, buttons:[
+    {label:t("cancel"), value:false},
+    {label:confirmLabel || t("ok"), value:true, danger:true}
+  ]});
+}
+function showGuide(){
+  $("guideOverlay").classList.add("open");
+  $("guideCloseBtn").focus({preventScroll:true});
+}
+function closeGuide(){
+  $("guideOverlay").classList.remove("open");
+  if (!S.guideSeen) { S.guideSeen = true; save(); }
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("appDialog").classList.contains("open")) { closeDialog(dialogCancelValue); return; }
+  if ($("guideOverlay").classList.contains("open")) { closeGuide(); return; }
+  const open = [...document.querySelectorAll(".sheet.open")];
+  if (open.length) requestCloseSheet(open[open.length - 1].id);
+});
+
+/* Unsaved-edit guard: closing a sheet (or switching the card/set
+   being edited) with unsaved changes asks save / discard / cancel
+   instead of silently dropping the edits. */
+let cardEditorDirty = false, cardEditorInitial = "", cardEditorInk = null;
+let setNameDirty = false;
+function cardEditorValues(){
+  if (!$("ceAbbr")) return null;
+  return { abbr:$("ceAbbr").value, name:$("ceName").value,
+    gameStyle:$("ceGameStyle").value, limitStyle:$("ceLimitStyle").value,
+    hole:$("ceHole").value, split:$("ceSplit").checked,
+    noteShow:$("ceNoteShow").checked, note:$("ceNote").value, ink:cardEditorInk };
+}
+function refreshCardDirty(){
+  const v = cardEditorValues();
+  cardEditorDirty = !!v && JSON.stringify(v) !== cardEditorInitial;
+}
+function saveCardEditor(){
+  const card = cardById(editingCardId);
+  if (!card || !$("ceAbbr")) return false;
+  card.abbr = $("ceAbbr").value.trim() || card.abbr;
+  card.name = $("ceName").value.trim() || card.name;
+  card.gameStyle = $("ceGameStyle").value;
+  card.limitStyle = $("ceLimitStyle").value;
+  card.noteShow = $("ceNoteShow").checked;
+  card.note = $("ceNote").value.trim();
+  card.holeCards = Math.max(0, Math.min(10, parseInt($("ceHole").value, 10) || 0));
+  card.split = $("ceSplit").checked;
+  card.ink = cardEditorInk;
+  card.customized = true;
+  cardEditorDirty = false;
+  save(); editingCardId = null;
+  renderAll(); renderCardList(); renderCardEditor();
+  toast(t("saved"));
+  return true;
+}
+function saveSetName(){
+  const set = S.sets.find(x => x.id === editingSetId);
+  const input = $("setNameInput");
+  if (!set || !input) { setNameDirty = false; return true; }
+  const name = input.value.trim();
+  setNameDirty = false;
+  if (name && name !== set.name) {
+    set.name = name; save(); renderAll(); renderSetList();
+    toast(t("savedSetName"));
+  }
+  return true;
+}
+function cropIsDirty(){
+  return !!crop && !!crop._initial &&
+    JSON.stringify([crop.cx, crop.cy, crop.scale, crop.shape]) !== crop._initial;
+}
+async function guardUnsaved(sheetId){
+  if (sheetId === "cardsSheet" && cardEditorDirty) {
+    const v = await showDialog({ title:t("unsavedTitle"), message:t("unsavedMessage"),
+      cancelValue:"cancel", buttons:[
+        {label:t("cancel"), value:"cancel"},
+        {label:t("discardChanges"), value:"discard", danger:true},
+        {label:t("save"), value:"save", primary:true}]});
+    if (v === "save") return saveCardEditor();
+    if (v === "discard") {
+      cardEditorDirty = false; editingCardId = null; renderCardEditor();
+      return true;
+    }
+    return false;
+  }
+  if (sheetId === "setsSheet" && setNameDirty) {
+    const v = await showDialog({ title:t("unsavedTitle"), message:t("unsavedMessage"),
+      cancelValue:"cancel", buttons:[
+        {label:t("cancel"), value:"cancel"},
+        {label:t("discardChanges"), value:"discard", danger:true},
+        {label:t("save"), value:"save", primary:true}]});
+    if (v === "save") return saveSetName();
+    if (v === "discard") { setNameDirty = false; renderSetEditor(); return true; }
+    return false;
+  }
+  if (sheetId === "logoSheet" && cropIsDirty()) {
+    const v = await showDialog({ title:t("unsavedTitle"), message:t("unsavedMessage"),
+      cancelValue:"cancel", buttons:[
+        {label:t("cancel"), value:"cancel"},
+        {label:t("discardChanges"), value:"discard", danger:true}]});
+    return v === "discard";
+  }
+  return true;
+}
+async function requestCloseSheet(id){
+  if (id === "guideOverlay") { closeGuide(); return; }
+  if (id === "appDialog") { closeDialog(dialogCancelValue); return; }
+  if (!(await guardUnsaved(id))) return;
+  if (id === "logoSheet" && crop) { closeCropper(); return; }
+  closeSheet(id);
+}
 function cardById(id){ return S.cards.find(c => c.id === id) || null; }
 function currentSet(){
   const cur = S.sets.find(s => s.id === S.currentSetId);
@@ -1706,7 +1999,7 @@ const I18N = {
     imported:"バックアップを取り込みました",
     logoShapeChanged:"ロゴの形を変更しました", confirmDeleteLogo:"ロゴを削除しますか？",
     deletedLogo:"ロゴを削除しました", imageLoadFailed:"画像を読み込めませんでした。",
-    logoSaved:"ロゴを保存しました", emptySetCard:"セットにゲームを追加してください"
+    logoSaved:"ロゴを保存しました", closeLabel:"閉じる", guideHeading:"使い方", guideShow:"使い方を見る", guideTitle:"はじめに", guideSwipe:"カードを左右にスワイプするとゲームが切り替わります", guideCounter:"右下のカウンターをタップするとハンド数が増え、「−」で減ります", guideCards:"左上の小さなカードは初期ハンド枚数です", guideVoice:"スピーカーボタンで音声アナウンスをオン・オフできます", guideRotate:"回転ボタンで表示の向きを切り替えます", guideLock:"ピンボタンで表示をロックできます。解除はボタンを2回タップします", guideClose:"はじめる", unsavedTitle:"未保存の変更", unsavedMessage:"保存していない変更があります。どうしますか？", discardChanges:"破棄する", ok:"OK", moveUp:"上へ", moveDown:"下へ", emptySetCard:"セットにゲームを追加してください"
   },
   en: {
     title:"Mix Game Card", displayHeading:"Display mode (long sessions)", modeNormal:"Normal", modeNight:"Night (dim)", modeNormalOn:"Normal display", modeNightOn:"Night (dim) display", autoDimHeading:"Auto-dim (dims when idle, tap to wake)", autoDimOff:"Off", autoDimUnit:"min", autoDimSet:"Auto-dim after {n} min", autoDimOffToast:"Auto-dim off", wakeToggleHeading:"Keep screen on", wakeOnBtn:"On", wakeOffBtn:"Off", wakeOnToast:"Keep screen on: on", wakeOffToast:"Keep screen on: off", wakeOffState:"Screen lock allowed", pixelShiftNote:"To prevent burn-in, the display shifts by a few pixels every few minutes.",
@@ -1766,7 +2059,7 @@ const I18N = {
     imported:"Backup imported",
     logoShapeChanged:"Logo shape changed", confirmDeleteLogo:"Delete the logo?",
     deletedLogo:"Logo deleted", imageLoadFailed:"Could not load the image.",
-    logoSaved:"Logo saved", emptySetCard:"Add games to this set"
+    logoSaved:"Logo saved", closeLabel:"Close", guideHeading:"How to use", guideShow:"Show guide", guideTitle:"Getting started", guideSwipe:"Swipe the card left or right to change games.", guideCounter:"Tap the counter at bottom right to add a hand; tap − to subtract.", guideCards:"The small cards at top left show the starting hand size.", guideVoice:"The speaker button turns voice announcements on and off.", guideRotate:"The rotate button changes the display orientation.", guideLock:"The pin button locks the display. Tap it twice to unlock.", guideClose:"Start", unsavedTitle:"Unsaved changes", unsavedMessage:"You have unsaved changes. What would you like to do?", discardChanges:"Discard", ok:"OK", moveUp:"Move up", moveDown:"Move down", emptySetCard:"Add games to this set"
   },
   es: {
     title:"Tarjeta de Juegos Mixtos", displayHeading:"Modo de pantalla (sesiones largas)", modeNormal:"Normal", modeNight:"Noche (atenuado)", modeNormalOn:"Pantalla normal", modeNightOn:"Pantalla nocturna atenuada", autoDimHeading:"Atenuación automática (toca para despertar)", autoDimOff:"No", autoDimUnit:"min", autoDimSet:"Atenuar tras {n} min", autoDimOffToast:"Atenuación automática desactivada", wakeToggleHeading:"Mantener pantalla encendida", wakeOnBtn:"Sí", wakeOffBtn:"No", wakeOnToast:"Pantalla siempre encendida: sí", wakeOffToast:"Pantalla siempre encendida: no", wakeOffState:"Bloqueo permitido", pixelShiftNote:"Para evitar quemado de pantalla, la imagen se desplaza unos píxeles cada pocos minutos.",
@@ -1826,7 +2119,7 @@ const I18N = {
     imported:"Copia de seguridad importada",
     logoShapeChanged:"Forma del logo cambiada", confirmDeleteLogo:"¿Eliminar el logo?",
     deletedLogo:"Logo eliminado", imageLoadFailed:"No se pudo cargar la imagen.",
-    logoSaved:"Logo guardado", emptySetCard:"Añade juegos a este conjunto"
+    logoSaved:"Logo guardado", closeLabel:"Cerrar", guideHeading:"Cómo usar", guideShow:"Ver la guía", guideTitle:"Para empezar", guideSwipe:"Desliza la carta a izquierda o derecha para cambiar de juego.", guideCounter:"Toca el contador de abajo a la derecha para sumar una mano; toca − para restar.", guideCards:"Las cartitas de arriba a la izquierda muestran las cartas iniciales.", guideVoice:"El botón del altavoz activa o desactiva los anuncios de voz.", guideRotate:"El botón de rotación cambia la orientación de la pantalla.", guideLock:"El botón de chincheta bloquea la pantalla. Tócalo dos veces para desbloquear.", guideClose:"Empezar", unsavedTitle:"Cambios sin guardar", unsavedMessage:"Tienes cambios sin guardar. ¿Qué quieres hacer?", discardChanges:"Descartar", ok:"OK", moveUp:"Subir", moveDown:"Bajar", emptySetCard:"Añade juegos a este conjunto"
   },
   pt: {
     title:"Carta de Jogos Mistos", displayHeading:"Modo de tela (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Tela normal", modeNightOn:"Tela noturna reduzida", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter a tela ligada", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter a tela ligada: sim", wakeOffToast:"Manter a tela ligada: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, a tela se desloca alguns pixels a cada poucos minutos.",
@@ -1886,7 +2179,7 @@ const I18N = {
     imported:"Backup importado",
     logoShapeChanged:"Forma do logotipo alterada", confirmDeleteLogo:"Excluir o logotipo?",
     deletedLogo:"Logotipo excluído", imageLoadFailed:"Não foi possível carregar a imagem.",
-    logoSaved:"Logotipo salvo", emptySetCard:"Adicione jogos a este conjunto"
+    logoSaved:"Logotipo salvo", closeLabel:"Fechar", guideHeading:"Como usar", guideShow:"Ver o guia", guideTitle:"Para começar", guideSwipe:"Deslize o cartão para a esquerda ou direita para trocar de jogo.", guideCounter:"Toque no contador no canto inferior direito para somar uma mão; toque em − para subtrair.", guideCards:"As cartinhas no canto superior esquerdo mostram as cartas iniciais.", guideVoice:"O botão do alto-falante liga e desliga os anúncios de voz.", guideRotate:"O botão de rotação muda a orientação da tela.", guideLock:"O botão de alfinete bloqueia a tela. Toque duas vezes para desbloquear.", guideClose:"Começar", unsavedTitle:"Alterações não salvas", unsavedMessage:"Há alterações não salvas. O que você quer fazer?", discardChanges:"Descartar", ok:"OK", moveUp:"Mover para cima", moveDown:"Mover para baixo", emptySetCard:"Adicione jogos a este conjunto"
   },
   ko: {
     title:"믹스 게임 카드", displayHeading:"표시 모드(장시간 표시 대책)", modeNormal:"일반", modeNight:"야간(감광)", modeNormalOn:"일반 표시로 했습니다", modeNightOn:"야간(감광) 표시로 했습니다", autoDimHeading:"자동 감광(미조작 시 어둡게, 탭으로 복귀)", autoDimOff:"끄기", autoDimUnit:"분", autoDimSet:"{n}분 후 자동 감광합니다", autoDimOffToast:"자동 감광을 껐습니다", wakeToggleHeading:"상시 점등", wakeOnBtn:"켜기", wakeOffBtn:"끄기", wakeOnToast:"상시 점등을 켰습니다", wakeOffToast:"상시 점등을 껐습니다", wakeOffState:"상시 점등 꺼짐", pixelShiftNote:"번인 방지를 위해 표시 위치를 몇 분마다 몇 픽셀씩 자동으로 이동합니다.",
@@ -1946,7 +2239,7 @@ const I18N = {
     imported:"백업을 가져왔습니다",
     logoShapeChanged:"로고 모양을 변경했습니다", confirmDeleteLogo:"로고를 삭제할까요?",
     deletedLogo:"로고를 삭제했습니다", imageLoadFailed:"이미지를 불러올 수 없습니다.",
-    logoSaved:"로고를 저장했습니다", emptySetCard:"이 세트에 게임을 추가하세요"
+    logoSaved:"로고를 저장했습니다", closeLabel:"닫기", guideHeading:"사용법", guideShow:"사용법 보기", guideTitle:"시작하기", guideSwipe:"카드를 좌우로 스와이프하면 게임이 바뀝니다.", guideCounter:"오른쪽 아래 카운터를 탭하면 핸드 수가 늘고, −를 탭하면 줄어듭니다.", guideCards:"왼쪽 위 작은 카드는 시작 핸드 장수입니다.", guideVoice:"스피커 버튼으로 음성 안내를 켜고 끌 수 있습니다.", guideRotate:"회전 버튼으로 화면 방향을 바꿉니다.", guideLock:"핀 버튼으로 화면을 잠글 수 있습니다. 해제는 버튼을 두 번 탭하세요.", guideClose:"시작", unsavedTitle:"저장되지 않은 변경", unsavedMessage:"저장하지 않은 변경이 있습니다. 어떻게 할까요?", discardChanges:"버리기", ok:"OK", moveUp:"위로", moveDown:"아래로", emptySetCard:"이 세트에 게임을 추가하세요"
   },
   zh: {
     title:"混合游戏卡", displayHeading:"显示模式（长时间显示对策）", modeNormal:"正常", modeNight:"夜间（减光）", modeNormalOn:"已切换为正常显示", modeNightOn:"已切换为夜间减光显示", autoDimHeading:"自动减光（无操作变暗，点按恢复）", autoDimOff:"关", autoDimUnit:"分钟", autoDimSet:"{n}分钟后自动减光", autoDimOffToast:"已关闭自动减光", wakeToggleHeading:"常亮", wakeOnBtn:"开", wakeOffBtn:"关", wakeOnToast:"常亮已开启", wakeOffToast:"常亮已关闭", wakeOffState:"常亮关闭", pixelShiftNote:"为防止烧屏，显示位置每隔几分钟自动移动数像素。",
@@ -2006,7 +2299,7 @@ const I18N = {
     imported:"已导入备份",
     logoShapeChanged:"已更改标志形状", confirmDeleteLogo:"要删除标志吗？",
     deletedLogo:"已删除标志", imageLoadFailed:"无法加载图片。",
-    logoSaved:"已保存标志", emptySetCard:"请为此组合添加游戏"
+    logoSaved:"已保存标志", closeLabel:"关闭", guideHeading:"使用方法", guideShow:"查看使用方法", guideTitle:"开始使用", guideSwipe:"左右滑动卡片可切换游戏。", guideCounter:"点按右下角计数器增加一手，点按 − 减少。", guideCards:"左上角的小卡片表示起手牌张数。", guideVoice:"扬声器按钮可开关语音播报。", guideRotate:"旋转按钮可切换显示方向。", guideLock:"图钉按钮可锁定显示，再点按两次解锁。", guideClose:"开始", unsavedTitle:"未保存的更改", unsavedMessage:"有未保存的更改，要如何处理？", discardChanges:"放弃更改", ok:"OK", moveUp:"上移", moveDown:"下移", emptySetCard:"请为此组合添加游戏"
   }
 };
 const LANGS = ["ja","en","es","pt","ko","zh"];
@@ -2053,12 +2346,14 @@ function applyLanguage(){
   renderWakeText();
   if (typeof renderVoiceBtn === "function") renderVoiceBtn();
   if (typeof syncSetsLockUI === "function") syncSetsLockUI();
+  if (typeof syncCardsBtn === "function") syncCardsBtn();
 }
 
 const stage = $("stage"), track = $("track");
 
 /* ===== Layout / rotation ===== */
-let stageW = 0, stageH = 0, cardW = 0, cardH = 0, step = 0, rotated = null; // null | "cw" | "ccw"
+let stageW = 0, stageH = 0, cardW = 0, cardH = 0, step = 0, rotated = null;
+let plateTopFactor = 0.57; // plate centre sits slightly above stage centre // null | "cw" | "ccw"
 /* While a text-entry sheet (sets / cards / settings) is open, force
    unrotated portrait display so the iOS keyboard — which always
    follows the physical device orientation — lines up with the form.
@@ -2117,11 +2412,21 @@ function applyLayout(){
   safeX = Math.min(safeX, stageW * 0.09);
   document.documentElement.style.setProperty("--safeX", safeX + "px");
   const availW = stageW - safeX * 2;
+  /* iPad-size stage: scale the chrome up with the plate (CSS --ui)
+     and cap the plate, so the bottom does not become empty felt
+     under phone-size controls. */
+  const largeUI = stageW >= 900 && stageH >= 600;
+  const uiScale = largeUI
+    ? Math.min(1.4, Math.max(1.12, Math.min(stageW / 900, stageH / 620))) : 1;
+  document.documentElement.style.setProperty("--ui", String(uiScale));
+  document.body.classList.toggle("large-ui", largeUI);
+  plateTopFactor = largeUI ? 0.54 : 0.57;
   /* Real game-card proportions (~1.6:1 placard), centred on the felt
      instead of stretched across the landscape screen. Height (and thus
      type size) is unchanged; only the excessive width is trimmed. */
-  cardH = stageH * 0.66;
-  cardW = Math.min(cardH * 1.6, availW * 0.72);
+  cardH = stageH * (largeUI ? 0.60 : 0.66);
+  cardW = Math.min(cardH * 1.6, availW * (largeUI ? 0.68 : 0.72));
+  if (largeUI) cardW = Math.min(cardW, 920);
   cardH = cardW / 1.6;
   step = cardW + Math.max(28, availW * 0.13);
   /* Guarantee the prev/next cards visibly peek in from the start, in
@@ -2321,7 +2626,7 @@ function updateSlot(wrap, card, isCurrent){
     });
   }
   wrap._stamp.style.display = showStamp ? "" : "none";
-  if (showStamp) wrap._stamp.style.fontSize = Math.max(15, cardH * 0.07) + "px";
+  if (showStamp) wrap._stamp.style.fontSize = Math.max(13, cardH * 0.055) + "px";
 }
 function renderCarousel(){
   clampIndex();
@@ -2339,7 +2644,7 @@ function renderCarousel(){
        at the edge), and they only popped in once a swipe changed the
        track transform and forced a repaint. */
     wrap.style.left = (stageW / 2 + slot * step - cardW / 2) + "px";
-    wrap.style.top = (stageH / 2 - cardH * 0.57) + "px";
+    wrap.style.top = (stageH / 2 - cardH * plateTopFactor) + "px";
     wrap.style.opacity = slot === 0 ? "1" : "0.92";
     /* Peek cards sit behind the centre plate: a shading overlay on
        the plate (not a transform/filter on the wrap, which iOS used
@@ -2638,11 +2943,15 @@ document.querySelectorAll("[data-voice-gender]").forEach(b =>
   }));
 
 /* ===== Carousel motion (spring, no flicker on commit) ===== */
+const REDUCED_MOTION = window.matchMedia
+  ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+function reducedMotion(){ return !!(REDUCED_MOTION && REDUCED_MOTION.matches); }
 let anim = null; // {raf}
 function cancelAnim(){ if (anim) { cancelAnimationFrame(anim.raf); anim = null; } }
 function setOffset(x){ offset = x; track.style.transform = x ? "translate3d(" + x + "px,0,0)" : "none"; }
 function springTo(target, velocity){
   cancelAnim();
+  if (reducedMotion()) { setOffset(target); renderAll(); return; }
   const omega = 19, zeta = 0.86;
   let x = offset, v = velocity || 0, last = performance.now();
   const frame = now => {
@@ -2690,6 +2999,7 @@ function commitMove(delta, targetIndex){
    it can therefore never desync state — at worst the offset is
    left mid-travel, and the next release springs it home. */
 function commitDeltaAndSpring(delta, velocity){
+  if (reducedMotion()) { commitMove(delta); setOffset(0); renderAll(); return; }
   commitMove(delta);
   /* Cap the compensated offset at one step: rapid arrow clicks /
      swipes would otherwise accumulate several steps of offset and
@@ -2718,7 +3028,7 @@ function goTo(i){
   /* Enter from the side the rotation direction implies; for an
      adjacent tab the prev/next slot is the card being left, so
      this is pixel-identical to the old slide-out. */
-  setOffset(dir * step);
+  setOffset(reducedMotion() ? 0 : dir * step);
   renderAll();
   springTo(0, -dir * step * 3.2);
 }
@@ -2807,6 +3117,10 @@ $("counter").addEventListener("click", () => {
   S.handCount = Math.min(999, S.handCount + 1); save(); renderMeta(); renderCarousel();
   announceHandProgress();
 });
+$("counter").addEventListener("keydown", e => {
+  if (e.target !== $("counter")) return; // minus button handles itself
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("counter").click(); }
+});
 $("counterMinus").addEventListener("click", e => {
   e.stopPropagation();   // don't let the tap also count as +1 on the plate
   if (S.handCount <= 1) return;
@@ -2843,9 +3157,9 @@ function scrollEditorIntoView(box){
 }
 function closeSheet(id){ $(id).classList.remove("open"); syncEditPortrait(); }
 document.querySelectorAll("[data-close]").forEach(b =>
-  b.addEventListener("click", () => closeSheet(b.getAttribute("data-close"))));
+  b.addEventListener("click", () => requestCloseSheet(b.getAttribute("data-close"))));
 document.querySelectorAll(".sheet").forEach(sh =>
-  sh.addEventListener("click", e => { if (e.target === sh) closeSheet(sh.id); }));
+  sh.addEventListener("click", e => { if (e.target === sh) requestCloseSheet(sh.id); }));
 /* Keep the focused field visible above the keyboard: after the
    keyboard animation / visual-viewport resize, centre it in the
    panel's scroll area. */
@@ -2913,6 +3227,9 @@ const PAID_SVG = '<svg class="paid-ico" viewBox="0 0 24 24" aria-hidden="true">'
   '<rect x="5" y="10" width="14" height="10" rx="2.2" fill="currentColor"/>' +
   '<circle cx="12" cy="14.6" r="1.7" fill="rgba(0,0,0,.38)"/>' +
   '<rect x="11.25" y="15.4" width="1.5" height="2.6" rx=".7" fill="rgba(0,0,0,.38)"/></svg>';
+const ICON_UP = '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14.5 12 8l7 6.5"/></svg>';
+const ICON_DOWN = '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5 12 16l7-6.5"/></svg>';
+const ICON_GRIP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
 function paidLabel(text){ return PAID_SVG + esc(text); }
 function paidSuffix(text){ return esc(text) + PAID_SVG; }
 function lockChipHTML(){
@@ -3008,8 +3325,9 @@ function renderSetList(){
     if (!set.preset) {
       edit = document.createElement("button");
       edit.className = "mini-btn"; edit.innerHTML = isPaid() ? esc(t("edit")) : paidSuffix(t("edit"));
-      edit.addEventListener("click", () => {
+      edit.addEventListener("click", async () => {
         if (!isPaid()) { showPaywall(); return; }
+        if (editingSetId !== set.id && !(await guardUnsaved("setsSheet"))) return;
         editingSetId = set.id; renderSetEditor(); scrollEditorIntoView($("setEditor"));
       });
     }
@@ -3026,9 +3344,9 @@ function renderSetList(){
     if (!set.preset && visibleSets().length > 1) {
       const del = document.createElement("button");
       del.className = "mini-btn danger"; del.innerHTML = isPaid() ? esc(t("delete")) : paidSuffix(t("delete"));
-      del.addEventListener("click", () => {
+      del.addEventListener("click", async () => {
         if (!isPaid()) { showPaywall(); return; }
-        if (!confirm(t("confirmDeleteSet", {name:set.name}))) return;
+        if (!(await confirmDialog(t("confirmDeleteSet", {name:set.name}), t("delete")))) return;
         S.sets = S.sets.filter(s => s.id !== set.id);
         if (S.currentSetId === set.id) { S.currentSetId = visibleSets()[0].id; S.index = 0; resetHandCount(); }
         if (editingSetId === set.id) editingSetId = null;
@@ -3049,6 +3367,7 @@ $("newSetBtn").addEventListener("click", () => {
   toast(t("createdSet"));
 });
 function renderSetEditor(){
+  setNameDirty = false;
   const box = $("setEditor");
   if (!isPaid()) { renderSetEditorPreview(box); return; }
   const set = S.sets.find(s => s.id === editingSetId);
@@ -3063,10 +3382,10 @@ function renderSetEditor(){
     "<h3>" + esc(t("addGameHeading")) + "</h3>" +
     '<div style="display:flex;gap:8px"><select id="addCardSelect" style="flex:1"></select>' +
     '<button class="mini-btn primary" id="addCardBtn">' + esc(t("add")) + '</button></div>';
-  $("setNameInput").addEventListener("change", e => {
-    set.name = e.target.value.trim() || set.name; save(); renderAll(); renderSetList();
-    toast(t("savedSetName"));
+  $("setNameInput").addEventListener("input", e => {
+    setNameDirty = e.target.value.trim() !== set.name;
   });
+  $("setNameInput").addEventListener("change", () => saveSetName());
   const sel = $("addCardSelect");
   S.cards.filter(cardVisible).forEach(c => {
     const dc = displayCard(c);
@@ -3094,9 +3413,10 @@ function renderSetEditorPreview(box){
     '<input type="text" maxlength="32" disabled value="' + esc(t("mySet")) + '">' +
     "<h3>" + esc(t("gameOrder")) + "</h3>" +
     items.map(c => { const dc = displayCard(c);
-      return '<div class="row"><span class="handle">≡</span><div class="grow"><div class="title">' +
+      return '<div class="row"><span class="handle">' + ICON_GRIP + '</span><div class="grow"><div class="title">' +
         esc(dc.abbr) + '</div><div class="desc">' + esc(dc.name) + '</div></div>' +
-        '<button class="mini-btn" disabled>↑</button><button class="mini-btn" disabled>↓</button>' +
+        '<button class="mini-btn" disabled aria-label="' + esc(t("moveUp")) + '">' + ICON_UP + '</button>' +
+        '<button class="mini-btn" disabled aria-label="' + esc(t("moveDown")) + '">' + ICON_DOWN + '</button>' +
         '<button class="mini-btn danger" disabled>' + esc(t("remove")) + '</button></div>';
     }).join("") +
     "<h3>" + esc(t("addGameHeading")) + "</h3>" +
@@ -3118,12 +3438,14 @@ function renderSetItems(set){
     const card = displayCard(cardById(set.items[i]));
     const row = document.createElement("div");
     row.className = "row"; row.dataset.idx = i;
-    row.innerHTML = '<span class="handle" title="' + esc(t("dragReorder")) + '">≡</span>' +
+    row.innerHTML = '<span class="handle" title="' + esc(t("dragReorder")) + '">' + ICON_GRIP + '</span>' +
       '<div class="grow"><div class="title">' + esc(card ? card.abbr : "?") + '</div>' +
       '<div class="desc">' + esc(card ? card.name : "") + "</div></div>";
-    const up = document.createElement("button"); up.className = "mini-btn"; up.textContent = "↑";
+    const up = document.createElement("button"); up.className = "mini-btn"; up.innerHTML = ICON_UP;
+    up.setAttribute("aria-label", t("moveUp"));
     up.addEventListener("click", () => moveItem(set, vi, -1));
-    const down = document.createElement("button"); down.className = "mini-btn"; down.textContent = "↓";
+    const down = document.createElement("button"); down.className = "mini-btn"; down.innerHTML = ICON_DOWN;
+    down.setAttribute("aria-label", t("moveDown"));
     down.addEventListener("click", () => moveItem(set, vi, 1));
     const del = document.createElement("button"); del.className = "mini-btn danger"; del.textContent = t("remove");
     del.addEventListener("click", () => {
@@ -3185,7 +3507,25 @@ function attachRowDrag(row, set, index){
 
 /* ===== Cards ===== */
 let editingCardId = null;
+function syncCardsBtn(){
+  $("cardsBtn").innerHTML = isPaid() ? esc(t("cards")) : paidSuffix(t("cards"));
+}
+/* Free view: the free-game list comes first, so opening Cards shows
+   what is free instead of a wall of purchase prompts; the locked
+   editor preview follows. Paid view keeps the editor above the list
+   (it must not render off-screen below 20 rows). */
+function layoutCardsSheet(){
+  const panel = $("cardsSheet").querySelector(".panel");
+  const banner = $("cardsLockBanner"), cta = panel.querySelector(".paywall-cta"),
+        actions = $("newCardActions"), editor = $("cardEditor"), list = $("cardList");
+  const order = isPaid() ? [banner, cta, actions, editor, list]
+                         : [list, banner, cta, actions, editor];
+  order.forEach(el => panel.appendChild(el));
+  list.style.marginTop = isPaid() ? "14px" : "0";
+  editor.style.marginTop = isPaid() ? "" : "14px";
+}
 function renderCardList(){
+  layoutCardsSheet(); syncCardsBtn();
   renderPaywall();
   const banner = $("cardsLockBanner");
   banner.innerHTML = paidLabel(bannerText("cardsLockedNote"));
@@ -3205,16 +3545,18 @@ function renderCardList(){
       (card.holeCards ? " · " + t("holeCardsCount", {n:card.holeCards}) : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.innerHTML = isPaid() ? esc(t("edit")) : paidSuffix(t("edit"));
-    edit.addEventListener("click", () => {
+    edit.addEventListener("click", async () => {
       if (!isPaid()) { showPaywall(); return; }
+      if (editingCardId !== card.id && !(await guardUnsaved("cardsSheet"))) return;
       editingCardId = card.id; renderCardEditor(); scrollEditorIntoView($("cardEditor"));
     });
     row.appendChild(edit);
     box.appendChild(row);
   });
 }
-$("newCardBtn").addEventListener("click", () => {
+$("newCardBtn").addEventListener("click", async () => {
   if (!isPaid()) { showPaywall(); return; }
+  if (!(await guardUnsaved("cardsSheet"))) return;
   if (S.cards.length >= MAX_CARDS) { toast(t("cardLimitReached", {n:MAX_CARDS})); return; }
   const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", limitStyle:"fixedlimit", noteShow:false, note:"", ink:INKS[0], holeCards:2, split:false };
   S.cards.push(card); save(); editingCardId = card.id;
@@ -3227,6 +3569,7 @@ function styleOptions(map, current){
 }
 function renderCardEditor(){
   const box = $("cardEditor");
+  cardEditorDirty = false;
   if (!isPaid()) { renderCardEditorPreview(box); return; }
   const card = cardById(editingCardId);
   if (!card) { box.innerHTML = ""; return; }
@@ -3250,13 +3593,14 @@ function renderCardEditor(){
     '<div class="actions"><button class="mini-btn primary" id="ceSave">' + esc(t("save")) + '</button>' +
     '<button class="mini-btn danger" id="ceDelete">' + esc(t("deleteCardBtn")) + '</button></div>';
   let ink = card.ink;
+  cardEditorInk = ink;
   const sw = $("ceSwatches");
   INKS.forEach(color => {
     const b = document.createElement("button");
     b.className = "swatch" + (color === ink ? " sel" : "");
     b.style.background = color;
     b.addEventListener("click", () => {
-      ink = color;
+      ink = color; cardEditorInk = color; refreshCardDirty();
       sw.querySelectorAll(".swatch").forEach(x => x.classList.remove("sel"));
       b.classList.add("sel");
     });
@@ -3266,30 +3610,20 @@ function renderCardEditor(){
   colorInput.type = "color"; colorInput.value = /^#[0-9a-f]{6}$/i.test(ink) ? ink : "#333333";
   colorInput.style.cssText = "width:44px;height:34px;border:none;background:none;padding:0";
   colorInput.addEventListener("input", () => {
-    ink = colorInput.value;
+    ink = colorInput.value; cardEditorInk = ink; refreshCardDirty();
     sw.querySelectorAll(".swatch").forEach(x => x.classList.remove("sel"));
   });
   sw.appendChild(colorInput);
-  $("ceSave").addEventListener("click", () => {
-    card.abbr = $("ceAbbr").value.trim() || card.abbr;
-    card.name = $("ceName").value.trim() || card.name;
-    card.gameStyle = $("ceGameStyle").value;
-    card.limitStyle = $("ceLimitStyle").value;
-    card.noteShow = $("ceNoteShow").checked;
-    card.note = $("ceNote").value.trim();
-    card.holeCards = Math.max(0, Math.min(10, parseInt($("ceHole").value, 10) || 0));
-    card.split = $("ceSplit").checked;
-    card.ink = ink;
-    card.customized = true;
-    save(); editingCardId = null;
-    renderAll(); renderCardList(); renderCardEditor();
-    toast(t("saved"));
-  });
-  $("ceDelete").addEventListener("click", () => {
-    if (!confirm(t("confirmDeleteCard", {abbr:card.abbr}))) return;
+  box.oninput = refreshCardDirty;
+  box.onchange = refreshCardDirty;
+  cardEditorInitial = JSON.stringify(cardEditorValues());
+  cardEditorDirty = false;
+  $("ceSave").addEventListener("click", saveCardEditor);
+  $("ceDelete").addEventListener("click", async () => {
+    if (!(await confirmDialog(t("confirmDeleteCard", {abbr:card.abbr}), t("delete")))) return;
     S.cards = S.cards.filter(c => c.id !== card.id);
     S.sets.forEach(s => { s.items = s.items.filter(id => id !== card.id); });
-    editingCardId = null;
+    editingCardId = null; cardEditorDirty = false;
     save(); clampIndex(); renderAll(); renderCardList(); renderCardEditor();
     toast(t("deletedCard"));
   });
@@ -3665,8 +3999,8 @@ buildShapeButtons("cropShapeBtns", "data-crop-shape", key => {
   syncCropShape();
   renderCrop();
 });
-$("logoDeleteBtn").addEventListener("click", () => {
-  if (!confirm(t("confirmDeleteLogo"))) return;
+$("logoDeleteBtn").addEventListener("click", async () => {
+  if (!(await confirmDialog(t("confirmDeleteLogo"), t("delete")))) return;
   S.logo = null; save(); renderAll(); renderLogoSettings();
   toast(t("deletedLogo"));
 });
@@ -3697,8 +4031,13 @@ function openCropper(src, onDone){
     fitCropFrame(true);
     syncCropShape();
     renderCrop();
+    crop._initial = JSON.stringify([crop.cx, crop.cy, crop.scale, crop.shape]);
   };
-  img.onerror = () => { alert(t("imageLoadFailed")); if (onDone) onDone(); };
+  img.onerror = () => {
+    showDialog({ message:t("imageLoadFailed"),
+      buttons:[{label:t("ok"), value:true, primary:true}] });
+    if (onDone) onDone();
+  };
   img.src = src;
 }
 function closeCropper(){
@@ -3804,7 +4143,7 @@ cropBox.addEventListener("wheel", e => {
   crop.scale *= Math.exp(-e.deltaY * 0.0012);
   renderCrop();
 }, { passive:false });
-$("cropCancelBtn").addEventListener("click", closeCropper);
+$("cropCancelBtn").addEventListener("click", () => requestCloseSheet("logoSheet"));
 $("cropSaveBtn").addEventListener("click", () => {
   if (!crop) return;
   /* Bake the framed square down to 256px so localStorage stays light.
@@ -3902,6 +4241,7 @@ setInterval(() => {
 const SHIFT_STEPS = [[0,0],[2,1],[-2,2],[1,-2],[-1,-1],[2,-1]];
 let shiftIdx = 0;
 setInterval(() => {
+  if (reducedMotion()) return; // pixel shift is motion too
   shiftIdx = (shiftIdx + 1) % SHIFT_STEPS.length;
   document.documentElement.style.setProperty("--shiftX", SHIFT_STEPS[shiftIdx][0] + "px");
   document.documentElement.style.setProperty("--shiftY", SHIFT_STEPS[shiftIdx][1] + "px");
@@ -3980,6 +4320,10 @@ window.addEventListener("load", relayout);
 window.addEventListener("pageshow", relayout);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", relayout);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+$("guideCloseBtn").addEventListener("click", closeGuide);
+$("guideShowBtn").addEventListener("click", () => {
+  closeSheet("settingsSheet"); showGuide();
+});
 clampIndex();
 applyLanguage();
 applyTheme();
@@ -3989,6 +4333,7 @@ renderAll();
 ensurePeekPainted();
 requestWakeLock();
 if (recoveredFromCorruption) setTimeout(() => toast(t("dataRecovered")), 600);
+if (!S.guideSeen) setTimeout(showGuide, 450);
 </script>
 </body>
 </html>
