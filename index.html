@@ -942,8 +942,8 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
 :root{--ui:1}
 .tb-btn{min-height:44px}
 #topbar{padding-top:6px;padding-bottom:6px}
-#voiceBtn,#lockBtn,#rotateBtn{min-width:44px}
-#rotateBtn,#lockBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#voiceBtn,#lockBtn{min-width:44px}
+#lockBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .ui-ico{width:20px;height:20px;display:block;flex:0 0 auto}
 .nav-arrow{display:flex;align-items:center;justify-content:center}
 .nav-arrow svg{width:30px;height:30px;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
@@ -1009,7 +1009,7 @@ body[data-theme="classic"] .guide-ico{color:#7d5f22;border-color:rgba(125,95,34,
    applyLayout() from the stage size; phone stages keep --ui:1. */
 body.large-ui .tb-btn{min-height:calc(44px*var(--ui));font-size:calc(14px*var(--ui));
   padding:calc(6px*var(--ui)) calc(14px*var(--ui))}
-body.large-ui #voiceBtn,body.large-ui #lockBtn,body.large-ui #rotateBtn{min-width:calc(44px*var(--ui))}
+body.large-ui #voiceBtn,body.large-ui #lockBtn{min-width:calc(44px*var(--ui))}
 body.large-ui .ui-ico,body.large-ui #voiceBtn svg,body.large-ui #lockBtn .pin-ico{
   width:calc(20px*var(--ui));height:calc(20px*var(--ui))}
 body.large-ui #wakeStatus{font-size:calc(12px*var(--ui))}
@@ -1052,12 +1052,19 @@ body.large-ui #toast{font-size:calc(17px*var(--ui));bottom:calc(84px*var(--ui))}
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
 
+/* Portrait phone (e.g. rotation lock left on): the Next line's
+   landscape width cap would truncate it to a few characters, so let
+   it run up to the minus disc instead. */
+@media (orientation:portrait) and (max-width:600px){
+  #gameMeta{max-width:calc(100% - 228px - var(--safeX))}
+}
+
 /* ===== Bottom-band spacing v36 =====
    The tab bar reserves the bottom safe area, so everything above it
    (Next text, counter, minus disc, toast) must reserve it too —
    otherwise on a real iPhone (21px home-indicator inset) they sit
-   ON the tabs. --safeB is set in applyLayout() (0 when rotated,
-   where the physical bottom inset is not the content bottom).
+   ON the tabs. --safeB is set in applyLayout() from the bottom
+   safe-area inset (home indicator).
    Gaps above the tab bar: Next/counter 14px, minus disc 16px. */
 :root{--safeB:0px}
 #tabs{padding-bottom:calc(4px + var(--safeB))}
@@ -1096,7 +1103,6 @@ body.display-locked #counterMinus:active{transform:none}
     <div class="spacer"></div>
     <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
     <button class="tb-btn off" id="voiceBtn" type="button" aria-pressed="false" aria-label="音声アナウンス" title="音声アナウンス"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
-    <button class="tb-btn" id="rotateBtn" type="button" title="表示回転" aria-label="表示回転" data-i18n-title="rotateTitle" data-i18n-aria="rotateTitle"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 2.8v4.4h-4.4"/></svg></button>
     <button class="tb-btn" id="lockBtn" type="button" title="表示ロック" aria-label="表示ロック"><svg class="pin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5l.8 6.2L18 12.5H6l2.7-3.3z"/><path d="M12 12.5V21"/></svg><span id="lockBtnLabel" hidden></span></button>
     <button class="tb-btn" id="settingsBtn" data-i18n="settings">設定</button>
   </div>
@@ -1235,13 +1241,6 @@ body.display-locked #counterMinus:active{transform:none}
     <p class="sub" style="margin-top:8px" data-i18n="pixelShiftNote">焼き付き対策として、表示位置を数分ごとに数ピクセル自動でずらします。</p>
     <h3 data-i18n="targetHandsHeading">1ゲームのハンド数目安（0で無効）</h3>
     <input type="number" id="targetHandsInput" min="0" max="99" step="1">
-    <h3 data-i18n="rotationHeading">表示回転</h3>
-    <div class="actions" style="margin-top:0">
-      <button class="mini-btn" data-rot="cw" data-i18n="rotCw">横向き（右回転）</button>
-      <button class="mini-btn" data-rot="ccw" data-i18n="rotCcw">横向き（左回転）</button>
-      <button class="mini-btn" data-rot="portrait" data-i18n="rotPortrait">縦向き</button>
-    </div>
-    <p class="sub" style="margin-top:8px" data-i18n="rotationNote">編集画面を開いている間は、キーボードに合わせて縦向き表示になります。閉じると元の向きに戻ります。</p>
     <div class="lock-banner" id="ioLockBanner"></div>
     <div class="paywall-cta"><button class="paywall-cta-btn" type="button"></button><span class="paywall-cta-note" data-i18n="paywallPriceNote"></span></div>
     <div class="lockable" id="ioSection">
@@ -1291,7 +1290,7 @@ body.display-locked #counterMinus:active{transform:none}
       <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M12 9.5v5M9.5 12h5"/></svg></span><span data-i18n="guideCounter"></span></div>
       <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="9" height="13" rx="1.6"/><path d="M10 7.5h8a1.6 1.6 0 0 1 1.6 1.6V20"/></svg></span><span data-i18n="guideCards"></span></div>
       <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg></span><span data-i18n="guideVoice"></span></div>
-      <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 2.8v4.4h-4.4"/></svg></span><span data-i18n="guideRotate"></span></div>
+      <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.8h3"/></svg></span><span data-i18n="guideOrientation"></span></div>
       <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5l.8 6.2L18 12.5H6l2.7-3.3z"/><path d="M12 12.5V21"/></svg></span><span data-i18n="guideLock"></span></div>
     </div>
     <button class="mini-btn primary" id="guideCloseBtn" type="button" data-i18n="guideClose">はじめる</button>
@@ -1311,7 +1310,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 42;
+const APP_VERSION = 43;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1509,7 +1508,7 @@ function defaultState(){
     sets: presetSets(),
     currentSetId: "set-horse",
     index: 0, handCount: 1,
-    targetHands: 0, rotation: "cw", language: detectLanguage(),
+    targetHands: 0, language: detectLanguage(),
     paid: true,
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
     voiceOn: false, voiceGender: "female", guideSeen: false,
@@ -1534,7 +1533,7 @@ function normalizeState(s){
     return null;
   const state = Object.assign(defaultState(), keepOnly(Object.assign({}, s),
     ["cards","sets","currentSetId","index","handCount","targetHands",
-     "rotation","language","paid","displayMode","autoDimMin","wakeOn",
+     "language","paid","displayMode","autoDimMin","wakeOn",
      "theme","voiceOn","voiceGender","logo","guideSeen"]));
   state.cards = state.cards.filter(c => c && typeof c === "object" && typeof c.id === "string" && c.id);
   const seenCardIds = new Set();
@@ -1617,7 +1616,6 @@ function normalizeState(s){
   state.index = Math.max(0, Math.round(state.index));
   if (typeof state.targetHands !== "number" || !isFinite(state.targetHands)) state.targetHands = 0;
   state.targetHands = Math.max(0, Math.min(99, Math.round(state.targetHands)));
-  if (["cw","ccw","portrait"].indexOf(state.rotation) < 0) state.rotation = "cw";
   if (["ja","en","es","pt","ko","zh"].indexOf(state.language) < 0) state.language = "ja";
   if (["normal","night"].indexOf(state.displayMode) < 0) state.displayMode = "normal";
   if (["modern","classic","felt"].indexOf(state.theme) < 0) state.theme = "modern";
@@ -1992,7 +1990,7 @@ const I18N = {
     voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました", voiceStartNote:"起動時は常にオフです。メイン画面のスピーカーボタンでオンにすると音声が有効になり、サンプルが流れます。",
     paywallTitle:"有料機能のご案内", paywallOnce:"買い切り", paywallSub:"一度の購入で、以下すべてが使えるようになります。", featSets:"セット編集・カスタムセット作成（順番変更・複製も）", featCards:"追加カード設定（カードの作成・編集）", featLogo:"店・クラブのロゴ表示", featIo:"設定バックアップ（ファイルで端末間移行・ロゴ含む）", buyBtn:"{price} で購入", purchasedBtn:"✓ 購入済み", restoreBtn:"購入を復元", paywallPriceNote:"表示価格は目安です。正式な価格はストアの購入画面でご確認ください。", protoBuyNote:"プロトタイプでは下の切り替えで「課金済」にしてください（製品版ではストア課金になります）", protoRestoreNote:"プロトタイプでは復元できません（製品版ではストアから復元します）", lockOverlay:"{price} で解放", bannerCta:"タップで購入案内（{price}・買い切り）", ioSampleNote:"サンプル表示です。購入するとバックアップファイルを作成・取り込みできます", protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", setsLockedNote:"セットの作成・編集は有料機能です。無課金ではセットの選択のみできます。", lockedToast:"有料機能です", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
     setSwitch:"セット切替", setsEdit:"セット編集",
-    cards:"カード", settings:"設定", rotateTitle:"表示回転",
+    cards:"カード", settings:"設定",
     prevGame:"前のゲーム", nextGame:"次のゲーム",
     counterLabel:"ハンド数カウント（タップで+1）", counterMinusLabel:"ハンド数を1減らす",
     wakeInit:"常時点灯", wakeOn:"常時点灯中", wakeWait:"常時点灯 待機", wakeUnsupported:"常時点灯 非対応",
@@ -2002,9 +2000,7 @@ const I18N = {
     logoHeading:"店・クラブのロゴ", logoAlt:"ロゴ", logoNone:"ロゴ未設定",
     logoShapeHint:"形は下で選択", logoPick:"写真フォルダから選ぶ",
     logoEdit:"位置・大きさを調整", logoDelete:"ロゴを削除",
-    targetHandsHeading:"1ゲームのハンド数目安（0で無効）", rotationHeading:"表示回転",
-    rotCw:"横向き（右回転）", rotCcw:"横向き（左回転）", rotPortrait:"縦向き",
-    rotationNote:"編集画面を開いている間は、キーボードに合わせて縦向き表示になります。閉じると元の向きに戻ります。", handMinus:"ハンド −1",
+    targetHandsHeading:"1ゲームのハンド数目安（0で無効）", handMinus:"ハンド −1",
     ioHeading:"設定バックアップ",
     ioDesc:"セット・カード・表示設定・ロゴをファイルに保存します。共有・保存したファイルを他の端末で取り込むと移行できます。",
     backupShare:"バックアップを共有・保存", backupImport:"ファイルから取り込む", backupFileAria:"取り込むバックアップファイル", backupOverwrite:"この内容で上書きする", backupOverwriteNote:"現在の設定は上書きされます。", backupLogoYes:"ロゴあり", backupLogoNo:"ロゴなし", backupDateUnknown:"不明", backupSaved:"バックアップを作成しました", backupFailed:"バックアップを作成できませんでした", errLogo:"ロゴ画像の形式またはサイズが不正です。",
@@ -2032,7 +2028,7 @@ const I18N = {
     wakeNoteDisabled:"常時点灯はオフです。画面は端末の設定どおり自動で消えます。",
     wakeNoteUnsupported:"この環境は常時点灯（Wake Lock）に対応していないため、画面の自動消灯を防げません。",
     targetHandsSet:"目安を{n}ハンドに設定しました", targetHandsOff:"ハンド数目安を無効にしました",
-    rotationChanged:"表示回転を変更しました", cardLimitReached:"カードは最大{n}枚までです", setLimitReached:"セットは最大{n}個までです", setItemsLimitReached:"1セットは最大{n}件までです", errTooLarge:"バックアップファイルが大きすぎます（最大{n}）。",
+    cardLimitReached:"カードは最大{n}枚までです", setLimitReached:"セットは最大{n}個までです", setItemsLimitReached:"1セットは最大{n}件までです", errTooLarge:"バックアップファイルが大きすぎます（最大{n}）。",
     errUnreadable:"バックアップファイルを読み取れませんでした。",
     errFormat:"バックアップファイルの形式が違います。",
     errNotApp:"このアプリのバックアップファイルではありません。",
@@ -2042,7 +2038,7 @@ const I18N = {
     imported:"バックアップを取り込みました",
     logoShapeChanged:"ロゴの形を変更しました", confirmDeleteLogo:"ロゴを削除しますか？",
     deletedLogo:"ロゴを削除しました", imageLoadFailed:"画像を読み込めませんでした。",
-    logoSaved:"ロゴを保存しました", closeLabel:"閉じる", guideHeading:"使い方", guideShow:"使い方を見る", guideTitle:"はじめに", guideSwipe:"カードを左右にスワイプするとゲームが切り替わります", guideCounter:"右下のカウンターをタップするとハンド数が増え、「−」で減ります", guideCards:"左上の小さなカードは初期ハンド枚数です", guideVoice:"スピーカーボタンで音声アナウンスをオン・オフできます", guideRotate:"回転ボタンで表示の向きを切り替えます", guideLock:"ピンボタンで表示をロックすると、解除ボタン以外の操作ができなくなります。解除はボタンを2回タップします", guideClose:"はじめる", unsavedTitle:"未保存の変更", unsavedMessage:"保存していない変更があります。どうしますか？", discardChanges:"破棄する", ok:"OK", moveUp:"上へ", moveDown:"下へ", emptySetCard:"セットにゲームを追加してください"
+    logoSaved:"ロゴを保存しました", closeLabel:"閉じる", guideHeading:"使い方", guideShow:"使い方を見る", guideTitle:"はじめに", guideSwipe:"カードを左右にスワイプするとゲームが切り替わります", guideCounter:"右下のカウンターをタップするとハンド数が増え、「−」で減ります", guideCards:"左上の小さなカードは初期ハンド枚数です", guideVoice:"スピーカーボタンで音声アナウンスをオン・オフできます", guideOrientation:"横向きにならない場合は、端末の画面回転ロックを解除してください", guideLock:"ピンボタンで表示をロックすると、解除ボタン以外の操作ができなくなります。解除はボタンを2回タップします", guideClose:"はじめる", unsavedTitle:"未保存の変更", unsavedMessage:"保存していない変更があります。どうしますか？", discardChanges:"破棄する", ok:"OK", moveUp:"上へ", moveDown:"下へ", emptySetCard:"セットにゲームを追加してください"
   },
   en: {
     title:"Mix Game Card", displayHeading:"Display mode (long sessions)", modeNormal:"Normal", modeNight:"Night (dim)", modeNormalOn:"Normal display", modeNightOn:"Night (dim) display", autoDimHeading:"Auto-dim (dims when idle, tap to wake)", autoDimOff:"Off", autoDimUnit:"min", autoDimSet:"Auto-dim after {n} min", autoDimOffToast:"Auto-dim off", wakeToggleHeading:"Keep screen on", wakeOnBtn:"On", wakeOffBtn:"Off", wakeOnToast:"Keep screen on: on", wakeOffToast:"Keep screen on: off", wakeOffState:"Screen lock allowed", pixelShiftNote:"To prevent burn-in, the display shifts by a few pixels every few minutes.",
@@ -2050,7 +2046,7 @@ const I18N = {
     voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected", voiceStartNote:"Always off at startup. Turn it on with the speaker button on the main screen; that enables sound and plays a sample.",
     paywallTitle:"Premium features", paywallOnce:"one-time", paywallSub:"One purchase unlocks everything below.", featSets:"Set editing & custom sets (reorder and duplicate too)", featCards:"Additional card settings (create & edit cards)", featLogo:"Shop / club logo display", featIo:"Settings backup (file transfer between devices, logo included)", buyBtn:"Buy for {price}", purchasedBtn:"✓ Purchased", restoreBtn:"Restore purchase", paywallPriceNote:"Shown price is a guide. The store purchase screen shows the official price.", protoBuyNote:"In the prototype, use the switch below to set Purchased (store billing in the product)", protoRestoreNote:"Restore is unavailable in the prototype (store restore in the product)", lockOverlay:"Unlock for {price}", bannerCta:"Tap for purchase info ({price}, one-time)", ioSampleNote:"Sample only. Purchase to create and import backup files", protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"Adding/editing cards is a paid feature. Free view shows the free games only.", setsLockedNote:"Creating/editing sets is a paid feature. Free view can only select sets.", lockedToast:"Paid feature", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
     setSwitch:"Switch set", setsEdit:"Edit Sets",
-    cards:"Cards", settings:"Settings", rotateTitle:"Rotate display",
+    cards:"Cards", settings:"Settings",
     prevGame:"Previous game", nextGame:"Next game",
     counterLabel:"Hand counter (tap for +1)", counterMinusLabel:"Decrease hand count by 1",
     wakeInit:"Keep awake", wakeOn:"Screen awake", wakeWait:"Keep awake: standby",
@@ -2061,9 +2057,7 @@ const I18N = {
     logoHeading:"Shop / Club Logo", logoAlt:"Logo", logoNone:"No logo set",
     logoShapeHint:"Choose a shape below", logoPick:"Choose from Photos",
     logoEdit:"Adjust Position & Size", logoDelete:"Delete Logo",
-    targetHandsHeading:"Hands per Game (0 = off)", rotationHeading:"Display Rotation",
-    rotCw:"Landscape (rotate right)", rotCcw:"Landscape (rotate left)", rotPortrait:"Portrait",
-    rotationNote:"While an edit screen is open, the display switches to portrait to match the keyboard. Closing it restores the previous orientation.", handMinus:"Hand −1",
+    targetHandsHeading:"Hands per Game (0 = off)", handMinus:"Hand −1",
     ioHeading:"Settings Backup",
     ioDesc:"Saves your sets, cards, display settings and logo to a file. Share or save it, then import the file on another device to transfer.",
     backupShare:"Share / Save Backup", backupImport:"Import from File", backupFileAria:"Backup file to import", backupOverwrite:"Overwrite with This Backup", backupOverwriteNote:"Your current settings will be overwritten.", backupLogoYes:"logo included", backupLogoNo:"no logo", backupDateUnknown:"unknown", backupSaved:"Backup created", backupFailed:"Could not create the backup", errLogo:"The logo image format or size is invalid.",
@@ -2091,7 +2085,7 @@ const I18N = {
     wakeNoteDisabled:"Keep screen on is off. The screen will dim according to your device settings.",
     wakeNoteUnsupported:"This environment does not support Wake Lock, so the screen may dim automatically.",
     targetHandsSet:"Set to {n} hands per game", targetHandsOff:"Hands-per-game guide turned off",
-    rotationChanged:"Display rotation changed", cardLimitReached:"Cards are limited to {n}.", setLimitReached:"Sets are limited to {n}.", setItemsLimitReached:"A set can hold up to {n} games.", errTooLarge:"The backup file is too large (max {n}).",
+    cardLimitReached:"Cards are limited to {n}.", setLimitReached:"Sets are limited to {n}.", setItemsLimitReached:"A set can hold up to {n} games.", errTooLarge:"The backup file is too large (max {n}).",
     errUnreadable:"Could not read the backup file.",
     errFormat:"This is not a valid backup file.",
     errNotApp:"This backup file is not from this app.",
@@ -2101,7 +2095,7 @@ const I18N = {
     imported:"Backup imported",
     logoShapeChanged:"Logo shape changed", confirmDeleteLogo:"Delete the logo?",
     deletedLogo:"Logo deleted", imageLoadFailed:"Could not load the image.",
-    logoSaved:"Logo saved", closeLabel:"Close", guideHeading:"How to use", guideShow:"Show guide", guideTitle:"Getting started", guideSwipe:"Swipe the card left or right to change games.", guideCounter:"Tap the counter at bottom right to add a hand; tap − to subtract.", guideCards:"The small cards at top left show the starting hand size.", guideVoice:"The speaker button turns voice announcements on and off.", guideRotate:"The rotate button changes the display orientation.", guideLock:"The pin button locks the display so nothing but the unlock button works. Tap it twice to unlock.", guideClose:"Start", unsavedTitle:"Unsaved changes", unsavedMessage:"You have unsaved changes. What would you like to do?", discardChanges:"Discard", ok:"OK", moveUp:"Move up", moveDown:"Move down", emptySetCard:"Add games to this set"
+    logoSaved:"Logo saved", closeLabel:"Close", guideHeading:"How to use", guideShow:"Show guide", guideTitle:"Getting started", guideSwipe:"Swipe the card left or right to change games.", guideCounter:"Tap the counter at bottom right to add a hand; tap − to subtract.", guideCards:"The small cards at top left show the starting hand size.", guideVoice:"The speaker button turns voice announcements on and off.", guideOrientation:"If the display does not turn sideways, turn off your device's orientation lock.", guideLock:"The pin button locks the display so nothing but the unlock button works. Tap it twice to unlock.", guideClose:"Start", unsavedTitle:"Unsaved changes", unsavedMessage:"You have unsaved changes. What would you like to do?", discardChanges:"Discard", ok:"OK", moveUp:"Move up", moveDown:"Move down", emptySetCard:"Add games to this set"
   },
   es: {
     title:"Tarjeta de Juegos Mixtos", displayHeading:"Modo de pantalla (sesiones largas)", modeNormal:"Normal", modeNight:"Noche (atenuado)", modeNormalOn:"Pantalla normal", modeNightOn:"Pantalla nocturna atenuada", autoDimHeading:"Atenuación automática (toca para despertar)", autoDimOff:"No", autoDimUnit:"min", autoDimSet:"Atenuar tras {n} min", autoDimOffToast:"Atenuación automática desactivada", wakeToggleHeading:"Mantener pantalla encendida", wakeOnBtn:"Sí", wakeOffBtn:"No", wakeOnToast:"Pantalla siempre encendida: sí", wakeOffToast:"Pantalla siempre encendida: no", wakeOffState:"Bloqueo permitido", pixelShiftNote:"Para evitar quemado de pantalla, la imagen se desplaza unos píxeles cada pocos minutos.",
@@ -2109,7 +2103,7 @@ const I18N = {
     voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada", voiceStartNote:"Siempre desactivado al iniciar. Actívalo con el botón de altavoz de la pantalla principal; eso habilita el sonido y reproduce una muestra.",
     paywallTitle:"Funciones premium", paywallOnce:"pago único", paywallSub:"Una compra desbloquea todo lo siguiente.", featSets:"Editar conjuntos y crear conjuntos personalizados (también reordenar y duplicar)", featCards:"Ajustes adicionales de cartas (crear y editar cartas)", featLogo:"Mostrar el logotipo de la tienda / club", featIo:"Copia de seguridad de ajustes (archivo entre dispositivos, logo incluido)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"El precio mostrado es orientativo. El precio oficial aparece en la tienda.", protoBuyNote:"En el prototipo, usa el interruptor de abajo (pago de la tienda en el producto)", protoRestoreNote:"Restaurar no está disponible en el prototipo (restauración de la tienda en el producto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toca para ver la compra ({price}, pago único)", ioSampleNote:"Solo un ejemplo. Compra para crear e importar archivos de copia de seguridad", protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", setsLockedNote:"Crear/editar conjuntos es de pago. En la vista gratuita solo puedes seleccionar conjuntos.", lockedToast:"Función de pago", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
     setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
-    cards:"Tarjetas", settings:"Ajustes", rotateTitle:"Girar pantalla",
+    cards:"Tarjetas", settings:"Ajustes",
     prevGame:"Juego anterior", nextGame:"Juego siguiente",
     counterLabel:"Contador de manos (toca para +1)", counterMinusLabel:"Restar 1 mano",
     wakeInit:"Pantalla activa", wakeOn:"Pantalla siempre activa", wakeWait:"Pantalla activa: en espera",
@@ -2120,9 +2114,7 @@ const I18N = {
     logoHeading:"Logo del local / club", logoAlt:"Logo", logoNone:"Sin logo",
     logoShapeHint:"Elige una forma abajo", logoPick:"Elegir de Fotos",
     logoEdit:"Ajustar posición y tamaño", logoDelete:"Eliminar logo",
-    targetHandsHeading:"Manos por juego (0 = desactivado)", rotationHeading:"Rotación de pantalla",
-    rotCw:"Horizontal (girar a la derecha)", rotCcw:"Horizontal (girar a la izquierda)", rotPortrait:"Vertical",
-    rotationNote:"Mientras una pantalla de edición está abierta, la vista pasa a vertical para coincidir con el teclado. Al cerrarla vuelve a la orientación anterior.", handMinus:"Mano −1",
+    targetHandsHeading:"Manos por juego (0 = desactivado)", handMinus:"Mano −1",
     ioHeading:"Copia de seguridad de ajustes",
     ioDesc:"Guarda tus conjuntos, tarjetas, ajustes de pantalla y logo en un archivo. Compártelo o guárdalo e impórtalo en otro dispositivo para transferirlo.",
     backupShare:"Compartir / guardar copia", backupImport:"Importar desde archivo", backupFileAria:"Archivo de copia de seguridad a importar", backupOverwrite:"Sobrescribir con esta copia", backupOverwriteNote:"Tus ajustes actuales se sobrescribirán.", backupLogoYes:"con logo", backupLogoNo:"sin logo", backupDateUnknown:"desconocida", backupSaved:"Copia de seguridad creada", backupFailed:"No se pudo crear la copia de seguridad", errLogo:"El formato o tamaño de la imagen del logo no es válido.",
@@ -2150,7 +2142,7 @@ const I18N = {
     wakeNoteDisabled:"Mantener pantalla encendida está desactivado. La pantalla se apagará según los ajustes del dispositivo.",
     wakeNoteUnsupported:"Este entorno no admite Wake Lock, así que la pantalla puede apagarse automáticamente.",
     targetHandsSet:"Ajustado a {n} manos por juego", targetHandsOff:"Guía de manos por juego desactivada",
-    rotationChanged:"Rotación de pantalla cambiada", cardLimitReached:"Máximo de {n} tarjetas.", setLimitReached:"Máximo de {n} conjuntos.", setItemsLimitReached:"Un conjunto puede tener hasta {n} juegos.", errTooLarge:"El archivo de copia de seguridad es demasiado grande (máx. {n}).",
+    cardLimitReached:"Máximo de {n} tarjetas.", setLimitReached:"Máximo de {n} conjuntos.", setItemsLimitReached:"Un conjunto puede tener hasta {n} juegos.", errTooLarge:"El archivo de copia de seguridad es demasiado grande (máx. {n}).",
     errUnreadable:"No se pudo leer el archivo de copia de seguridad.",
     errFormat:"Este no es un archivo de copia de seguridad válido.",
     errNotApp:"Este archivo de copia de seguridad no es de esta aplicación.",
@@ -2160,7 +2152,7 @@ const I18N = {
     imported:"Copia de seguridad importada",
     logoShapeChanged:"Forma del logo cambiada", confirmDeleteLogo:"¿Eliminar el logo?",
     deletedLogo:"Logo eliminado", imageLoadFailed:"No se pudo cargar la imagen.",
-    logoSaved:"Logo guardado", closeLabel:"Cerrar", guideHeading:"Cómo usar", guideShow:"Ver la guía", guideTitle:"Para empezar", guideSwipe:"Desliza la carta a izquierda o derecha para cambiar de juego.", guideCounter:"Toca el contador de abajo a la derecha para sumar una mano; toca − para restar.", guideCards:"Las cartitas de arriba a la izquierda muestran las cartas iniciales.", guideVoice:"El botón del altavoz activa o desactiva los anuncios de voz.", guideRotate:"El botón de rotación cambia la orientación de la pantalla.", guideLock:"El botón de chincheta bloquea la pantalla: solo funciona el botón de desbloqueo. Tócalo dos veces para desbloquear.", guideClose:"Empezar", unsavedTitle:"Cambios sin guardar", unsavedMessage:"Tienes cambios sin guardar. ¿Qué quieres hacer?", discardChanges:"Descartar", ok:"OK", moveUp:"Subir", moveDown:"Bajar", emptySetCard:"Añade juegos a este conjunto"
+    logoSaved:"Logo guardado", closeLabel:"Cerrar", guideHeading:"Cómo usar", guideShow:"Ver la guía", guideTitle:"Para empezar", guideSwipe:"Desliza la carta a izquierda o derecha para cambiar de juego.", guideCounter:"Toca el contador de abajo a la derecha para sumar una mano; toca − para restar.", guideCards:"Las cartitas de arriba a la izquierda muestran las cartas iniciales.", guideVoice:"El botón del altavoz activa o desactiva los anuncios de voz.", guideOrientation:"Si la pantalla no gira a horizontal, desactiva el bloqueo de rotación del dispositivo.", guideLock:"El botón de chincheta bloquea la pantalla: solo funciona el botón de desbloqueo. Tócalo dos veces para desbloquear.", guideClose:"Empezar", unsavedTitle:"Cambios sin guardar", unsavedMessage:"Tienes cambios sin guardar. ¿Qué quieres hacer?", discardChanges:"Descartar", ok:"OK", moveUp:"Subir", moveDown:"Bajar", emptySetCard:"Añade juegos a este conjunto"
   },
   pt: {
     title:"Carta de Jogos Mistos", displayHeading:"Modo de tela (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Tela normal", modeNightOn:"Tela noturna reduzida", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter a tela ligada", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter a tela ligada: sim", wakeOffToast:"Manter a tela ligada: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, a tela se desloca alguns pixels a cada poucos minutos.",
@@ -2168,7 +2160,7 @@ const I18N = {
     voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada", voiceStartNote:"Sempre desligado ao iniciar. Ligue com o botão de alto-falante na tela principal; isso habilita o som e reproduz uma amostra.",
     paywallTitle:"Recursos premium", paywallOnce:"pagamento único", paywallSub:"Uma compra desbloqueia tudo abaixo.", featSets:"Editar conjuntos e criar conjuntos personalizados (reordenar e duplicar também)", featCards:"Configurações adicionais de cartas (criar e editar cartas)", featLogo:"Exibir o logotipo da loja / clube", featIo:"Backup de configurações (arquivo entre dispositivos, logotipo incluído)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"O preço exibido é uma referência. O preço oficial aparece na loja.", protoBuyNote:"No protótipo, use o seletor abaixo (pagamento da loja no produto)", protoRestoreNote:"Restaurar indisponível no protótipo (restauração da loja no produto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toque para ver a compra ({price}, pagamento único)", ioSampleNote:"Apenas exemplo. Compre para criar e importar arquivos de backup", protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", setsLockedNote:"Criar/editar conjuntos é recurso pago. No modo gratuito, só é possível selecionar conjuntos.", lockedToast:"Recurso pago", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
     setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
-    cards:"Cartas", settings:"Configurações", rotateTitle:"Girar a tela",
+    cards:"Cartas", settings:"Configurações",
     prevGame:"Jogo anterior", nextGame:"Jogo seguinte",
     counterLabel:"Contador de mãos (toque para +1)", counterMinusLabel:"Diminuir 1 mão",
     wakeInit:"Tela ativa", wakeOn:"Tela sempre ativa", wakeWait:"Tela ativa: em espera",
@@ -2179,9 +2171,7 @@ const I18N = {
     logoHeading:"Logotipo da sala / clube", logoAlt:"Logotipo", logoNone:"Sem logotipo",
     logoShapeHint:"Escolha uma forma abaixo", logoPick:"Escolher das Fotos",
     logoEdit:"Ajustar posição e tamanho", logoDelete:"Excluir logotipo",
-    targetHandsHeading:"Mãos por jogo (0 = desligado)", rotationHeading:"Rotação da tela",
-    rotCw:"Horizontal (girar para a direita)", rotCcw:"Horizontal (girar para a esquerda)", rotPortrait:"Vertical",
-    rotationNote:"Enquanto uma tela de edição está aberta, a exibição passa a vertical para coincidir com o teclado. Ao fechá-lo, volta à orientação anterior.", handMinus:"Mão −1",
+    targetHandsHeading:"Mãos por jogo (0 = desligado)", handMinus:"Mão −1",
     ioHeading:"Backup de configurações",
     ioDesc:"Salva seus conjuntos, cartas, configurações de tela e logotipo em um arquivo. Compartilhe ou salve e importe o arquivo em outro dispositivo para transferir.",
     backupShare:"Compartilhar / salvar backup", backupImport:"Importar de arquivo", backupFileAria:"Arquivo de backup para importar", backupOverwrite:"Substituir por este backup", backupOverwriteNote:"Suas configurações atuais serão substituídas.", backupLogoYes:"com logotipo", backupLogoNo:"sem logotipo", backupDateUnknown:"desconhecida", backupSaved:"Backup criado", backupFailed:"Não foi possível criar o backup", errLogo:"O formato ou tamanho da imagem do logotipo é inválido.",
@@ -2209,7 +2199,7 @@ const I18N = {
     wakeNoteDisabled:"Manter a tela ligada está desligado. A tela apagará conforme as configurações do dispositivo.",
     wakeNoteUnsupported:"Este ambiente não suporta Wake Lock, por isso a tela pode escurecer automaticamente.",
     targetHandsSet:"Definido para {n} mãos por jogo", targetHandsOff:"Guia de mãos por jogo desligado",
-    rotationChanged:"Rotação da tela alterada", cardLimitReached:"Limite de {n} cartas.", setLimitReached:"Limite de {n} conjuntos.", setItemsLimitReached:"Um conjunto pode ter até {n} jogos.", errTooLarge:"O arquivo de backup é grande demais (máx. {n}).",
+    cardLimitReached:"Limite de {n} cartas.", setLimitReached:"Limite de {n} conjuntos.", setItemsLimitReached:"Um conjunto pode ter até {n} jogos.", errTooLarge:"O arquivo de backup é grande demais (máx. {n}).",
     errUnreadable:"Não foi possível ler o arquivo de backup.",
     errFormat:"Este não é um arquivo de backup válido.",
     errNotApp:"Este arquivo de backup não é deste aplicativo.",
@@ -2219,7 +2209,7 @@ const I18N = {
     imported:"Backup importado",
     logoShapeChanged:"Forma do logotipo alterada", confirmDeleteLogo:"Excluir o logotipo?",
     deletedLogo:"Logotipo excluído", imageLoadFailed:"Não foi possível carregar a imagem.",
-    logoSaved:"Logotipo salvo", closeLabel:"Fechar", guideHeading:"Como usar", guideShow:"Ver o guia", guideTitle:"Para começar", guideSwipe:"Deslize o cartão para a esquerda ou direita para trocar de jogo.", guideCounter:"Toque no contador no canto inferior direito para somar uma mão; toque em − para subtrair.", guideCards:"As cartinhas no canto superior esquerdo mostram as cartas iniciais.", guideVoice:"O botão do alto-falante liga e desliga os anúncios de voz.", guideRotate:"O botão de rotação muda a orientação da tela.", guideLock:"O botão de alfinete bloqueia a tela: só o botão de desbloquear funciona. Toque duas vezes para desbloquear.", guideClose:"Começar", unsavedTitle:"Alterações não salvas", unsavedMessage:"Há alterações não salvas. O que você quer fazer?", discardChanges:"Descartar", ok:"OK", moveUp:"Mover para cima", moveDown:"Mover para baixo", emptySetCard:"Adicione jogos a este conjunto"
+    logoSaved:"Logotipo salvo", closeLabel:"Fechar", guideHeading:"Como usar", guideShow:"Ver o guia", guideTitle:"Para começar", guideSwipe:"Deslize o cartão para a esquerda ou direita para trocar de jogo.", guideCounter:"Toque no contador no canto inferior direito para somar uma mão; toque em − para subtrair.", guideCards:"As cartinhas no canto superior esquerdo mostram as cartas iniciais.", guideVoice:"O botão do alto-falante liga e desliga os anúncios de voz.", guideOrientation:"Se a tela não girar para a horizontal, desative o bloqueio de rotação do aparelho.", guideLock:"O botão de alfinete bloqueia a tela: só o botão de desbloquear funciona. Toque duas vezes para desbloquear.", guideClose:"Começar", unsavedTitle:"Alterações não salvas", unsavedMessage:"Há alterações não salvas. O que você quer fazer?", discardChanges:"Descartar", ok:"OK", moveUp:"Mover para cima", moveDown:"Mover para baixo", emptySetCard:"Adicione jogos a este conjunto"
   },
   ko: {
     title:"믹스 게임 카드", displayHeading:"표시 모드(장시간 표시 대책)", modeNormal:"일반", modeNight:"야간(감광)", modeNormalOn:"일반 표시로 했습니다", modeNightOn:"야간(감광) 표시로 했습니다", autoDimHeading:"자동 감광(미조작 시 어둡게, 탭으로 복귀)", autoDimOff:"끄기", autoDimUnit:"분", autoDimSet:"{n}분 후 자동 감광합니다", autoDimOffToast:"자동 감광을 껐습니다", wakeToggleHeading:"상시 점등", wakeOnBtn:"켜기", wakeOffBtn:"끄기", wakeOnToast:"상시 점등을 켰습니다", wakeOffToast:"상시 점등을 껐습니다", wakeOffState:"상시 점등 꺼짐", pixelShiftNote:"번인 방지를 위해 표시 위치를 몇 분마다 몇 픽셀씩 자동으로 이동합니다.",
@@ -2227,7 +2217,7 @@ const I18N = {
     voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다", voiceStartNote:"시작할 때는 항상 꺼져 있습니다. 메인 화면의 스피커 버튼으로 켜면 소리가 활성화되고 샘플이 재생됩니다.",
     paywallTitle:"유료 기능 안내", paywallOnce:"1회 구매", paywallSub:"한 번 구매하면 아래 기능을 모두 사용할 수 있습니다.", featSets:"세트 편집·커스텀 세트 만들기(순서 변경·복제도)", featCards:"추가 카드 설정(카드 만들기·편집)", featLogo:"가게·클럽 로고 표시", featIo:"설정 백업(파일로 기기 간 이동·로고 포함)", buyBtn:"{price}에 구매", purchasedBtn:"✓ 구매 완료", restoreBtn:"구매 복원", paywallPriceNote:"표시 가격은 참고용입니다. 정식 가격은 스토어 구매 화면에서 확인하세요.", protoBuyNote:"프로토타입에서는 아래 전환으로 결제 완료로 바꿔 주세요(제품판에서는 스토어 결제)", protoRestoreNote:"프로토타입에서는 복원할 수 없습니다(제품판에서는 스토어에서 복원)", lockOverlay:"{price}에 해제", bannerCta:"탭하면 구매 안내({price}, 1회 구매)", ioSampleNote:"샘플 표시입니다. 구매하면 백업 파일을 만들고 가져올 수 있습니다", protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", setsLockedNote:"세트 생성·편집은 유료 기능입니다. 무료 보기에서는 세트 선택만 가능합니다.", lockedToast:"유료 기능입니다", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
     setSwitch:"세트 전환", setsEdit:"세트 편집",
-    cards:"카드", settings:"설정", rotateTitle:"화면 회전",
+    cards:"카드", settings:"설정",
     prevGame:"이전 게임", nextGame:"다음 게임",
     counterLabel:"핸드 카운터 (탭하면 +1)", counterMinusLabel:"핸드 수 1 줄이기",
     wakeInit:"화면 켜짐 유지", wakeOn:"화면 항상 켜짐", wakeWait:"화면 켜짐 유지 대기",
@@ -2238,9 +2228,7 @@ const I18N = {
     logoHeading:"매장 / 클럽 로고", logoAlt:"로고", logoNone:"로고 없음",
     logoShapeHint:"아래에서 모양 선택", logoPick:"사진에서 선택",
     logoEdit:"위치·크기 조정", logoDelete:"로고 삭제",
-    targetHandsHeading:"게임당 핸드 수 기준 (0이면 끔)", rotationHeading:"화면 회전",
-    rotCw:"가로 (오른쪽 회전)", rotCcw:"가로 (왼쪽 회전)", rotPortrait:"세로",
-    rotationNote:"편집 화면이 열려 있는 동안에는 키보드에 맞춰 세로 표시로 바뀝니다. 닫으면 원래 방향으로 돌아갑니다.", handMinus:"핸드 −1",
+    targetHandsHeading:"게임당 핸드 수 기준 (0이면 끔)", handMinus:"핸드 −1",
     ioHeading:"설정 백업",
     ioDesc:"세트·카드·화면 설정·로고를 파일에 저장합니다. 공유·저장한 파일을 다른 기기에서 가져오면 옮길 수 있습니다.",
     backupShare:"백업 공유·저장", backupImport:"파일에서 가져오기", backupFileAria:"가져올 백업 파일", backupOverwrite:"이 내용으로 덮어쓰기", backupOverwriteNote:"현재 설정은 덮어씌워집니다.", backupLogoYes:"로고 있음", backupLogoNo:"로고 없음", backupDateUnknown:"알 수 없음", backupSaved:"백업을 만들었습니다", backupFailed:"백업을 만들 수 없습니다", errLogo:"로고 이미지 형식 또는 크기가 올바르지 않습니다.",
@@ -2268,7 +2256,7 @@ const I18N = {
     wakeNoteDisabled:"상시 점등이 꺼져 있습니다. 화면은 기기 설정에 따라 자동으로 꺼집니다.",
     wakeNoteUnsupported:"이 환경은 Wake Lock을 지원하지 않아 화면이 자동으로 꺼질 수 있습니다.",
     targetHandsSet:"게임당 {n}핸드로 설정했습니다", targetHandsOff:"핸드 수 기준을 껐습니다",
-    rotationChanged:"화면 회전을 변경했습니다", cardLimitReached:"카드는 최대 {n}개까지입니다", setLimitReached:"세트는 최대 {n}개까지입니다", setItemsLimitReached:"한 세트에는 최대 {n}개까지 넣을 수 있습니다", errTooLarge:"백업 파일이 너무 큽니다(최대 {n}).",
+    cardLimitReached:"카드는 최대 {n}개까지입니다", setLimitReached:"세트는 최대 {n}개까지입니다", setItemsLimitReached:"한 세트에는 최대 {n}개까지 넣을 수 있습니다", errTooLarge:"백업 파일이 너무 큽니다(최대 {n}).",
     errUnreadable:"백업 파일을 읽을 수 없습니다.",
     errFormat:"백업 파일 형식이 아닙니다.",
     errNotApp:"이 앱의 백업 파일이 아닙니다.",
@@ -2278,7 +2266,7 @@ const I18N = {
     imported:"백업을 가져왔습니다",
     logoShapeChanged:"로고 모양을 변경했습니다", confirmDeleteLogo:"로고를 삭제할까요?",
     deletedLogo:"로고를 삭제했습니다", imageLoadFailed:"이미지를 불러올 수 없습니다.",
-    logoSaved:"로고를 저장했습니다", closeLabel:"닫기", guideHeading:"사용법", guideShow:"사용법 보기", guideTitle:"시작하기", guideSwipe:"카드를 좌우로 스와이프하면 게임이 바뀝니다.", guideCounter:"오른쪽 아래 카운터를 탭하면 핸드 수가 늘고, −를 탭하면 줄어듭니다.", guideCards:"왼쪽 위 작은 카드는 시작 핸드 장수입니다.", guideVoice:"스피커 버튼으로 음성 안내를 켜고 끌 수 있습니다.", guideRotate:"회전 버튼으로 화면 방향을 바꿉니다.", guideLock:"핀 버튼으로 화면을 잠그면 해제 버튼 외에는 아무것도 작동하지 않습니다. 해제는 버튼을 두 번 탭하세요.", guideClose:"시작", unsavedTitle:"저장되지 않은 변경", unsavedMessage:"저장하지 않은 변경이 있습니다. 어떻게 할까요?", discardChanges:"버리기", ok:"OK", moveUp:"위로", moveDown:"아래로", emptySetCard:"이 세트에 게임을 추가하세요"
+    logoSaved:"로고를 저장했습니다", closeLabel:"닫기", guideHeading:"사용법", guideShow:"사용법 보기", guideTitle:"시작하기", guideSwipe:"카드를 좌우로 스와이프하면 게임이 바뀝니다.", guideCounter:"오른쪽 아래 카운터를 탭하면 핸드 수가 늘고, −를 탭하면 줄어듭니다.", guideCards:"왼쪽 위 작은 카드는 시작 핸드 장수입니다.", guideVoice:"스피커 버튼으로 음성 안내를 켜고 끌 수 있습니다.", guideOrientation:"화면이 가로로 돌아가지 않으면 기기의 화면 회전 잠금을 해제하세요.", guideLock:"핀 버튼으로 화면을 잠그면 해제 버튼 외에는 아무것도 작동하지 않습니다. 해제는 버튼을 두 번 탭하세요.", guideClose:"시작", unsavedTitle:"저장되지 않은 변경", unsavedMessage:"저장하지 않은 변경이 있습니다. 어떻게 할까요?", discardChanges:"버리기", ok:"OK", moveUp:"위로", moveDown:"아래로", emptySetCard:"이 세트에 게임을 추가하세요"
   },
   zh: {
     title:"混合游戏卡", displayHeading:"显示模式（长时间显示对策）", modeNormal:"正常", modeNight:"夜间（减光）", modeNormalOn:"已切换为正常显示", modeNightOn:"已切换为夜间减光显示", autoDimHeading:"自动减光（无操作变暗，点按恢复）", autoDimOff:"关", autoDimUnit:"分钟", autoDimSet:"{n}分钟后自动减光", autoDimOffToast:"已关闭自动减光", wakeToggleHeading:"常亮", wakeOnBtn:"开", wakeOffBtn:"关", wakeOnToast:"常亮已开启", wakeOffToast:"常亮已关闭", wakeOffState:"常亮关闭", pixelShiftNote:"为防止烧屏，显示位置每隔几分钟自动移动数像素。",
@@ -2286,7 +2274,7 @@ const I18N = {
     voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声", voiceStartNote:"启动时始终关闭。用主画面上的扬声器按钮开启，即可启用声音并播放示例。",
     paywallTitle:"付费功能介绍", paywallOnce:"一次购买", paywallSub:"一次购买即可使用以下全部功能。", featSets:"编辑组合与创建自定义组合（也可排序、复制）", featCards:"追加卡片设置（创建与编辑卡片）", featLogo:"显示店家 / 俱乐部标志", featIo:"设置备份（文件迁移，含标志）", buyBtn:"{price} 购买", purchasedBtn:"✓ 已购买", restoreBtn:"恢复购买", paywallPriceNote:"所示价格仅供参考，正式价格以商店购买页面为准。", protoBuyNote:"原型中请用下方开关切换为已付费（正式版为商店付费）", protoRestoreNote:"原型中无法恢复（正式版从商店恢复）", lockOverlay:"{price} 解锁", bannerCta:"点按查看购买介绍（{price}，一次购买）", ioSampleNote:"仅为示例，购买后可创建和导入备份文件", protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", setsLockedNote:"创建/编辑组合为付费功能。免费视图仅可选择组合。", lockedToast:"付费功能", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
     setSwitch:"切换组合", setsEdit:"编辑组合",
-    cards:"卡片", settings:"设置", rotateTitle:"旋转显示",
+    cards:"卡片", settings:"设置",
     prevGame:"上一局游戏", nextGame:"下一局游戏",
     counterLabel:"手数计数（点按 +1）", counterMinusLabel:"手数减 1",
     wakeInit:"保持亮屏", wakeOn:"屏幕常亮中", wakeWait:"保持亮屏待机",
@@ -2297,9 +2285,7 @@ const I18N = {
     logoHeading:"店家 / 俱乐部标志", logoAlt:"标志", logoNone:"未设置标志",
     logoShapeHint:"在下方选择形状", logoPick:"从照片中选择",
     logoEdit:"调整位置和大小", logoDelete:"删除标志",
-    targetHandsHeading:"每局游戏手数参考（0 为关闭）", rotationHeading:"显示旋转",
-    rotCw:"横向（向右旋转）", rotCcw:"横向（向左旋转）", rotPortrait:"竖向",
-    rotationNote:"编辑画面打开期间，显示会切换为竖向以配合键盘。关闭后恢复原来的方向。", handMinus:"手数 −1",
+    targetHandsHeading:"每局游戏手数参考（0 为关闭）", handMinus:"手数 −1",
     ioHeading:"设置备份",
     ioDesc:"将组合、卡片、显示设置和标志保存为文件。分享或保存后，在其他设备导入该文件即可迁移。",
     backupShare:"分享 / 保存备份", backupImport:"从文件导入", backupFileAria:"要导入的备份文件", backupOverwrite:"用此内容覆盖", backupOverwriteNote:"当前设置将被覆盖。", backupLogoYes:"含标志", backupLogoNo:"无标志", backupDateUnknown:"未知", backupSaved:"已创建备份", backupFailed:"无法创建备份", errLogo:"标志图片格式或大小无效。",
@@ -2327,7 +2313,7 @@ const I18N = {
     wakeNoteDisabled:"常亮已关闭。屏幕将按设备设置自动熄灭。",
     wakeNoteUnsupported:"此环境不支持 Wake Lock（屏幕常亮），屏幕可能会自动熄灭。",
     targetHandsSet:"已设为每局 {n} 手", targetHandsOff:"已关闭手数参考",
-    rotationChanged:"已更改显示旋转", cardLimitReached:"卡片最多{n}个", setLimitReached:"组合最多{n}个", setItemsLimitReached:"一个组合最多可包含{n}个游戏", errTooLarge:"备份文件过大（最多{n}）。",
+    cardLimitReached:"卡片最多{n}个", setLimitReached:"组合最多{n}个", setItemsLimitReached:"一个组合最多可包含{n}个游戏", errTooLarge:"备份文件过大（最多{n}）。",
     errUnreadable:"无法读取备份文件。",
     errFormat:"备份文件格式不正确。",
     errNotApp:"这不是本应用的备份文件。",
@@ -2337,7 +2323,7 @@ const I18N = {
     imported:"已导入备份",
     logoShapeChanged:"已更改标志形状", confirmDeleteLogo:"要删除标志吗？",
     deletedLogo:"已删除标志", imageLoadFailed:"无法加载图片。",
-    logoSaved:"已保存标志", closeLabel:"关闭", guideHeading:"使用方法", guideShow:"查看使用方法", guideTitle:"开始使用", guideSwipe:"左右滑动卡片可切换游戏。", guideCounter:"点按右下角计数器增加一手，点按 − 减少。", guideCards:"左上角的小卡片表示起手牌张数。", guideVoice:"扬声器按钮可开关语音播报。", guideRotate:"旋转按钮可切换显示方向。", guideLock:"图钉按钮可锁定显示，锁定后只有解锁按钮可用，再点按两次解锁。", guideClose:"开始", unsavedTitle:"未保存的更改", unsavedMessage:"有未保存的更改，要如何处理？", discardChanges:"放弃更改", ok:"OK", moveUp:"上移", moveDown:"下移", emptySetCard:"请为此组合添加游戏"
+    logoSaved:"已保存标志", closeLabel:"关闭", guideHeading:"使用方法", guideShow:"查看使用方法", guideTitle:"开始使用", guideSwipe:"左右滑动卡片可切换游戏。", guideCounter:"点按右下角计数器增加一手，点按 − 减少。", guideCards:"左上角的小卡片表示起手牌张数。", guideVoice:"扬声器按钮可开关语音播报。", guideOrientation:"如果屏幕无法横向显示，请关闭设备的屏幕旋转锁定。", guideLock:"图钉按钮可锁定显示，锁定后只有解锁按钮可用，再点按两次解锁。", guideClose:"开始", unsavedTitle:"未保存的更改", unsavedMessage:"有未保存的更改，要如何处理？", discardChanges:"放弃更改", ok:"OK", moveUp:"上移", moveDown:"下移", emptySetCard:"请为此组合添加游戏"
   }
 };
 const LANGS = ["ja","en","es","pt","ko","zh"];
@@ -2389,29 +2375,14 @@ function applyLanguage(){
 
 const stage = $("stage"), track = $("track");
 
-/* ===== Layout / rotation ===== */
-let stageW = 0, stageH = 0, cardW = 0, cardH = 0, step = 0, rotated = null;
-let plateTopFactor = 0.57; // plate centre sits slightly above stage centre // null | "cw" | "ccw"
-/* While a text-entry sheet (sets / cards / settings) is open, force
-   unrotated portrait display so the iOS keyboard — which always
-   follows the physical device orientation — lines up with the form.
-   Temporary only: S.rotation (the saved choice) is never touched,
-   and closing the sheet restores the rotated landscape display.
-   Branching by how the page was opened:
-   - Home-screen icon (standalone): iOS locks the display to portrait
-     regardless of the rotation lock, so the keyboard is portrait and
-     the rotated form would be sideways to it -> switch to portrait.
-   - Rotated display in a browser tab (portrait viewport, cw/ccw):
-     same mismatch -> switch to portrait.
-   - Safari tab on a physically landscape device: screen and keyboard
-     are already landscape -> do nothing. */
-let editPortrait = false;
-function isStandalone(){
-  return navigator.standalone === true ||
-    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-}
+/* ===== Layout =====
+   The stage always matches the physical viewport: landscape comes
+   from turning the device itself (there is no in-app display
+   rotation; the guide tells rotation-lock users to unlock it). */
+let stageW = 0, stageH = 0, cardW = 0, cardH = 0, step = 0;
+let plateTopFactor = 0.57; // plate centre sits slightly above stage centre
 let safeX = 0; // symmetric left/right cut (clock / Dynamic Island side)
-let safeB = 0; // content-bottom safe inset (home indicator), 0 when rotated
+let safeB = 0; // content-bottom safe inset (home indicator)
 function applyLayout(){
   const vw = window.innerWidth;
   let vh = window.innerHeight, stageTop = "50%";
@@ -2425,32 +2396,24 @@ function applyLayout(){
   }
   stage.style.top = stageTop;
   const landscape = vw > vh;
-  if (landscape || editPortrait || S.rotation === "portrait") {
-    rotated = null; stageW = vw; stageH = vh;
-    stage.style.transform = "translate(-50%,-50%)";
-  } else if (S.rotation === "ccw") {
-    rotated = "ccw"; stageW = vh; stageH = vw;
-    stage.style.transform = "translate(-50%,-50%) rotate(-90deg)";
-  } else {
-    rotated = "cw"; stageW = vh; stageH = vw;
-    stage.style.transform = "translate(-50%,-50%) rotate(90deg)";
-  }
+  stageW = vw; stageH = vh;
+  stage.style.transform = "translate(-50%,-50%)";
   stage.style.width = stageW + "px";
   stage.style.height = stageH + "px";
   /* Symmetric safe-area cut: the clock / Dynamic Island sits over the
-     left edge in landscape (and over one content edge when rotated),
-     so reserve the same margin on BOTH content edges and lay the whole
-     scene out inside it, instead of letting the left side slide under
-     the clock while the right side stays clear. */
+     left edge in landscape, so reserve the same margin on BOTH
+     content edges and lay the whole scene out inside it, instead of
+     letting the left side slide under the clock while the right side
+     stays clear. */
   const probe = getComputedStyle($("safeProbe"));
   const ins = [probe.paddingTop, probe.paddingRight, probe.paddingBottom, probe.paddingLeft]
     .map(v => parseFloat(v) || 0);
-  const edge = rotated ? Math.max(ins[0], ins[2]) : Math.max(ins[1], ins[3]);
+  const edge = Math.max(ins[1], ins[3]);
   const coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
-  safeX = Math.max(edge, coarse && (landscape || rotated) ? 40 : 0);
+  safeX = Math.max(edge, coarse && landscape ? 40 : 0);
   safeX = Math.min(safeX, stageW * 0.09);
   document.documentElement.style.setProperty("--safeX", safeX + "px");
-  safeB = rotated ? 0 : ins[2];
+  safeB = ins[2];
   document.documentElement.style.setProperty("--safeB", safeB + "px");
   const availW = stageW - safeX * 2;
   /* iPad-size stage: scale the chrome up with the plate (CSS --ui)
@@ -2478,12 +2441,6 @@ function applyLayout(){
   step = Math.min(step, availW / 2 + cardW / 2 - Math.max(34, availW * 0.05));
   step = Math.max(step, cardW * 0.6);
   renderCarousel();
-}
-/* physical pointer delta -> content delta */
-function toContent(dx, dy){
-  if (rotated === "cw")  return { x: dy,  y: -dx };
-  if (rotated === "ccw") return { x: -dy, y: dx };
-  return { x: dx, y: dy };
 }
 
 /* ===== Rendering ===== */
@@ -3143,7 +3100,7 @@ carousel.addEventListener("pointerdown", e => {
 carousel.addEventListener("pointermove", e => {
   if (!drag || e.pointerId !== drag.id) return;
   const now = performance.now();
-  const total = toContent(e.clientX - drag.sx, e.clientY - drag.sy);
+  const total = { x: e.clientX - drag.sx, y: e.clientY - drag.sy };
   drag.samples.push({ x: total.x, t: now });
   while (drag.samples.length > 2 && now - drag.samples[0].t > 110) drag.samples.shift();
   const first = drag.samples[0], span = (now - first.t) / 1000;
@@ -3258,24 +3215,7 @@ $("counterMinus").addEventListener("click", e => {
 });
 
 /* ===== Sheets: common ===== */
-const EDIT_SHEETS = ["setsSheet", "cardsSheet", "settingsSheet"];
-function syncEditPortrait(){
-  const sheetOpen = EDIT_SHEETS.some(id => $(id).classList.contains("open"));
-  /* Decide from the viewport at open/close time (before the keyboard
-     shrinks it): a portrait viewport with a cw/ccw rotation choice is
-     either standalone (portrait-locked by iOS) or rotated display —
-     both need the temporary portrait switch. A landscape viewport
-     (Safari tab, device sideways) needs nothing. */
-  const portraitViewport = window.innerWidth <= window.innerHeight;
-  const rotatedDisplay = portraitViewport && S.rotation !== "portrait";
-  const standalonePortrait = isStandalone() && rotatedDisplay;
-  const should = sheetOpen && (standalonePortrait || rotatedDisplay);
-  if (should === editPortrait) return;
-  editPortrait = should;
-  applyLayout(); renderAll();
-  if (!editPortrait) ensurePeekPainted();
-}
-function openSheet(id){ $(id).classList.add("open"); syncEditPortrait(); }
+function openSheet(id){ $(id).classList.add("open"); }
 /* Editors render below long lists; bring them into view on open so
    tapping 編集 visibly does something (it used to render off-screen). */
 function scrollEditorIntoView(box){
@@ -3285,7 +3225,7 @@ function scrollEditorIntoView(box){
     panel.scrollTop = Math.max(0, box.offsetTop - 12);
   });
 }
-function closeSheet(id){ $(id).classList.remove("open"); syncEditPortrait(); }
+function closeSheet(id){ $(id).classList.remove("open"); ensurePeekPainted(); }
 document.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => requestCloseSheet(b.getAttribute("data-close"))));
 document.querySelectorAll(".sheet").forEach(sh =>
@@ -3315,33 +3255,6 @@ $("setNameBtn").addEventListener("click", () => { renderSetList(); renderSetEdit
 $("setsBtn").addEventListener("click", () => { renderSetList(); renderSetEditor(); openSheet("setsSheet"); });
 $("cardsBtn").addEventListener("click", () => { renderCardList(); renderCardEditor(); openSheet("cardsSheet"); });
 $("settingsBtn").addEventListener("click", () => { renderSettings(); openSheet("settingsSheet"); });
-/* Native overflow scrolling does not follow the rotated stage (the
-   panel would not scroll by finger in rotated display, leaving the
-   editor/save button unreachable). In rotated mode, translate finger
-   drags on the panel into scrollTop movement in content coords. */
-document.querySelectorAll(".sheet .panel").forEach(panel => {
-  let dragY = null, startTop = 0, moved = false;
-  panel.addEventListener("pointerdown", e => {
-    if (!rotated) return;
-    if (e.target.closest("input,select,.handle,#cropBox")) return;
-    dragY = e.clientY; dragX0 = e.clientX; startTop = panel.scrollTop; moved = false;
-  });
-  let dragX0 = 0;
-  panel.addEventListener("pointermove", e => {
-    if (dragY === null || !rotated) return;
-    const c = toContent(e.clientX - dragX0, e.clientY - dragY);
-    if (Math.abs(c.y) > 6) moved = true;
-    if (moved) panel.scrollTop = startTop - c.y;
-  });
-  const end = () => { dragY = null; };
-  panel.addEventListener("pointerup", end);
-  panel.addEventListener("pointercancel", end);
-  panel.addEventListener("click", e => {
-    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
-  }, true);
-});
-
-
 /* ===== Paywall =====
    Guide prices per UI language; the store purchase screen is the
    official price. In the product, buy/restore call the store IAP
@@ -3611,7 +3524,7 @@ function attachRowDrag(row, set, index){
     row.classList.add("dragging");
     try { handle.setPointerCapture(e.pointerId); } catch(err){}
     const onMove = ev => {
-      const d = toContent(ev.clientX - startX, ev.clientY - startY);
+      const d = { x: ev.clientX - startX, y: ev.clientY - startY };
       const target = Math.max(0, Math.min(pos0.length - 1, index + Math.round(d.y / rowH)));
       if (target !== cur) {
         const pos = visibleItemPositions(set);
@@ -3826,8 +3739,6 @@ function renderSettings(){
   document.querySelectorAll("[data-wake]").forEach(b =>
     b.classList.toggle("sel", (b.getAttribute("data-wake") === "on") === S.wakeOn));
   $("targetHandsInput").value = S.targetHands;
-  document.querySelectorAll("[data-rot]").forEach(b =>
-    b.classList.toggle("sel", b.getAttribute("data-rot") === S.rotation));
   renderLogoSettings();
   $("wakeNote").textContent = t(!wakeSupported ? "wakeNoteUnsupported" : S.wakeOn ? "wakeNoteOn" : "wakeNoteDisabled");
   document.querySelectorAll("[data-lang]").forEach(b =>
@@ -3843,11 +3754,6 @@ document.querySelectorAll("[data-lang]").forEach(b =>
     if (S.language === b.getAttribute("data-lang")) return;
     S.language = b.getAttribute("data-lang"); save();
     applyLanguage(); renderAll(); renderSetList(); renderSetEditor(); renderCardList(); renderCardEditor(); renderSettings();
-  }));
-document.querySelectorAll("[data-rot]").forEach(b =>
-  b.addEventListener("click", () => {
-    S.rotation = b.getAttribute("data-rot"); save(); syncEditPortrait(); applyLayout(); renderAll(); renderSettings();
-    toast(t("rotationChanged"));
   }));
 document.querySelectorAll("[data-paid]").forEach(b =>
   b.addEventListener("click", () => {
@@ -3865,10 +3771,6 @@ document.querySelectorAll("[data-paid]").forEach(b =>
     renderCardList(); renderCardEditor(); renderSettings(); ensurePeekPainted();
     toast(t(paid ? "protoPaidOn" : "protoFreeOn"));
   }));
-$("rotateBtn").addEventListener("click", () => {
-  S.rotation = S.rotation === "cw" ? "ccw" : S.rotation === "ccw" ? "portrait" : "cw";
-  save(); applyLayout(); renderAll();
-});
 
 /* ===== Settings backup / restore (file transfer between devices) =====
    Format: a JSON file {app, version, exportedAt, state}, named
@@ -4223,8 +4125,7 @@ $("cropZoom").addEventListener("input", e => {
   crop.scale = crop.minScale * (parseInt(e.target.value, 10) || 100) / 100;
   renderCrop();
 });
-/* drag (1 finger) + pinch (2 fingers); deltas go through toContent() so
-   gestures feel right while the whole stage is rotated 90 degrees. */
+/* drag (1 finger) + pinch (2 fingers) */
 const cropPointers = new Map();
 let pinchDist = 0;
 const cropBox = $("cropBox");
@@ -4242,14 +4143,14 @@ cropBox.addEventListener("pointermove", e => {
   const prev = cropPointers.get(e.pointerId);
   cropPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (cropPointers.size === 1) {
-    const d = toContent(e.clientX - prev.x, e.clientY - prev.y);
+    const d = { x: e.clientX - prev.x, y: e.clientY - prev.y };
     crop.cx += d.x; crop.cy += d.y;
   } else if (cropPointers.size === 2) {
     const p = [...cropPointers.values()];
     const dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
     if (pinchDist > 0 && dist > 0) crop.scale *= dist / pinchDist;
     pinchDist = dist;
-    const d = toContent((e.clientX - prev.x) / 2, (e.clientY - prev.y) / 2);
+    const d = { x: (e.clientX - prev.x) / 2, y: (e.clientY - prev.y) / 2 };
     crop.cx += d.x; crop.cy += d.y;
   }
   renderCrop();
@@ -4308,7 +4209,7 @@ function setDisplayLock(on){
   unlockArmedUntil = 0;
   document.body.classList.toggle("display-locked", on);
   if (on) {
-    EDIT_SHEETS.concat(["logoSheet"]).forEach(closeSheet);
+    ["setsSheet", "cardsSheet", "settingsSheet", "logoSheet"].forEach(closeSheet);
     /* A drag in progress (second finger tapped the pin) must not
        switch games on release. */
     if (drag) { drag = null; springTo(0, 0); }
