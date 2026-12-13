@@ -1139,7 +1139,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 32;
+const APP_VERSION = 33;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1173,6 +1173,16 @@ const APP_VERSION = 32;
       .catch(() => {});
   } catch (e) {}
 })();
+/* ===== Size limits (owner-decided) =====
+   Cards 300 total (defaults included), sets 30 total (the three
+   fixed presets included), 100 games per set. The import text cap
+   sits well above the largest legitimate export (~270k chars at
+   these limits) so anything bigger is abnormal data. */
+const MAX_CARDS = 300;
+const MAX_SETS = 30;
+const MAX_SET_ITEMS = 100;
+const MAX_IMPORT_CHARS = 400000;
+
 /* ===== Default data ===== */
 /* Default ink = game family, so the kind of game reads at a glance
    across the table: Hold'em navy, Omaha burgundy, Stud violet,
@@ -1338,16 +1348,44 @@ let recoveredFromCorruption = false;
 let S = loadState();
 /* Validate + backfill a state object (from localStorage or an imported
    settings text). Returns null when the shape is unusable. */
+/* Drop every key outside the known schema, so imported/saved data
+   cannot smuggle in unknown fields that then persist (and bloat
+   storage / every later export). Legacy keys that still need
+   migration (card.structure) are listed where they are read and
+   deleted by that migration. */
+function keepOnly(obj, keys){
+  Object.keys(obj).forEach(k => { if (keys.indexOf(k) < 0) delete obj[k]; });
+  return obj;
+}
 function normalizeState(s){
   if (!s || typeof s !== "object" || !Array.isArray(s.cards) || !Array.isArray(s.sets) || !s.sets.length)
     return null;
-  const state = Object.assign(defaultState(), s);
-  delete state.gameNo; // legacy cumulative counter, removed
+  const state = Object.assign(defaultState(), keepOnly(Object.assign({}, s),
+    ["cards","sets","currentSetId","index","handCount","targetHands",
+     "rotation","language","paid","displayMode","autoDimMin","wakeOn",
+     "theme","voiceOn","voiceGender","logo"]));
   state.cards = state.cards.filter(c => c && typeof c === "object" && typeof c.id === "string" && c.id);
   const seenCardIds = new Set();
-  state.cards = state.cards.filter(c => !seenCardIds.has(c.id) && seenCardIds.add(c.id)).slice(0, 200);
+  state.cards = state.cards.filter(c => !seenCardIds.has(c.id) && seenCardIds.add(c.id));
+  /* Cap at MAX_CARDS, but never at the expense of the free default
+     cards the fixed presets need: if truncation would drop one,
+     it is backfilled below and the excess comes off the end. */
+  if (state.cards.length > MAX_CARDS) {
+    const freeIds = new Set(FREE_CARD_IDS);
+    const kept = state.cards.slice(0, MAX_CARDS);
+    const missingFree = state.cards.slice(MAX_CARDS).filter(c => freeIds.has(c.id));
+    missingFree.forEach(c => {
+      if (!kept.some(k => k.id === c.id)) {
+        /* Replace the last non-free card so the total stays capped. */
+        for (let i = kept.length - 1; i >= 0; i--) {
+          if (!freeIds.has(kept[i].id)) { kept[i] = c; break; }
+        }
+      }
+    });
+    state.cards = kept;
+  }
   state.sets = state.sets.filter(set => set && typeof set === "object" &&
-    typeof set.id === "string" && set.id && Array.isArray(set.items)).slice(0, 50);
+    typeof set.id === "string" && set.id && Array.isArray(set.items));
   if (!state.sets.length) return null; /* 0 cards is a valid state */
   /* Presets are completely fixed data: whatever was saved or imported
      under a preset id (renamed, reordered, edited, deleted) is replaced
@@ -1359,19 +1397,27 @@ function normalizeState(s){
     !isRemovedPresetSetId(set.id) &&
     !seenCustomIds.has(set.id) && seenCustomIds.add(set.id));
   customSets.forEach(set => { set.preset = false; });
-  state.sets = presetSets().concat(customSets).slice(0, 50);
+  state.sets = presetSets().concat(customSets).slice(0, MAX_SETS);
   /* Preset games must exist for the fixed presets to display: backfill
      any free default card that was deleted. */
   DEFAULT_CARDS.forEach(dc => {
-    if (FREE_CARD_IDS.indexOf(dc.id) >= 0 && !state.cards.some(c => c.id === dc.id))
-      state.cards.push(JSON.parse(JSON.stringify(dc)));
+    if (FREE_CARD_IDS.indexOf(dc.id) >= 0 && !state.cards.some(c => c.id === dc.id)) {
+      if (state.cards.length >= MAX_CARDS) {
+        /* Make room by dropping the last non-free card. */
+        for (let i = state.cards.length - 1; i >= 0; i--) {
+          if (FREE_CARD_IDS.indexOf(state.cards[i].id) < 0) { state.cards.splice(i, 1); break; }
+        }
+      }
+      if (state.cards.length < MAX_CARDS)
+        state.cards.push(JSON.parse(JSON.stringify(dc)));
+    }
   });
   if (typeof state.paid !== "boolean") state.paid = true;
-  delete state.handCounts; // legacy per-set+game counts, abolished: a game change resets to 1
   state.sets.forEach(set => {
+    keepOnly(set, ["id","name","preset","items","createdPaid"]);
     if (typeof set.name !== "string" || !set.name)
       set.name = {ja:"セット",en:"Set",es:"Conjunto",pt:"Conjunto",ko:"세트",zh:"组合"}[state.language] || "セット";
-    set.items = set.items.filter(id => typeof id === "string").slice(0, 100);
+    set.items = set.items.filter(id => typeof id === "string").slice(0, MAX_SET_ITEMS);
     set.name = set.name.slice(0, 32);
     /* Creation-time entitlement for custom sets. Presets follow the
        fixed free/paid split and carry no such record; a custom set
@@ -1412,6 +1458,8 @@ function normalizeState(s){
   /* Backfill fields added after a card was saved (holeCards / split):
      known games take their correct defaults, custom cards start blank. */
   state.cards.forEach(card => {
+    keepOnly(card, ["id","abbr","name","gameStyle","limitStyle","noteShow",
+      "note","ink","holeCards","split","customized","structure"]);
     const dc = DEFAULT_CARDS.find(d => d.id === card.id);
     ["abbr","name","ink"].forEach(k => {
       if (typeof card[k] !== "string") card[k] = dc ? dc[k] : "";
@@ -1441,7 +1489,6 @@ function normalizeState(s){
         : /LIMIT/.test(up) ? "fixedlimit"
         : dc ? dc.limitStyle : "";
     }
-    delete card.announce; // spoken-name readings were dropped: fixed phrases only
     if (typeof card.note !== "string") card.note = "";
     card.note = card.note.slice(0, 60);
     if (typeof card.noteShow !== "boolean") card.noteShow = !!card.note;
@@ -1494,12 +1541,17 @@ function normalizeState(s){
     }
     /* Mark default cards whose contents were edited (paid feature), so
        the pristine default can be shown while free. */
-    if (dc && typeof card.customized !== "boolean") {
-      card.customized = ["abbr","name","gameStyle","limitStyle","ink","holeCards","split"]
-        .some(k => card[k] !== dc[k]) || !!(card.noteShow && card.note);
+    if (typeof card.customized !== "boolean") {
+      if (dc)
+        card.customized = ["abbr","name","gameStyle","limitStyle","ink","holeCards","split"]
+          .some(k => card[k] !== dc[k]) || !!(card.noteShow && card.note);
+      else
+        delete card.customized;
     }
   });
   /* Logo added later: keep only a well-formed saved value. */
+  if (state.logo && typeof state.logo === "object")
+    keepOnly(state.logo, ["src","shape","ver"]);
   if (!state.logo || typeof state.logo.src !== "string" ||
       state.logo.src.length > 900000 ||
       !/^data:image\/(png|jpeg|webp);/.test(state.logo.src))
@@ -1507,6 +1559,8 @@ function normalizeState(s){
   else {
     if (state.logo.shape === "square") state.logo.shape = "rounded"; // old 四角 was rounded
     if (!LOGO_SHAPES[state.logo.shape]) state.logo.shape = "circle";
+    if (typeof state.logo.ver !== "number" || !isFinite(state.logo.ver))
+      delete state.logo.ver;
   }
   return state;
 }
@@ -1638,6 +1692,7 @@ const I18N = {
     targetHandsSet:"目安を{n}ハンドに設定しました", targetHandsOff:"ハンド数目安を無効にしました",
     rotationChanged:"表示回転を変更しました", handCountToast:"ハンド数 {n}",
     countReset:"カウントをリセットしました", exportChars:"{n}文字",
+    cardLimitReached:"カードは最大{n}枚までです", setLimitReached:"セットは最大{n}個までです", setItemsLimitReached:"1セットは最大{n}件までです", errTooLarge:"設定テキストが大きすぎます（最大{n}文字）。書き出し直してください。",
     errEmpty:"テキストが空です。書き出した設定テキストを貼り付けてください。",
     errUnreadable:"テキストを読み取れませんでした。全文がコピーできているか確認してください（途中で切れている可能性があります）。",
     errFormat:"設定テキストの形式が違います。",
@@ -1703,6 +1758,7 @@ const I18N = {
     targetHandsSet:"Set to {n} hands per game", targetHandsOff:"Hands-per-game guide turned off",
     rotationChanged:"Display rotation changed", handCountToast:"Hands: {n}",
     countReset:"Counter reset", exportChars:"{n} chars",
+    cardLimitReached:"Cards are limited to {n}.", setLimitReached:"Sets are limited to {n}.", setItemsLimitReached:"A set can hold up to {n} games.", errTooLarge:"The settings text is too large (max {n} characters). Please export it again.",
     errEmpty:"The text is empty. Paste the exported settings text.",
     errUnreadable:"Could not read the text. Check that it was copied in full (it may be cut off).",
     errFormat:"This is not a valid settings text.",
@@ -1768,6 +1824,7 @@ const I18N = {
     targetHandsSet:"Ajustado a {n} manos por juego", targetHandsOff:"Guía de manos por juego desactivada",
     rotationChanged:"Rotación de pantalla cambiada", handCountToast:"Manos: {n}",
     countReset:"Contador reiniciado", exportChars:"{n} caracteres",
+    cardLimitReached:"Máximo de {n} tarjetas.", setLimitReached:"Máximo de {n} conjuntos.", setItemsLimitReached:"Un conjunto puede tener hasta {n} juegos.", errTooLarge:"El texto de ajustes es demasiado grande (máx. {n} caracteres). Expórtalo de nuevo.",
     errEmpty:"El texto está vacío. Pega el texto de ajustes exportado.",
     errUnreadable:"No se pudo leer el texto. Comprueba que se copió completo (puede estar cortado).",
     errFormat:"Este no es un texto de ajustes válido.",
@@ -1833,6 +1890,7 @@ const I18N = {
     targetHandsSet:"Definido para {n} mãos por jogo", targetHandsOff:"Guia de mãos por jogo desligado",
     rotationChanged:"Rotação da tela alterada", handCountToast:"Mãos: {n}",
     countReset:"Contador reiniciado", exportChars:"{n} caracteres",
+    cardLimitReached:"Limite de {n} cartas.", setLimitReached:"Limite de {n} conjuntos.", setItemsLimitReached:"Um conjunto pode ter até {n} jogos.", errTooLarge:"O texto de configurações é grande demais (máx. {n} caracteres). Exporte novamente.",
     errEmpty:"O texto está vazio. Cole o texto de configurações exportado.",
     errUnreadable:"Não foi possível ler o texto. Verifique se foi copiado por completo (pode estar cortado).",
     errFormat:"Este não é um texto de configurações válido.",
@@ -1898,6 +1956,7 @@ const I18N = {
     targetHandsSet:"게임당 {n}핸드로 설정했습니다", targetHandsOff:"핸드 수 기준을 껐습니다",
     rotationChanged:"화면 회전을 변경했습니다", handCountToast:"핸드 수 {n}",
     countReset:"카운터를 초기화했습니다", exportChars:"{n}자",
+    cardLimitReached:"카드는 최대 {n}개까지입니다", setLimitReached:"세트는 최대 {n}개까지입니다", setItemsLimitReached:"한 세트에는 최대 {n}개까지 넣을 수 있습니다", errTooLarge:"설정 텍스트가 너무 큽니다(최대 {n}자). 다시 내보내 주세요.",
     errEmpty:"텍스트가 비어 있습니다. 내보낸 설정 텍스트를 붙여넣으세요.",
     errUnreadable:"텍스트를 읽을 수 없습니다. 전체가 복사됐는지 확인하세요(중간에 잘렸을 수 있습니다).",
     errFormat:"설정 텍스트 형식이 아닙니다.",
@@ -1963,6 +2022,7 @@ const I18N = {
     targetHandsSet:"已设为每局 {n} 手", targetHandsOff:"已关闭手数参考",
     rotationChanged:"已更改显示旋转", handCountToast:"手数 {n}",
     countReset:"已重置计数", exportChars:"{n}个字符",
+    cardLimitReached:"卡片最多{n}个", setLimitReached:"组合最多{n}个", setItemsLimitReached:"一个组合最多可包含{n}个游戏", errTooLarge:"设置文本过大（最多{n}个字符）。请重新导出。",
     errEmpty:"文本为空。请粘贴导出的设置文本。",
     errUnreadable:"无法读取文本。请确认已完整复制（可能中途被截断）。",
     errFormat:"设置文本格式不正确。",
@@ -2986,6 +3046,7 @@ function renderSetList(){
     dup.className = "mini-btn"; dup.innerHTML = isPaid() ? esc(t("duplicate")) : paidSuffix(t("duplicate"));
     dup.addEventListener("click", () => {
       if (!isPaid()) { showPaywall(); return; }
+      if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
       const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice() };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
       scrollEditorIntoView($("setEditor")); toast(t("duplicatedSet"));
@@ -3010,6 +3071,7 @@ function renderSetList(){
 }
 $("newSetBtn").addEventListener("click", () => {
   if (!isPaid()) { showPaywall(); return; }
+  if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
   const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [] };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
@@ -3043,6 +3105,7 @@ function renderSetEditor(){
   });
   $("addCardBtn").addEventListener("click", () => {
     if (!sel.value) return;
+    if (set.items.length >= MAX_SET_ITEMS) { toast(t("setItemsLimitReached", {n:MAX_SET_ITEMS})); return; }
     set.items.push(sel.value); save(); renderAll(); renderSetList(); renderSetEditor();
     const added = cardById(sel.value);
     toast(t("addedGame", {abbr: added ? displayCard(added).abbr : ""}));
@@ -3181,6 +3244,7 @@ function renderCardList(){
 }
 $("newCardBtn").addEventListener("click", () => {
   if (!isPaid()) { showPaywall(); return; }
+  if (S.cards.length >= MAX_CARDS) { toast(t("cardLimitReached", {n:MAX_CARDS})); return; }
   const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", limitStyle:"fixedlimit", noteShow:false, note:"", ink:INKS[0], holeCards:2, split:false };
   S.cards.push(card); save(); editingCardId = card.id;
   renderCardList(); renderCardEditor(); scrollEditorIntoView($("cardEditor"));
@@ -3408,6 +3472,10 @@ function updateExportText(){
   $("exportNote").textContent = t("exportChars", {n:text.length.toLocaleString()});
 }
 function parseSettingsText(raw){
+  /* Reject oversized text before any decoding/parsing: a legitimate
+     export at the size limits is far below this cap. */
+  if (String(raw || "").length > MAX_IMPORT_CHARS)
+    throw new Error(t("errTooLarge", {n:MAX_IMPORT_CHARS.toLocaleString()}));
   const text = String(raw || "").replace(/\s+/g, "");
   if (!text) throw new Error(t("errEmpty"));
   let obj = null;
