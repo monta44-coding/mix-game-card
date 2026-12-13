@@ -1231,6 +1231,7 @@ body.display-locked #counterMinus:active{transform:none}
       <button class="mini-btn" data-wake="on" data-i18n="wakeOnBtn">オン</button>
       <button class="mini-btn" data-wake="off" data-i18n="wakeOffBtn">オフ</button>
     </div>
+    <p class="sub" id="wakeNote" style="margin-top:8px"></p>
     <p class="sub" style="margin-top:8px" data-i18n="pixelShiftNote">焼き付き対策として、表示位置を数分ごとに数ピクセル自動でずらします。</p>
     <h3 data-i18n="targetHandsHeading">1ゲームのハンド数目安（0で無効）</h3>
     <input type="number" id="targetHandsInput" min="0" max="99" step="1">
@@ -1263,7 +1264,6 @@ body.display-locked #counterMinus:active{transform:none}
     </div>
     <button class="lock-overlay" id="ioLockOverlay" type="button"><span class="lock-chip"></span></button>
     </div>
-    <p class="sub" id="wakeNote" style="margin-top:16px"></p>
     <p class="font-license">Fonts: MGC Display / MGC Serif — original fonts modified from OFL-licensed Cinzel / EB Garamond under the SIL Open Font License 1.1.</p>
   </div></div>
   <div class="sheet" id="logoSheet" style="z-index:60"><div class="panel" style="width:min(660px,96%)">
@@ -1311,7 +1311,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 41;
+const APP_VERSION = 42;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2029,7 +2029,8 @@ const I18N = {
     confirmDeleteCard:"カード「{abbr}」を削除しますか？（各セットからも外れます）",
     deletedCard:"カードを削除しました",
     wakeNoteOn:"カード表示中は画面が自動で消えないよう常時点灯します。",
-    wakeNoteOff:"この環境は常時点灯（Wake Lock）に対応していないため、画面の自動消灯を防げません。",
+    wakeNoteDisabled:"常時点灯はオフです。画面は端末の設定どおり自動で消えます。",
+    wakeNoteUnsupported:"この環境は常時点灯（Wake Lock）に対応していないため、画面の自動消灯を防げません。",
     targetHandsSet:"目安を{n}ハンドに設定しました", targetHandsOff:"ハンド数目安を無効にしました",
     rotationChanged:"表示回転を変更しました", cardLimitReached:"カードは最大{n}枚までです", setLimitReached:"セットは最大{n}個までです", setItemsLimitReached:"1セットは最大{n}件までです", errTooLarge:"バックアップファイルが大きすぎます（最大{n}）。",
     errUnreadable:"バックアップファイルを読み取れませんでした。",
@@ -2087,7 +2088,8 @@ const I18N = {
     confirmDeleteCard:"Delete the card “{abbr}”? (It will also be removed from every set.)",
     deletedCard:"Card deleted",
     wakeNoteOn:"The screen stays awake while a card is shown, so it will not dim automatically.",
-    wakeNoteOff:"This environment does not support Wake Lock, so the screen may dim automatically.",
+    wakeNoteDisabled:"Keep screen on is off. The screen will dim according to your device settings.",
+    wakeNoteUnsupported:"This environment does not support Wake Lock, so the screen may dim automatically.",
     targetHandsSet:"Set to {n} hands per game", targetHandsOff:"Hands-per-game guide turned off",
     rotationChanged:"Display rotation changed", cardLimitReached:"Cards are limited to {n}.", setLimitReached:"Sets are limited to {n}.", setItemsLimitReached:"A set can hold up to {n} games.", errTooLarge:"The backup file is too large (max {n}).",
     errUnreadable:"Could not read the backup file.",
@@ -2145,7 +2147,8 @@ const I18N = {
     confirmDeleteCard:"¿Eliminar la tarjeta «{abbr}»? (También se quitará de todos los conjuntos.)",
     deletedCard:"Tarjeta eliminada",
     wakeNoteOn:"La pantalla se mantiene activa mientras se muestra una tarjeta, para que no se apague automáticamente.",
-    wakeNoteOff:"Este entorno no admite Wake Lock, así que la pantalla puede apagarse automáticamente.",
+    wakeNoteDisabled:"Mantener pantalla encendida está desactivado. La pantalla se apagará según los ajustes del dispositivo.",
+    wakeNoteUnsupported:"Este entorno no admite Wake Lock, así que la pantalla puede apagarse automáticamente.",
     targetHandsSet:"Ajustado a {n} manos por juego", targetHandsOff:"Guía de manos por juego desactivada",
     rotationChanged:"Rotación de pantalla cambiada", cardLimitReached:"Máximo de {n} tarjetas.", setLimitReached:"Máximo de {n} conjuntos.", setItemsLimitReached:"Un conjunto puede tener hasta {n} juegos.", errTooLarge:"El archivo de copia de seguridad es demasiado grande (máx. {n}).",
     errUnreadable:"No se pudo leer el archivo de copia de seguridad.",
@@ -2203,7 +2206,8 @@ const I18N = {
     confirmDeleteCard:"Excluir o carta «{abbr}»? (Também será removido de todos os conjuntos.)",
     deletedCard:"Carta excluído",
     wakeNoteOn:"A tela permanece ativa enquanto uma carta é mostrada, para não escurecer automaticamente.",
-    wakeNoteOff:"Este ambiente não suporta Wake Lock, por isso a tela pode escurecer automaticamente.",
+    wakeNoteDisabled:"Manter a tela ligada está desligado. A tela apagará conforme as configurações do dispositivo.",
+    wakeNoteUnsupported:"Este ambiente não suporta Wake Lock, por isso a tela pode escurecer automaticamente.",
     targetHandsSet:"Definido para {n} mãos por jogo", targetHandsOff:"Guia de mãos por jogo desligado",
     rotationChanged:"Rotação da tela alterada", cardLimitReached:"Limite de {n} cartas.", setLimitReached:"Limite de {n} conjuntos.", setItemsLimitReached:"Um conjunto pode ter até {n} jogos.", errTooLarge:"O arquivo de backup é grande demais (máx. {n}).",
     errUnreadable:"Não foi possível ler o arquivo de backup.",
@@ -2261,7 +2265,8 @@ const I18N = {
     confirmDeleteCard:"카드 「{abbr}」을(를) 삭제할까요? (모든 세트에서도 빠집니다)",
     deletedCard:"카드를 삭제했습니다",
     wakeNoteOn:"카드가 표시되는 동안 화면이 자동으로 꺼지지 않도록 켜진 상태를 유지합니다.",
-    wakeNoteOff:"이 환경은 Wake Lock을 지원하지 않아 화면이 자동으로 꺼질 수 있습니다.",
+    wakeNoteDisabled:"상시 점등이 꺼져 있습니다. 화면은 기기 설정에 따라 자동으로 꺼집니다.",
+    wakeNoteUnsupported:"이 환경은 Wake Lock을 지원하지 않아 화면이 자동으로 꺼질 수 있습니다.",
     targetHandsSet:"게임당 {n}핸드로 설정했습니다", targetHandsOff:"핸드 수 기준을 껐습니다",
     rotationChanged:"화면 회전을 변경했습니다", cardLimitReached:"카드는 최대 {n}개까지입니다", setLimitReached:"세트는 최대 {n}개까지입니다", setItemsLimitReached:"한 세트에는 최대 {n}개까지 넣을 수 있습니다", errTooLarge:"백업 파일이 너무 큽니다(최대 {n}).",
     errUnreadable:"백업 파일을 읽을 수 없습니다.",
@@ -2319,7 +2324,8 @@ const I18N = {
     confirmDeleteCard:"要删除卡片「{abbr}」吗？（也会从所有组合中移除）",
     deletedCard:"已删除卡片",
     wakeNoteOn:"显示卡片期间屏幕保持常亮，不会自动熄灭。",
-    wakeNoteOff:"此环境不支持 Wake Lock（屏幕常亮），屏幕可能会自动熄灭。",
+    wakeNoteDisabled:"常亮已关闭。屏幕将按设备设置自动熄灭。",
+    wakeNoteUnsupported:"此环境不支持 Wake Lock（屏幕常亮），屏幕可能会自动熄灭。",
     targetHandsSet:"已设为每局 {n} 手", targetHandsOff:"已关闭手数参考",
     rotationChanged:"已更改显示旋转", cardLimitReached:"卡片最多{n}个", setLimitReached:"组合最多{n}个", setItemsLimitReached:"一个组合最多可包含{n}个游戏", errTooLarge:"备份文件过大（最多{n}）。",
     errUnreadable:"无法读取备份文件。",
@@ -3823,7 +3829,7 @@ function renderSettings(){
   document.querySelectorAll("[data-rot]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-rot") === S.rotation));
   renderLogoSettings();
-  $("wakeNote").textContent = t(wakeSupported ? "wakeNoteOn" : "wakeNoteOff");
+  $("wakeNote").textContent = t(!wakeSupported ? "wakeNoteUnsupported" : S.wakeOn ? "wakeNoteOn" : "wakeNoteDisabled");
   document.querySelectorAll("[data-lang]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-lang") === lang()));
 }
@@ -4408,6 +4414,7 @@ document.querySelectorAll("[data-autodim]").forEach(b =>
 document.querySelectorAll("[data-wake]").forEach(b =>
   b.addEventListener("click", async () => {
     S.wakeOn = b.getAttribute("data-wake") === "on"; save();
+    renderSettings(); /* update the note immediately, before any await */
     if (S.wakeOn) requestWakeLock();
     else {
       if (wakeLock) { try { await wakeLock.release(); } catch(e){} wakeLock = null; }
