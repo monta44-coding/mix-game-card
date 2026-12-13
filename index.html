@@ -192,7 +192,7 @@
     box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 2px 6px rgba(90,64,16,.65), inset 0 -1px 0 rgba(255,246,214,.5);
     text-shadow:0 1px 0 rgba(255,246,214,.55); }
   #gameMeta {
-    position:absolute; left:calc(16px + var(--safeX)); bottom:72px; z-index:25; color:rgba(243,234,216,.92);
+    position:absolute; left:calc(16px + var(--safeX)); bottom:66px; z-index:25; color:rgba(243,234,216,.92);
     font-family:"MGC Display",serif; letter-spacing:.18em; font-size:14px; text-shadow:0 2px 6px rgba(0,0,0,.6);
     max-width:calc(100% - 300px - var(--safeX) * 2); pointer-events:none;
   }
@@ -1093,7 +1093,7 @@ body.display-locked #topbar #lockBtn .pin-ico{width:20px;height:20px}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 27;
+const APP_VERSION = 28;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1160,7 +1160,7 @@ function presetSets(){
   return [
     {id:"set-horse", name:"HORSE", preset:true, items:["lhe","o8","razz","stud","stud8"]},
     {id:"set-27badugi", name:"2-7TD / Badugi", preset:true, items:["td27","badugi"]},
-    {id:"set-10game", name:"10-Game", preset:true, items:["td27","lhe","o8","razz","stud","stud8","nlhe","plo","sd27","badugi"]}
+    {id:"set-10game", name:"10-Game", preset:true, items:["nlhe","razz","lhe","badugi","stud","sd27","o8","plo","td27","stud8"]}
   ];
 }
 /* ===== Entitlement (prototype paywall) =====
