@@ -1300,7 +1300,7 @@ body.large-ui #toast{bottom:calc(92px*var(--ui) + var(--safeB))}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 36;
+const APP_VERSION = 37;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2930,10 +2930,12 @@ function announceSwipeGameChange(dragRef){
 }
 function announceGameChange(){ announce("gameChange"); }
 function announceVoiceOn(){ announce("voiceOn"); }
-function announceHandProgress(){
-  if (S.targetHands > 0 && S.handCount === S.targetHands) announce("nextGame");
-  else announce("nextHand");
-}
+/* Reaching the hands target is still the same game — that hand is
+   about to be played — so it only stamps NEXT GAME on the card and
+   announces "Next hand" like any other increment. The "Next game"
+   phrase belongs to the extra counter tap that actually moves on
+   (advanceToNextGame below). */
+function announceHandProgress(){ announce("nextHand"); }
 document.addEventListener("pointerdown", unlockAudio, { passive:true });
 document.addEventListener("touchstart", unlockAudio, { passive:true });
 /* Main-screen voice switch. Default is off; this tap is the audio
@@ -3036,6 +3038,16 @@ function moveBy(delta){
   announceGameChange(); // index always changes (wraps) with 2+ games
   commitDeltaAndSpring(delta, -delta * step * 3.2);
 }
+/* Counter tap past the hands target: the rotation moves on by
+   itself — slide to the next game (wrapping from the last back to
+   the first), hand count / dots / stamp reset via commitMove, and
+   this is the moment "Next game" is announced. A single-game set
+   just restarts its own count. */
+function advanceToNextGame(){
+  announce("nextGame");
+  if (setItems().length < 2) { resetHandCount(); save(); renderAll(); return; }
+  commitDeltaAndSpring(1, -step * 3.2);
+}
 function goTo(i){
   const items = setItems();
   if (!items.length || i === S.index) return;
@@ -3133,6 +3145,10 @@ document.addEventListener("gesturestart", e => e.preventDefault(), { passive:fal
 
 /* hand counter */
 $("counter").addEventListener("click", () => {
+  /* At (or past) the hands target, one more tap means "that was the
+     last hand of this game": advance to the next game instead of
+     counting past the target. */
+  if (S.targetHands > 0 && S.handCount >= S.targetHands) { advanceToNextGame(); return; }
   S.handCount = Math.min(999, S.handCount + 1); save(); renderMeta(); renderCarousel();
   announceHandProgress();
 });
