@@ -982,7 +982,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 21;
+const APP_VERSION = 22;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1049,8 +1049,6 @@ function presetSets(){
   return [
     {id:"set-horse", name:"HORSE", preset:true, items:["lhe","o8","razz","stud","stud8"]},
     {id:"set-27badugi", name:"2-7TD / Badugi", preset:true, items:["td27","badugi"]},
-    {id:"set-torse", name:"ToRSE", preset:true, items:["td27","o8","razz","stud","stud8"]},
-    {id:"set-8game", name:"8-Game", preset:true, items:["td27","lhe","o8","razz","stud","stud8","nlhe","plo"]},
     {id:"set-10game", name:"10-Game", preset:true, items:["td27","lhe","o8","razz","stud","stud8","nlhe","plo","sd27","badugi"]}
   ];
 }
@@ -1060,8 +1058,9 @@ function presetSets(){
    duplicate / delete / reorder) is paid-only. Preset sets are
    completely fixed (name, order, contents) even when paid: to
    change one, duplicate it into a custom set (paid-only).
-   Paid: set editing, additional card settings, preset collections
-   (ToRSE / 8-Game), logo, settings transfer. Paid data is never
+   Paid: set editing, additional card settings, logo, settings
+   transfer. The only presets are the three free ones above; there
+   are no paid preset collections. Paid data is never
    deleted when switching to free — it is simply not shown, and
    returns when paid again. Custom sets carry createdPaid
    (entitlement at creation): paid-made sets hide while free;
@@ -1071,9 +1070,13 @@ function presetSets(){
    replaces it with the store entitlement. */
 const FREE_CARD_IDS = ["lhe","o8","razz","stud","stud8","td27","badugi","nlhe","plo","sd27"];
 const FREE_SET_IDS = ["set-horse","set-27badugi","set-10game"];
-const PRESET_SET_IDS = ["set-horse","set-27badugi","set-torse","set-8game","set-10game"];
+const PRESET_SET_IDS = ["set-horse","set-27badugi","set-10game"];
 function isPresetSetId(id){ return PRESET_SET_IDS.indexOf(id) >= 0; }
-const PAID_SET_IDS = ["set-torse","set-8game"];
+/* Retired presets (ToRSE / 8-Game): dropped from saved/imported data
+   on load, never shown even when paid. Custom sets (including copies
+   made from them) and the game cards themselves are kept. */
+const REMOVED_PRESET_SET_IDS = ["set-torse","set-8game"];
+function isRemovedPresetSetId(id){ return REMOVED_PRESET_SET_IDS.indexOf(id) >= 0; }
 function isPaid(){ return S.paid !== false; }
 function cardVisible(card){ return isPaid() || FREE_CARD_IDS.indexOf(card.id) >= 0; }
 /* A free game edited while paid shows its pristine default while free,
@@ -1090,8 +1093,8 @@ function setVisibleItems(set){
   return set.items.map(id => cardById(id)).filter(c => c && cardVisible(c));
 }
 function setVisible(set){
+  if (isRemovedPresetSetId(set.id)) return false;
   if (isPaid()) return true;
-  if (PAID_SET_IDS.indexOf(set.id) >= 0) return false;
   if (FREE_SET_IDS.indexOf(set.id) >= 0) return true;
   /* Custom sets record the entitlement at creation time (createdPaid):
      one made while paid stays hidden while free even if its games are
@@ -1181,10 +1184,12 @@ function normalizeState(s){
   if (!state.sets.length) return null; /* 0 cards is a valid state */
   /* Presets are completely fixed data: whatever was saved or imported
      under a preset id (renamed, reordered, edited, deleted) is replaced
-     by the canonical preset, and missing presets are re-added. Custom
-     sets are kept as-is, in their saved order, after the presets. */
+     by the canonical preset, and missing presets are re-added. Retired
+     preset ids (ToRSE / 8-Game) are dropped outright. Custom sets are
+     kept as-is, in their saved order, after the presets. */
   const seenCustomIds = new Set();
   const customSets = state.sets.filter(set => !isPresetSetId(set.id) &&
+    !isRemovedPresetSetId(set.id) &&
     !seenCustomIds.has(set.id) && seenCustomIds.add(set.id));
   customSets.forEach(set => { set.preset = false; });
   state.sets = presetSets().concat(customSets).slice(0, 50);
@@ -1212,8 +1217,13 @@ function normalizeState(s){
     else if (typeof set.createdPaid !== "boolean")
       set.createdPaid = true;
   });
-  if (!state.sets.some(set => set.id === state.currentSetId))
-    state.currentSetId = state.sets[0].id;
+  if (!state.sets.some(set => set.id === state.currentSetId)) {
+    /* e.g. the retired ToRSE / 8-Game preset was in use: fall back to
+       a free preset (HORSE), from its first game. */
+    state.currentSetId = state.sets.some(set => set.id === "set-horse")
+      ? "set-horse" : state.sets[0].id;
+    state.index = 0;
+  }
   if (typeof state.index !== "number" || !isFinite(state.index)) state.index = 0;
   state.index = Math.max(0, Math.round(state.index));
   if (typeof state.targetHands !== "number" || !isFinite(state.targetHands)) state.targetHands = 0;
