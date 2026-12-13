@@ -838,6 +838,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
   <div class="sheet" id="setsSheet"><div class="panel">
     <button class="close-x" data-close="setsSheet">×</button>
     <h2>SETS</h2><div class="sub" data-i18n="setsSub">セットの選択・作成・編集</div>
+    <div class="lock-banner" id="setsLockBanner"></div>
     <div id="setList"></div>
     <div class="actions">
       <button class="mini-btn primary" id="newSetBtn" data-i18n="newSet">＋ 新規セット</button>
@@ -982,7 +983,7 @@ body[data-theme="felt"] .row{box-shadow:inset 0 1px 4px rgba(0,0,0,.5),
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 19;
+const APP_VERSION = 20;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1054,15 +1055,18 @@ function presetSets(){
   ];
 }
 /* ===== Entitlement (prototype paywall) =====
-   Free: HORSE / 2-7TD+Badugi / 10-Game contained games only; set
-   customisation within those games is allowed. Paid: additional card
-   settings, preset collections (ToRSE / 8-Game), logo, settings
-   transfer. Paid data is never deleted when switching to free — it is
-   simply not shown, and returns when paid again. Custom sets carry
-   createdPaid (entitlement at creation): paid-made sets hide while
-   free, free-made sets stay usable. The paid flag here
-   is a prototype toggle (Settings); the product replaces it with the
-   store entitlement. */
+   Free: HORSE / 2-7TD+Badugi / 10-Game contained games only, and
+   selecting among the visible sets. Set editing (create / edit /
+   duplicate / delete / reorder / restore presets) is paid-only.
+   Paid: set editing, additional card settings, preset collections
+   (ToRSE / 8-Game), logo, settings transfer. Paid data is never
+   deleted when switching to free — it is simply not shown, and
+   returns when paid again. Custom sets carry createdPaid
+   (entitlement at creation): paid-made sets hide while free;
+   free-made sets from before set editing became paid-only stay
+   visible and usable while free, but cannot be edited until paid.
+   The paid flag here is a prototype toggle (Settings); the product
+   replaces it with the store entitlement. */
 const FREE_CARD_IDS = ["lhe","o8","razz","stud","stud8","td27","badugi","nlhe","plo","sd27"];
 const FREE_SET_IDS = ["set-horse","set-10game"];
 const PAID_SET_IDS = ["set-torse","set-8game"];
@@ -1088,9 +1092,9 @@ function setVisible(set){
   /* Custom sets record the entitlement at creation time (createdPaid):
      one made while paid stays hidden while free even if its games are
      all free games, and returns when paid again. One made while free
-     stays usable while free (free set customisation). Sets saved
-     before this was recorded have no createdPaid and count as
-     paid-made. */
+     (before set editing became paid-only) stays visible and usable
+     while free, though editing it is locked. Sets saved before this
+     was recorded have no createdPaid and count as paid-made. */
   if (set.createdPaid !== false) return false;
   /* A free-made set whose games are all paid-only (filled while paid)
      has nothing to show while free; empty free-made sets stay visible. */
@@ -1356,7 +1360,7 @@ const I18N = {
     title:"ミックスゲーム カード", displayHeading:"表示モード（長時間表示対策）", modeNormal:"通常", modeNight:"夜間（減光）", modeNormalOn:"通常表示にしました", modeNightOn:"夜間（減光）表示にしました", autoDimHeading:"自動減光（無操作で暗く、タップで復帰）", autoDimOff:"オフ", autoDimUnit:"分", autoDimSet:"{n}分で自動減光します", autoDimOffToast:"自動減光をオフにしました", wakeToggleHeading:"常時点灯", wakeOnBtn:"オン", wakeOffBtn:"オフ", wakeOnToast:"常時点灯をオンにしました", wakeOffToast:"常時点灯をオフにしました", wakeOffState:"常時点灯 オフ", pixelShiftNote:"焼き付き対策として、表示位置を数分ごとに数ピクセル自動でずらします。",
     themeHeading:"デザイン", themeModern:"モダン・ラグジュアリー", themeClassic:"クラシック・プレート", themeFelt:"フェルト＆カジノ", themeChanged:"デザインを変更しました", ioLockedNote:"🔒 設定の書き出し／取り込みは有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。",
     voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました", voiceStartNote:"起動時は常にオフです。メイン画面のスピーカーボタンでオンにすると音声が有効になり、サンプルが流れます。",
-    protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"🔒 有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"🔒 カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", lockedToast:"有料機能です", confirmRestore:"プリセットを初期内容に戻しますか？編集したプリセットは上書きされます。", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
+    protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"🔒 有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"🔒 カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", setsLockedNote:"🔒 セットの作成・編集は有料機能です。無課金ではセットの選択のみできます。", lockedToast:"有料機能です", confirmRestore:"プリセットを初期内容に戻しますか？編集したプリセットは上書きされます。", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
     setSwitch:"セット切替", setsEdit:"セット編集",
     cards:"カード", settings:"設定", rotateTitle:"表示回転",
     prevGame:"前のゲーム", nextGame:"次のゲーム",
@@ -1420,7 +1424,7 @@ const I18N = {
     title:"Mix Game Card", displayHeading:"Display mode (long sessions)", modeNormal:"Normal", modeNight:"Night (dim)", modeNormalOn:"Normal display", modeNightOn:"Night (dim) display", autoDimHeading:"Auto-dim (dims when idle, tap to wake)", autoDimOff:"Off", autoDimUnit:"min", autoDimSet:"Auto-dim after {n} min", autoDimOffToast:"Auto-dim off", wakeToggleHeading:"Keep screen on", wakeOnBtn:"On", wakeOffBtn:"Off", wakeOnToast:"Keep screen on: on", wakeOffToast:"Keep screen on: off", wakeOffState:"Screen lock allowed", pixelShiftNote:"To prevent burn-in, the display shifts by a few pixels every few minutes.",
     themeHeading:"Design", themeModern:"Modern Luxury", themeClassic:"Classic Plate", themeFelt:"Felt & Casino", themeChanged:"Design changed", ioLockedNote:"🔒 Export / import settings is a paid feature. Purchase to unlock (in the prototype, use the switch above).",
     voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected", voiceStartNote:"Always off at startup. Turn it on with the speaker button on the main screen; that enables sound and plays a sample.",
-    protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"🔒 Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"🔒 Adding/editing cards is a paid feature. Free view shows the free games only.", lockedToast:"Paid feature", confirmRestore:"Restore presets to their defaults? Edited presets will be overwritten.", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
+    protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"🔒 Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"🔒 Adding/editing cards is a paid feature. Free view shows the free games only.", setsLockedNote:"🔒 Creating/editing sets is a paid feature. Free view can only select sets.", lockedToast:"Paid feature", confirmRestore:"Restore presets to their defaults? Edited presets will be overwritten.", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
     setSwitch:"Switch set", setsEdit:"Edit Sets",
     cards:"Cards", settings:"Settings", rotateTitle:"Rotate display",
     prevGame:"Previous game", nextGame:"Next game",
@@ -1485,7 +1489,7 @@ const I18N = {
     title:"Tarjeta de Juegos Mixtos", displayHeading:"Modo de pantalla (sesiones largas)", modeNormal:"Normal", modeNight:"Noche (atenuado)", modeNormalOn:"Pantalla normal", modeNightOn:"Pantalla nocturna atenuada", autoDimHeading:"Atenuación automática (toca para despertar)", autoDimOff:"No", autoDimUnit:"min", autoDimSet:"Atenuar tras {n} min", autoDimOffToast:"Atenuación automática desactivada", wakeToggleHeading:"Mantener pantalla encendida", wakeOnBtn:"Sí", wakeOffBtn:"No", wakeOnToast:"Pantalla siempre encendida: sí", wakeOffToast:"Pantalla siempre encendida: no", wakeOffState:"Bloqueo permitido", pixelShiftNote:"Para evitar quemado de pantalla, la imagen se desplaza unos píxeles cada pocos minutos.",
     themeHeading:"Diseño", themeModern:"Lujo moderno", themeClassic:"Placa clásica", themeFelt:"Fieltro y casino", themeChanged:"Diseño cambiado", ioLockedNote:"🔒 Exportar / importar ajustes es una función de pago. Compra para desbloquearla (en el prototipo, usa el interruptor de arriba).",
     voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada", voiceStartNote:"Siempre desactivado al iniciar. Actívalo con el botón de altavoz de la pantalla principal; eso habilita el sonido y reproduce una muestra.",
-    protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"🔒 Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"🔒 Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", lockedToast:"Función de pago", confirmRestore:"¿Restablecer los preajustes? Los editados se sobrescribirán.", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
+    protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"🔒 Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"🔒 Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", setsLockedNote:"🔒 Crear/editar conjuntos es de pago. En la vista gratuita solo puedes seleccionar conjuntos.", lockedToast:"Función de pago", confirmRestore:"¿Restablecer los preajustes? Los editados se sobrescribirán.", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
     setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
     cards:"Tarjetas", settings:"Ajustes", rotateTitle:"Girar pantalla",
     prevGame:"Juego anterior", nextGame:"Juego siguiente",
@@ -1550,7 +1554,7 @@ const I18N = {
     title:"Carta de Jogos Mistos", displayHeading:"Modo de tela (sessões longas)", modeNormal:"Normal", modeNight:"Noite (reduzido)", modeNormalOn:"Tela normal", modeNightOn:"Tela noturna reduzida", autoDimHeading:"Redução automática (toque para acordar)", autoDimOff:"Não", autoDimUnit:"min", autoDimSet:"Reduzir após {n} min", autoDimOffToast:"Redução automática desligada", wakeToggleHeading:"Manter a tela ligada", wakeOnBtn:"Sim", wakeOffBtn:"Não", wakeOnToast:"Manter a tela ligada: sim", wakeOffToast:"Manter a tela ligada: não", wakeOffState:"Bloqueio permitido", pixelShiftNote:"Para evitar burn-in, a tela se desloca alguns pixels a cada poucos minutos.",
     themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e cassino", themeChanged:"Design alterado", ioLockedNote:"🔒 Exportar / importar configurações é uma função paga. Compre para desbloquear (no protótipo, use o seletor acima).",
     voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada", voiceStartNote:"Sempre desligado ao iniciar. Ligue com o botão de alto-falante na tela principal; isso habilita o som e reproduz uma amostra.",
-    protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"🔒 Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"🔒 Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", lockedToast:"Recurso pago", confirmRestore:"Restaurar os padrões? Os editados serão substituídos.", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
+    protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"🔒 Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"🔒 Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", setsLockedNote:"🔒 Criar/editar conjuntos é recurso pago. No modo gratuito, só é possível selecionar conjuntos.", lockedToast:"Recurso pago", confirmRestore:"Restaurar os padrões? Os editados serão substituídos.", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
     setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
     cards:"Cartas", settings:"Configurações", rotateTitle:"Girar a tela",
     prevGame:"Jogo anterior", nextGame:"Jogo seguinte",
@@ -1615,7 +1619,7 @@ const I18N = {
     title:"믹스 게임 카드", displayHeading:"표시 모드(장시간 표시 대책)", modeNormal:"일반", modeNight:"야간(감광)", modeNormalOn:"일반 표시로 했습니다", modeNightOn:"야간(감광) 표시로 했습니다", autoDimHeading:"자동 감광(미조작 시 어둡게, 탭으로 복귀)", autoDimOff:"끄기", autoDimUnit:"분", autoDimSet:"{n}분 후 자동 감광합니다", autoDimOffToast:"자동 감광을 껐습니다", wakeToggleHeading:"상시 점등", wakeOnBtn:"켜기", wakeOffBtn:"끄기", wakeOnToast:"상시 점등을 켰습니다", wakeOffToast:"상시 점등을 껐습니다", wakeOffState:"상시 점등 꺼짐", pixelShiftNote:"번인 방지를 위해 표시 위치를 몇 분마다 몇 픽셀씩 자동으로 이동합니다.",
     themeHeading:"디자인", themeModern:"모던 럭셔리", themeClassic:"클래식 플레이트", themeFelt:"펠트 & 카지노", themeChanged:"디자인을 변경했습니다", ioLockedNote:"🔒 설정 내보내기 / 가져오기는 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환으로 해제).",
     voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다", voiceStartNote:"시작할 때는 항상 꺼져 있습니다. 메인 화면의 스피커 버튼으로 켜면 소리가 활성화되고 샘플이 재생됩니다.",
-    protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"🔒 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"🔒 카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", lockedToast:"유료 기능입니다", confirmRestore:"프리셋을 초기 상태로 되돌릴까요? 편집한 프리셋은 덮어씁니다.", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
+    protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"🔒 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"🔒 카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", setsLockedNote:"🔒 세트 생성·편집은 유료 기능입니다. 무료 보기에서는 세트 선택만 가능합니다.", lockedToast:"유료 기능입니다", confirmRestore:"프리셋을 초기 상태로 되돌릴까요? 편집한 프리셋은 덮어씁니다.", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
     setSwitch:"세트 전환", setsEdit:"세트 편집",
     cards:"카드", settings:"설정", rotateTitle:"화면 회전",
     prevGame:"이전 게임", nextGame:"다음 게임",
@@ -1680,7 +1684,7 @@ const I18N = {
     title:"混合游戏卡", displayHeading:"显示模式（长时间显示对策）", modeNormal:"正常", modeNight:"夜间（减光）", modeNormalOn:"已切换为正常显示", modeNightOn:"已切换为夜间减光显示", autoDimHeading:"自动减光（无操作变暗，点按恢复）", autoDimOff:"关", autoDimUnit:"分钟", autoDimSet:"{n}分钟后自动减光", autoDimOffToast:"已关闭自动减光", wakeToggleHeading:"常亮", wakeOnBtn:"开", wakeOffBtn:"关", wakeOnToast:"常亮已开启", wakeOffToast:"常亮已关闭", wakeOffState:"常亮关闭", pixelShiftNote:"为防止烧屏，显示位置每隔几分钟自动移动数像素。",
     themeHeading:"设计", themeModern:"现代奢华", themeClassic:"经典铭牌", themeFelt:"台呢赌场风", themeChanged:"已更改设计", ioLockedNote:"🔒 导出 / 导入设置是付费功能。付费后可用（原型中可用上方开关解锁）。",
     voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声", voiceStartNote:"启动时始终关闭。用主画面上的扬声器按钮开启，即可启用声音并播放示例。",
-    protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"🔒 付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"🔒 添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", lockedToast:"付费功能", confirmRestore:"要将预设恢复为初始内容吗？已编辑的预设将被覆盖。", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
+    protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"🔒 付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"🔒 添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", setsLockedNote:"🔒 创建/编辑组合为付费功能。免费视图仅可选择组合。", lockedToast:"付费功能", confirmRestore:"要将预设恢复为初始内容吗？已编辑的预设将被覆盖。", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
     setSwitch:"切换组合", setsEdit:"编辑组合",
     cards:"卡片", settings:"设置", rotateTitle:"旋转显示",
     prevGame:"上一局游戏", nextGame:"下一局游戏",
@@ -1785,6 +1789,7 @@ function applyLanguage(){
     b.classList.toggle("sel", b.getAttribute("data-lang") === lang()));
   renderWakeText();
   if (typeof renderVoiceBtn === "function") renderVoiceBtn();
+  if (typeof syncSetsLockUI === "function") syncSetsLockUI();
 }
 
 const stage = $("stage"), track = $("track");
@@ -2626,7 +2631,20 @@ document.querySelectorAll(".sheet .panel").forEach(panel => {
 
 /* ===== Sets ===== */
 let editingSetId = null;
+/* Set editing is paid-only: while free, every edit affordance carries
+   a lock and tapping it only shows the paid-feature toast. Selecting
+   a visible set stays free. */
+function syncSetsLockUI(){
+  const lock = isPaid() ? "" : " 🔒";
+  $("setsBtn").textContent = t("setsEdit") + lock;
+  $("newSetBtn").textContent = t("newSet") + lock;
+  $("restoreBtn").textContent = t("restorePresets") + lock;
+  const banner = $("setsLockBanner");
+  banner.textContent = t("setsLockedNote");
+  banner.classList.toggle("show", !isPaid());
+}
 function renderSetList(){
+  syncSetsLockUI();
   const box = $("setList"); box.innerHTML = "";
   visibleSets().forEach(set => {
     const row = document.createElement("div");
@@ -2645,11 +2663,15 @@ function renderSetList(){
       announceGameChange();
     });
     const edit = document.createElement("button");
-    edit.className = "mini-btn"; edit.textContent = t("edit");
-    edit.addEventListener("click", () => { editingSetId = set.id; renderSetEditor(); scrollEditorIntoView($("setEditor")); });
+    edit.className = "mini-btn"; edit.textContent = isPaid() ? t("edit") : t("edit") + " 🔒";
+    edit.addEventListener("click", () => {
+      if (!isPaid()) { toast(t("lockedToast")); return; }
+      editingSetId = set.id; renderSetEditor(); scrollEditorIntoView($("setEditor"));
+    });
     const dup = document.createElement("button");
-    dup.className = "mini-btn"; dup.textContent = t("duplicate");
+    dup.className = "mini-btn"; dup.textContent = isPaid() ? t("duplicate") : t("duplicate") + " 🔒";
     dup.addEventListener("click", () => {
+      if (!isPaid()) { toast(t("lockedToast")); return; }
       const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice() };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
       scrollEditorIntoView($("setEditor")); toast(t("duplicatedSet"));
@@ -2657,8 +2679,9 @@ function renderSetList(){
     row.append(use, edit, dup);
     if (visibleSets().length > 1) {
       const del = document.createElement("button");
-      del.className = "mini-btn danger"; del.textContent = t("delete");
+      del.className = "mini-btn danger"; del.textContent = isPaid() ? t("delete") : t("delete") + " 🔒";
       del.addEventListener("click", () => {
+        if (!isPaid()) { toast(t("lockedToast")); return; }
         if (!confirm(t("confirmDeleteSet", {name:set.name}))) return;
         S.sets = S.sets.filter(s => s.id !== set.id);
         if (S.currentSetId === set.id) { S.currentSetId = visibleSets()[0].id; S.index = 0; resetHandCount(); }
@@ -2672,12 +2695,14 @@ function renderSetList(){
   });
 }
 $("newSetBtn").addEventListener("click", () => {
+  if (!isPaid()) { toast(t("lockedToast")); return; }
   const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [] };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
   toast(t("createdSet"));
 });
 $("restoreBtn").addEventListener("click", () => {
+  if (!isPaid()) { toast(t("lockedToast")); return; }
   if (!confirm(t("confirmRestore"))) return;
   const presets = presetSets().filter(p => isPaid() || FREE_SET_IDS.indexOf(p.id) >= 0);
   presets.forEach(p => {
@@ -2693,6 +2718,7 @@ $("restoreBtn").addEventListener("click", () => {
 });
 function renderSetEditor(){
   const box = $("setEditor");
+  if (!isPaid()) { box.innerHTML = ""; return; }
   const set = S.sets.find(s => s.id === editingSetId);
   /* A set hidden by the current entitlement (e.g. paid-made custom set
      while free) must not stay open in the editor after switching. */
@@ -2755,6 +2781,7 @@ function renderSetItems(set){
   if (!visibleItemPositions(set).length) box.innerHTML = '<div class="sub">' + esc(t("noGamesYet")) + '</div>';
 }
 function moveItem(set, vi, dir){
+  if (!isPaid()) return;
   const pos = visibleItemPositions(set);
   const vj = vi + dir;
   if (vj < 0 || vj >= pos.length) return;
@@ -2967,6 +2994,7 @@ document.querySelectorAll("[data-paid]").forEach(b =>
     const prevGame = currentGameKey();
     S.paid = paid;
     editingCardId = null;
+    editingSetId = null;
     clampIndex();
     if (currentGameKey() !== prevGame) resetHandCount();
     save();
