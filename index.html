@@ -1010,6 +1010,7 @@ body[data-theme="classic"] .guide-row{border-color:rgba(120,90,40,.35);backgroun
 body[data-theme="classic"] .guide-ico{color:#7d5f22;border-color:rgba(125,95,34,.7);background:rgba(217,185,106,.22)}
 .guide-ico svg{width:24px;height:24px;display:block}
 #guideCloseBtn{width:100%;min-height:50px;font-size:16px;font-weight:700}
+#guideOverlay.from-settings .guide-rows{margin-bottom:4px}
 /* In-app confirm / choice dialog (replaces native confirm/alert) */
 #appDialog{z-index:120;background:rgba(3,6,5,.62)}
 #appDialog .panel{width:min(440px,92%);padding:22px 22px 18px}
@@ -1324,7 +1325,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 44;
+const APP_VERSION = 45;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1859,10 +1860,12 @@ function confirmDialog(message, confirmLabel){
 let guideReturnTo = null;
 function showGuide(returnTo){
   guideReturnTo = returnTo || null;
-  /* From settings the bottom button is a plain close, not "Start". */
-  $("guideCloseBtn").textContent = t(guideReturnTo ? "closeLabel" : "guideClose");
+  /* From settings only the x button closes the guide (no bottom
+     "Close" button); first run keeps the bottom "Start" button. */
+  $("guideCloseBtn").style.display = guideReturnTo ? "none" : "";
+  $("guideOverlay").classList.toggle("from-settings", !!guideReturnTo);
   $("guideOverlay").classList.add("open");
-  $("guideCloseBtn").focus({preventScroll:true});
+  (guideReturnTo ? $("guideXBtn") : $("guideCloseBtn")).focus({preventScroll:true});
 }
 function closeGuide(){
   $("guideOverlay").classList.remove("open");
@@ -2373,9 +2376,6 @@ function applyLanguage(){
   document.title = t("title");
   document.querySelectorAll("[data-i18n]").forEach(el =>
     { el.textContent = t(el.getAttribute("data-i18n")); });
-  /* The guide's bottom button reads "Close" when it returns to
-     settings; the data-i18n pass above would reset it to "Start". */
-  if (guideReturnTo) $("guideCloseBtn").textContent = t("closeLabel");
   document.querySelectorAll("[data-i18n-title]").forEach(el =>
     { el.title = t(el.getAttribute("data-i18n-title")); });
   document.querySelectorAll("[data-i18n-aria]").forEach(el =>
