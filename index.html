@@ -84,12 +84,25 @@
     border-radius:14px;
     box-shadow:0 24px 44px rgba(0,0,0,.55), 0 6px 14px rgba(0,0,0,.45),
       inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 6px rgba(120,90,40,.25);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:3% 6%; text-align:center; overflow:hidden;
+    padding:0; text-align:center; overflow:hidden;
   }
-  /* Stack children never shrink: a compressed fullname used to slide
-     under the style line on iOS. Sizes are budgeted in JS instead. */
-  .plate > * { flex:none; }
+  /* Fixed row grid: every text row sits at a fixed fraction of the
+     plate height on every card, whatever the text length, note, or
+     split-pot badge. Only font sizes adapt (JS fit); row positions
+     and spacing never move, so flipping between games does not make
+     the lines jump around. */
+  .plate .abbr, .plate .rule, .plate .fullname, .plate .styleline,
+  .plate .noteline {
+    position:absolute; left:50%; transform:translate(-50%,-50%);
+  }
+  /* Text rows anchor by their bottom edge, so baselines line up
+     even when a long name shrinks the font; the rule and the note
+     (one or two lines) anchor by centre. */
+  .plate .abbr { top:49.5%; transform:translate(-50%,-100%); }
+  .plate .rule { top:52.5%; }
+  .plate .fullname { top:68%; transform:translate(-50%,-100%); }
+  .plate .styleline { top:74.5%; transform:translate(-50%,-100%); }
+  .plate .noteline { top:84%; }
   .plate::before {
     content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
@@ -108,18 +121,18 @@
     letter-spacing:.04em; line-height:1.02; white-space:nowrap;
     text-shadow:0 1px 0 rgba(255,255,255,.65), 0 -1px 1px rgba(60,40,10,.35);
   }
-  .plate .rule { display:flex; align-items:center; gap:12px; width:72%; margin:1.6% 0 1.2%; }
+  .plate .rule { display:flex; align-items:center; gap:12px; width:72%; margin:0; }
   .plate .rule::before,.plate .rule::after { content:""; flex:1; height:1px; background:currentColor; opacity:.65; }
   .plate .rule span { font-size:13px; }
   /* Fixed width (not shrink-to-fit): with a shrink-to-fit box Chrome
      clips the tail silently; a definite width ellipsises properly. */
   .plate .fullname { font-style:italic; font-weight:600; letter-spacing:.06em; line-height:1.38; padding:.04em 0 .10em; margin:-.04em 0 -.10em; width:92%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .plate .styleline {
-    margin-top:1.4%; font-family:"MGC Display",serif; font-weight:700; letter-spacing:.20em; text-indent:.20em; max-width:90%; overflow:hidden; text-overflow:ellipsis;
-    opacity:.85; white-space:nowrap;
+    margin:0; font-family:"MGC Display",serif; font-weight:700; letter-spacing:.20em; text-indent:.20em; width:90%; overflow:hidden; text-overflow:ellipsis;
+    opacity:.85; white-space:nowrap; line-height:1.25; text-align:center;
   }
   .plate .noteline {
-    margin-top:1.1%; font-style:italic; font-weight:600; letter-spacing:.05em;
+    margin:0; font-style:italic; font-weight:600; letter-spacing:.05em;
     opacity:.78; white-space:nowrap; width:84%; overflow:hidden; text-overflow:ellipsis;
     text-align:center; line-height:1.42; padding-bottom:.08em;
   }
@@ -127,7 +140,7 @@
      the plate's corners (starting-hand count top-left, split-pot
      bottom-right), ink-coloured like the rest of the print. */
   .plate .holemark {
-    position:absolute; left:38px; top:26px; z-index:4;
+    position:absolute; left:10.5%; top:11%; z-index:4;
     display:flex; align-items:flex-end; gap:7px; opacity:.88; pointer-events:none;
   }
   .plate .holemark .minicards { display:flex; align-items:flex-end; }
@@ -137,7 +150,7 @@
     box-shadow:1px 1px 2px rgba(80,58,20,.35);
   }
   .plate .splitmark {
-    position:absolute; right:46px; bottom:22px; z-index:4;
+    position:absolute; right:11%; bottom:8.5%; z-index:4;
     font-family:"MGC Display",serif; font-weight:700; letter-spacing:.18em; text-indent:.18em;
     border:1.5px double currentColor; border-radius:4px; padding:2px 6px 2px 7px;
     transform:rotate(-2deg); opacity:.85; pointer-events:none;
@@ -1284,6 +1297,7 @@ body.display-locked #counterMinus:active{transform:none}
     </div>
   </div></div>
   <div class="sheet" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="panel">
+    <button class="close-x" id="guideXBtn" type="button" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 id="guideTitle" data-i18n="guideTitle">はじめに</h2>
     <div class="guide-rows">
       <div class="guide-row"><span class="guide-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg></span><span data-i18n="guideSwipe"></span></div>
@@ -1310,7 +1324,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 43;
+const APP_VERSION = 44;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1840,13 +1854,20 @@ function confirmDialog(message, confirmLabel){
     {label:confirmLabel || t("ok"), value:true, danger:true}
   ]});
 }
-function showGuide(){
+/* Where closing the guide returns to: the settings sheet when it
+   was opened from there, otherwise the main screen (first run). */
+let guideReturnTo = null;
+function showGuide(returnTo){
+  guideReturnTo = returnTo || null;
+  /* From settings the bottom button is a plain close, not "Start". */
+  $("guideCloseBtn").textContent = t(guideReturnTo ? "closeLabel" : "guideClose");
   $("guideOverlay").classList.add("open");
   $("guideCloseBtn").focus({preventScroll:true});
 }
 function closeGuide(){
   $("guideOverlay").classList.remove("open");
   if (!S.guideSeen) { S.guideSeen = true; save(); }
+  if (guideReturnTo) { const back = guideReturnTo; guideReturnTo = null; openSheet(back); }
 }
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
@@ -2352,6 +2373,9 @@ function applyLanguage(){
   document.title = t("title");
   document.querySelectorAll("[data-i18n]").forEach(el =>
     { el.textContent = t(el.getAttribute("data-i18n")); });
+  /* The guide's bottom button reads "Close" when it returns to
+     settings; the data-i18n pass above would reset it to "Start". */
+  if (guideReturnTo) $("guideCloseBtn").textContent = t("closeLabel");
   document.querySelectorAll("[data-i18n-title]").forEach(el =>
     { el.title = t(el.getAttribute("data-i18n-title")); });
   document.querySelectorAll("[data-i18n-aria]").forEach(el =>
@@ -2526,76 +2550,31 @@ function updateSlot(wrap, card, isCurrent){
                card.split ? 1 : 0,
                Math.round(cardW), Math.round(cardH), showStamp0 ? 1 : 0].join("|");
   if (wrap._key === key0) return;
-  let abbrSize = fitSize(card.abbr,
-    cardH * (0.34 - (showNote ? 0.03 : 0)), cardW * 0.80,
+  /* Fixed row grid (see CSS): font sizes fit by width only. No
+     height budget, no stack shifting for the hole icons or the
+     split-pot badge — those marks live in fixed corners clear of
+     the rows, so every card's lines land in the same place. */
+  const abbrSize = fitSize(card.abbr, cardH * 0.34, cardW * 0.80,
     "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06);
-  let nameSize = Math.max(10.5, fitSize(card.name, cardH * 0.105, cardW * 0.74,
+  const nameSize = Math.max(10.5, fitSize(card.name, cardH * 0.105, cardW * 0.74,
     "italic 600 {s}px 'MGC Serif', 'Hiragino Mincho ProN', serif", 0.06));
-  let styleSize = Math.max(11, fitSize(styleText, Math.max(13, cardH * 0.068),
+  const styleSize = Math.max(11, fitSize(styleText, Math.max(13, cardH * 0.068),
     cardW * 0.76, "700 {s}px 'MGC Display', serif", 0.20));
   let noteSize = Math.max(12, cardH * 0.062);
-  /* Note wraps to at most two centred lines when long. */
+  /* Note wraps to at most two centred lines when long; beside the
+     split-pot badge it narrows so the two never touch. */
+  const noteWidth = card.split ? 0.44 : 0.84;
   const noteLines = showNote
     ? Math.min(2, Math.max(1, Math.ceil(
         textWidth100(card.note, "italic 600 {s}px 'MGC Serif', serif", 0.05) * noteSize / 100
-        / (cardW * 0.84))))
+        / (cardW * noteWidth))))
     : 0;
   if (noteLines > 1) noteSize = Math.max(10.5, cardH * 0.052);
-  /* Height budget: the whole stack (type + note) must fit
-     the plate's content box, with a reserved band at the bottom for
-     the SPLIT POT badge. If it does not fit, scale every size down
-     together — nothing overlaps, nothing is clipped. */
-  /* Badge top sits ~48px above the plate's bottom edge (22px offset +
-     ~26px badge height); reserve 58px so a two-line note keeps a
-     clear gap above it. */
-  const splitReserve = card.split ? 50 : 0;
-  const fixedH = cardW * 0.028 + 13
-    + (styleText ? cardW * 0.014 : 0) + (showNote ? cardW * 0.011 : 0);
-  const scalableH = abbrSize * 1.02 + nameSize * 1.38
-    + (styleText ? styleSize * 1.25 : 0) + noteLines * noteSize * 1.42;
-  /* Hole-card icons sit top-left. A short abbreviation at full size
-     (STUD) can reach them horizontally while the centred stack's
-     top is still above the icons' bottom edge, so shift the stack
-     down by exactly the intrusion (paddingTop moves a centred stack
-     half its value). Judge intrusion with the budget-scaled sizes,
-     and cap the shift so the scaled stack always still fits. */
-  const hole = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
-  const inner0 = cardH - cardW * 0.06 - splitReserve;
-  const scaleFor = innerH => (fixedH + scalableH > innerH && scalableH > 0)
-    ? Math.max(0.55, (innerH - fixedH) / scalableH) : 1;
-  /* holePad is twice the downward shift (paddingTop moves a centred
-     stack by half its value). The shift itself is capped: the old
-     uncapped shift also shrank the height budget by the full pad,
-     which crushed split-pot cards (STUD8 at ~40px vs STUD at 87px).
-     Only the shift, not the pad, eats into the budget. */
-  let holePad = 0, holeShift = 0;
-  if (hole > 0) {
-    const k0 = scaleFor(inner0);
-    const miniH = Math.max(17, cardH * 0.088), miniW = miniH * 0.72;
-    const holeRight = 38 + miniW + (hole - 1) * miniW * 0.58;
-    const firstRowW = textWidth100(card.abbr,
-          "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06)
-          * abbrSize * k0 / 100;
-    const stackH = fixedH + scalableH * k0;
-    const topEst = cardW * 0.03 + Math.max(0, (inner0 - stackH) / 2);
-    if ((cardW - firstRowW) / 2 < holeRight + 4 && topEst < 26 + miniH + 4) {
-      holeShift = Math.round(Math.min(18, 26 + miniH + 4 - topEst));
-      holePad = holeShift * 2;
-    }
-  }
-  const k = scaleFor(inner0 - holeShift);
-  if (k < 1) {
-    abbrSize *= k;
-    nameSize = Math.max(10, nameSize * k);
-    styleSize = Math.max(10.5, styleSize * k);
-    noteSize = Math.max(10, noteSize * k);
-  }
+  const hole = hole0;
   const showStamp = showStamp0;
   wrap._key = key0;
   wrap._plate.style.color = card.ink;
   wrap._plate.style.setProperty("--ink", card.ink);
-  wrap._plate.style.paddingBottom = splitReserve ? splitReserve + "px" : "";
-  wrap._plate.style.paddingTop = holePad ? (cardW * 0.03 + holePad) + "px" : "";
   setText(wrap._abbr, card.abbr);
   wrap._abbr.style.fontSize = abbrSize + "px";
   setText(wrap._name, card.name);
@@ -2603,16 +2582,17 @@ function updateSlot(wrap, card, isCurrent){
   setText(wrap._style, styleText);
   wrap._style.style.fontSize = styleSize + "px";
   wrap._style.style.display = styleText ? "" : "none";
-  /* split-pot mark: small engraved SPLIT POT badge, bottom-right corner.
-     Sized before the note so the note can keep clear of it (below). */
+  /* split-pot mark: small engraved SPLIT POT badge, fixed in the
+     bottom-right corner, clear of the style row above it. */
   wrap._split.style.display = card.split ? "" : "none";
   if (card.split) wrap._split.style.fontSize = Math.max(12, cardH * 0.058) + "px";
-  /* Note line: centred under the style line, wrapping to at most
-     two lines when long. The SPLIT POT badge sits in the reserved
-     band below the stack, so the note never reaches it. */
+  /* Note line: fixed row under the style line, wrapping to at most
+     two lines; narrowed beside the SPLIT POT badge (above). */
   setText(wrap._note, showNote ? card.note : "");
   wrap._note.style.fontSize = noteSize + "px";
-  wrap._note.style.maxWidth = "84%";
+  wrap._note.style.width = (noteWidth * 100) + "%";
+  /* Beside the split-pot badge the note box shifts left of it. */
+  wrap._note.style.left = card.split ? "30%" : "50%";
   wrap._note.style.whiteSpace = "normal";
   wrap._note.style.display = showNote ? "-webkit-box" : "none";
   wrap._note.style.webkitBoxOrient = "vertical";
@@ -4376,8 +4356,9 @@ window.addEventListener("pageshow", relayout);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", relayout);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 $("guideCloseBtn").addEventListener("click", closeGuide);
+$("guideXBtn").addEventListener("click", closeGuide);
 $("guideShowBtn").addEventListener("click", () => {
-  closeSheet("settingsSheet"); showGuide();
+  closeSheet("settingsSheet"); showGuide("settingsSheet");
 });
 clampIndex();
 applyLanguage();
