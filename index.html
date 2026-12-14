@@ -98,11 +98,11 @@
   /* Text rows anchor by their bottom edge, so baselines line up
      even when a long name shrinks the font; the rule and the note
      (one or two lines) anchor by centre. */
-  .plate .abbr { top:49.5%; transform:translate(-50%,-100%); }
-  .plate .rule { top:52.5%; }
-  .plate .fullname { top:68%; transform:translate(-50%,-100%); }
-  .plate .styleline { top:74.5%; transform:translate(-50%,-100%); }
-  .plate .noteline { top:84%; }
+  .plate .abbr { top:53.5%; transform:translate(-50%,-100%); }
+  .plate .rule { top:56.5%; }
+  .plate .fullname { top:72%; transform:translate(-50%,-100%); }
+  .plate .styleline { top:78.5%; transform:translate(-50%,-100%); }
+  .plate .noteline { top:86.5%; }
   .plate::before {
     content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
@@ -150,7 +150,7 @@
     box-shadow:1px 1px 2px rgba(80,58,20,.35);
   }
   .plate .splitmark {
-    position:absolute; right:11%; bottom:8.5%; z-index:4;
+    position:absolute; right:11%; bottom:7.8%; z-index:4;
     font-family:"MGC Display",serif; font-weight:700; letter-spacing:.18em; text-indent:.18em;
     border:1.5px double currentColor; border-radius:4px; padding:2px 6px 2px 7px;
     transform:rotate(-2deg); opacity:.85; pointer-events:none;
@@ -1325,7 +1325,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 45;
+const APP_VERSION = 46;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
