@@ -1318,6 +1318,42 @@ body.display-locked #counterMinus:active{transform:none}
   .plate[data-finish="black"] .abbr{color:#171717}
   #vetoBtn{display:none}#vetoBtn.show{display:inline-flex}
   .time-left{margin-left:10px;opacity:.85;font-variant-numeric:tabular-nums}
+
+  /* ===== v50 shuffle roulette =====
+     The actual game cards reel horizontally past the centre, at
+     the carousel's own card size and height, decelerating onto the
+     already committed shuffle-bag result — a continuation of the
+     peek-card carousel, not a text ticker. The overlay covers the
+     tabs and top bar too, so the result cannot be read early and
+     no control underneath can be touched mid-draw; a tap skips. */
+  #rouletteOverlay{position:absolute;inset:0;z-index:75;display:none;cursor:pointer;
+    background:radial-gradient(95% 80% at 50% 46%,rgba(3,6,5,.38),rgba(3,6,5,.78) 82%);
+    opacity:0;transition:opacity .22s ease;-webkit-tap-highlight-color:transparent}
+  #rouletteOverlay.show{display:block}
+  #rouletteOverlay.in{opacity:1}
+  .roulette-label{position:absolute;left:0;right:0;top:max(52px,7vh);
+    display:flex;align-items:center;gap:14px;justify-content:center;
+    font-family:"MGC Display",serif;font-weight:700;font-size:15px;
+    letter-spacing:.42em;text-indent:.42em;color:#e8c877;
+    text-shadow:0 2px 8px rgba(0,0,0,.75)}
+  .roulette-label::before,.roulette-label::after{content:"";height:1px;flex:0 1 110px;
+    background:linear-gradient(90deg,transparent,rgba(232,200,119,.85))}
+  .roulette-label::after{background:linear-gradient(90deg,rgba(232,200,119,.85),transparent)}
+  .roulette-strip{position:absolute;left:50%;display:flex;width:max-content;will-change:transform}
+  .roulette-card{flex:0 0 auto;position:relative;opacity:.92}
+  .roulette-card.centre{opacity:1;z-index:2}
+  #rouletteOverlay.landed .roulette-card.centre .plate{
+    box-shadow:0 28px 52px rgba(0,0,0,.65),0 0 46px rgba(217,185,106,.5),
+      inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 6px rgba(120,90,40,.25)}
+  body[data-theme="modern"] #rouletteOverlay.landed .roulette-card.centre .plate,
+  body[data-theme="felt"] #rouletteOverlay.landed .roulette-card.centre .plate{
+    box-shadow:0 28px 52px rgba(0,0,0,.7),0 0 46px rgba(217,185,106,.55),
+      inset 0 0 0 6px rgba(6,35,26,.45),inset 0 1px 0 rgba(255,244,214,.3)}
+  .roulette-skip{position:absolute;left:0;right:0;bottom:calc(70px + var(--safeB));
+    text-align:center;font-size:12.5px;letter-spacing:.16em;color:rgba(243,234,216,.75);
+    text-shadow:0 2px 6px rgba(0,0,0,.8);transition:opacity .25s ease}
+  #rouletteOverlay.landed .roulette-skip{opacity:0}
+  .demo-abbr.landed{color:#a37c2e;text-shadow:0 1px 0 rgba(255,246,214,.8),0 0 20px rgba(201,162,79,.45)}
 </style>
 </head>
 <body>
@@ -1352,6 +1388,11 @@ body.display-locked #counterMinus:active{transform:none}
   <div id="dimOverlay"></div>
   <div id="tabs"></div>
   <div id="toast" role="status" aria-live="polite"></div>
+  <div id="rouletteOverlay" role="status" aria-live="polite" aria-hidden="true">
+    <div class="roulette-label" id="rouletteLabel">SHUFFLE</div>
+    <div class="roulette-strip" id="rouletteStrip"></div>
+    <div class="roulette-skip" id="rouletteSkip"></div>
+  </div>
   <div id="safeProbe" style="position:absolute;visibility:hidden;pointer-events:none;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
   <div class="sheet" id="setsSheet"><div class="panel">
@@ -1576,7 +1617,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 49;
+const APP_VERSION = 50;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2675,7 +2716,7 @@ const I18N = {
 /* v47 Phase A UI strings (merged so the six language tables above
    stay untouched). */
 Object.assign(I18N.ja, {
-  undoLabel:"元に戻す", shuffleLabel:"シャッフル", shuffleOnToast:"シャッフル開始（次は伏せられます）", shuffleOffToast:"シャッフルを終了しました",
+  undoLabel:"元に戻す", shuffleLabel:"シャッフル", rouletteSkip:"タップでスキップ", shuffleOnToast:"シャッフル開始（次は伏せられます）", shuffleOffToast:"シャッフルを終了しました",
   handednessHeading:"カウンター位置", handedRight:"右手（標準）", handedLeft:"左手",
   infoDeal:"配布", infoDown:"伏せ", infoUp:"表", infoBoard:"ボード", infoStart:"初期ハンド",
   infoObjective:"目的", infoFlow:"進行", infoMistake:"よくある間違い", infoLowTable:"ローボール順位表",
@@ -2693,7 +2734,7 @@ Object.assign(I18N.ja, {
   featShuffle:"シャッフルプレイ（デモは無料で試せます）"
 });
 Object.assign(I18N.en, {
-  undoLabel:"Undo", shuffleLabel:"Shuffle", shuffleOnToast:"Shuffle on (Next is hidden)", shuffleOffToast:"Shuffle off",
+  undoLabel:"Undo", shuffleLabel:"Shuffle", rouletteSkip:"Tap to skip", shuffleOnToast:"Shuffle on (Next is hidden)", shuffleOffToast:"Shuffle off",
   handednessHeading:"Counter Position", handedRight:"Right hand (standard)", handedLeft:"Left hand",
   infoDeal:"Deal", infoDown:"Down", infoUp:"Up", infoBoard:"Board", infoStart:"Starting hand",
   infoObjective:"Objective", infoFlow:"Flow", infoMistake:"Common mistake", infoLowTable:"Lowball Rankings",
@@ -2711,7 +2752,7 @@ Object.assign(I18N.en, {
   featShuffle:"Shuffle play (free demo available)"
 });
 Object.assign(I18N.es, {
-  undoLabel:"Deshacer", shuffleLabel:"Aleatorio", shuffleOnToast:"Aleatorio activado (siguiente oculto)", shuffleOffToast:"Aleatorio desactivado",
+  undoLabel:"Deshacer", shuffleLabel:"Aleatorio", rouletteSkip:"Toca para saltar", shuffleOnToast:"Aleatorio activado (siguiente oculto)", shuffleOffToast:"Aleatorio desactivado",
   handednessHeading:"Posición del contador", handedRight:"Diestro (normal)", handedLeft:"Zurdo",
   infoDeal:"Reparto", infoDown:"Ocultas", infoUp:"Visibles", infoBoard:"Mesa", infoStart:"Mano inicial",
   infoObjective:"Objetivo", infoFlow:"Desarrollo", infoMistake:"Error frecuente", infoLowTable:"Clasificación lowball",
@@ -2729,7 +2770,7 @@ Object.assign(I18N.es, {
   featShuffle:"Juego aleatorio (demo gratuita disponible)"
 });
 Object.assign(I18N.pt, {
-  undoLabel:"Desfazer", shuffleLabel:"Aleatório", shuffleOnToast:"Aleatório ligado (próximo oculto)", shuffleOffToast:"Aleatório desligado",
+  undoLabel:"Desfazer", shuffleLabel:"Aleatório", rouletteSkip:"Toque para pular", shuffleOnToast:"Aleatório ligado (próximo oculto)", shuffleOffToast:"Aleatório desligado",
   handednessHeading:"Posição do contador", handedRight:"Destro (padrão)", handedLeft:"Canhoto",
   infoDeal:"Distribuição", infoDown:"Fechadas", infoUp:"Abertas", infoBoard:"Mesa", infoStart:"Mão inicial",
   infoObjective:"Objetivo", infoFlow:"Andamento", infoMistake:"Erro comum", infoLowTable:"Ranking lowball",
@@ -2747,7 +2788,7 @@ Object.assign(I18N.pt, {
   featShuffle:"Jogo aleatório (demo gratuita disponível)"
 });
 Object.assign(I18N.ko, {
-  undoLabel:"되돌리기", shuffleLabel:"셔플", shuffleOnToast:"셔플 시작 (다음 게임은 숨겨집니다)", shuffleOffToast:"셔플 종료",
+  undoLabel:"되돌리기", shuffleLabel:"셔플", rouletteSkip:"탭하여 건너뛰기", shuffleOnToast:"셔플 시작 (다음 게임은 숨겨집니다)", shuffleOffToast:"셔플 종료",
   handednessHeading:"카운터 위치", handedRight:"오른손 (표준)", handedLeft:"왼손",
   infoDeal:"딜", infoDown:"다운", infoUp:"업", infoBoard:"보드", infoStart:"스타팅 핸드",
   infoObjective:"목표", infoFlow:"진행", infoMistake:"흔한 실수", infoLowTable:"로우볼 순위표",
@@ -2765,7 +2806,7 @@ Object.assign(I18N.ko, {
   featShuffle:"셔플 플레이 (무료 데모 가능)"
 });
 Object.assign(I18N.zh, {
-  undoLabel:"撤销", shuffleLabel:"随机", shuffleOnToast:"随机开始（下一局已隐藏）", shuffleOffToast:"随机结束",
+  undoLabel:"撤销", shuffleLabel:"随机", rouletteSkip:"点按跳过", shuffleOnToast:"随机开始（下一局已隐藏）", shuffleOffToast:"随机结束",
   handednessHeading:"计数器位置", handedRight:"右手（标准）", handedLeft:"左手",
   infoDeal:"发牌", infoDown:"暗牌", infoUp:"明牌", infoBoard:"公共牌", infoStart:"起手牌",
   infoObjective:"目标", infoFlow:"流程", infoMistake:"常见错误", infoLowTable:"低牌排名表",
@@ -3415,7 +3456,7 @@ function renderUndoBtn(){
   b.setAttribute("aria-disabled", off ? "true" : "false");
 }
 function doUndo(){
-  if (displayLocked || !undoStack.length) return;
+  if (displayLocked || rouletteActive || !undoStack.length) return;
   const snap = undoStack.pop();
   const set = S.sets.find(x => x.id === snap.setId);
   if (set && setVisible(set)) S.currentSetId = snap.setId;
@@ -3500,14 +3541,143 @@ function renderShuffleBtn(){
   if (isPaid() && lock) lock.remove();
 }
 $("shuffleBtn").addEventListener("click", () => {
-  if (displayLocked) return;
+  if (displayLocked || rouletteActive) return;
   if (!isPaid()) { openShuffleDemo(); return; }
   if (setItems().length < 2) return;
   pushUndo();
+  const starting = !shuffleOn;
   if (shuffleOn) { stopShuffle(); toast(t("shuffleOffToast")); }
   else { startShuffle(); toast(t("shuffleOnToast")); }
   offset = 0; renderAll(); saveSoon();
+  if (starting) playRoulette(setItems(), S.index);
 });
+
+
+/* ===== Shuffle roulette presentation (v50) =====
+   The bag result is committed first (index, hand count, record);
+   the roulette only presents it. Candidate abbreviations run
+   through the window and decelerate onto that exact result, so
+   the presentation can never change the outcome. The overlay
+   covers every control (tabs included, so the result cannot be
+   read early); a tap skips straight to the landing. Display lock
+   never starts it, and reduced-motion skips it entirely. Voice
+   stays the fixed "Game change" phrase announced at the decision
+   point — the roulette adds no sound of its own. */
+let rouletteActive = false;
+let rouletteRaf = null, rouletteTimers = [], pendingRoulette = null;
+function buildRouletteSequence(items, resultIndex, steps){
+  const n = items.length, seq = [];
+  let prev = -1;
+  for (let i = 0; i < steps - 1; i++) {
+    let pick = Math.floor(Math.random() * n);
+    /* No immediate repeats, and the step before the landing must
+       not already be the result, or the stop reads as a stall. */
+    let guard = 0;
+    while (n > 1 && guard++ < 40 &&
+           (pick === prev || (i === steps - 2 && pick === resultIndex)))
+      pick = Math.floor(Math.random() * n);
+    if (n > 1 && (pick === prev || (i === steps - 2 && pick === resultIndex)))
+      pick = [0, 1, 2].find(x => x < n && x !== prev &&
+        !(i === steps - 2 && x === resultIndex));
+    seq.push(pick); prev = pick;
+  }
+  seq.push(resultIndex);
+  return seq;
+}
+function cancelRoulette(){
+  if (rouletteRaf) cancelAnimationFrame(rouletteRaf);
+  rouletteRaf = null;
+  rouletteTimers.forEach(clearTimeout); rouletteTimers = [];
+  rouletteActive = false; pendingRoulette = null;
+  const ov = $("rouletteOverlay");
+  ov.classList.remove("show", "in", "landed");
+  ov.setAttribute("aria-hidden", "true");
+  ov.dataset.state = "idle";
+}
+function playRoulette(items, resultIndex, onLand){
+  if (displayLocked || reducedMotion()) { if (onLand) onLand(); return; }
+  if (!items || items.length < 2 || resultIndex < 0 || resultIndex >= items.length) {
+    if (onLand) onLand(); return;
+  }
+  cancelRoulette();
+  const ov = $("rouletteOverlay"), strip = $("rouletteStrip");
+  const seq = buildRouletteSequence(items, resultIndex, 18);
+  /* Neighbour cards flank the run so the reel starts and lands
+     with peek cards on both sides, exactly like the carousel. */
+  const before = seq[0] === resultIndex ? (resultIndex + 1) % items.length
+    : items.findIndex((c, i) => i !== seq[0]);
+  const after = items.findIndex((c, i) => i !== resultIndex);
+  const rows = [before].concat(seq, [after]);
+  strip.innerHTML = "";
+  strip.style.gap = Math.max(0, step - cardW) + "px";
+  strip.style.marginLeft = (-cardW / 2) + "px";
+  strip.style.top = ((stageH - safeB) / 2 - cardH * plateTopFactor) + "px";
+  rows.forEach(i => {
+    const wrap = buildSlot();
+    wrap.classList.add("roulette-card");
+    wrap.style.width = cardW + "px";
+    wrap.style.height = cardH + "px";
+    updateSlot(wrap, items[i], false);
+    wrap._info.style.display = "none";
+    wrap._stamp.style.display = "none";
+    strip.appendChild(wrap);
+  });
+  $("rouletteLabel").textContent = t("shuffleLabel").toUpperCase();
+  $("rouletteSkip").textContent = t("rouletteSkip");
+  ov.dataset.state = "spinning";
+  ov.dataset.resultAbbr = items[resultIndex].abbr;
+  ov.classList.add("show");
+  ov.setAttribute("aria-hidden", "false");
+  rouletteActive = true;
+  const travel = (seq.length - 1) * step;
+  const duration = 2100, started = performance.now();
+  requestAnimationFrame(() => ov.classList.add("in"));
+  const paint = pos => {
+    strip.style.transform = "translate3d(" + (-(step + pos)) + "px,0,0)";
+    const centre = Math.min(rows.length - 1, Math.round(pos / step) + 1);
+    Array.prototype.forEach.call(strip.children, (el, i) => {
+      el.classList.toggle("centre", i === centre);
+      el.classList.toggle("peek", i !== centre);
+    });
+  };
+  paint(0);
+  const land = () => {
+    rouletteRaf = null;
+    paint(travel);
+    ov.classList.add("landed");
+    ov.dataset.state = "landed";
+    if (onLand) onLand();
+    rouletteTimers.push(setTimeout(() => {
+      ov.classList.remove("in");
+      rouletteTimers.push(setTimeout(cancelRoulette, 240));
+    }, 700));
+  };
+  const frame = now => {
+    const p = Math.min(1, (now - started) / duration);
+    const eased = 1 - Math.pow(1 - p, 5);   // fast reel, long settle
+    paint(travel * eased);
+    if (p < 1) { rouletteRaf = requestAnimationFrame(frame); return; }
+    land();
+  };
+  rouletteRaf = requestAnimationFrame(frame);
+  ov._rouletteLand = () => {
+    if (ov.dataset.state !== "spinning") return;
+    if (rouletteRaf) cancelAnimationFrame(rouletteRaf);
+    land();
+  };
+}
+$("rouletteOverlay").addEventListener("pointerdown", e => {
+  e.preventDefault(); e.stopPropagation();
+  const ov = $("rouletteOverlay");
+  if (ov._rouletteLand) ov._rouletteLand();
+});
+/* Keyboard activation of a still-focused button must not slip
+   under the overlay either. */
+document.addEventListener("click", e => {
+  if (!rouletteActive) return;
+  if (e.target.closest && e.target.closest("#rouletteOverlay")) return;
+  e.preventDefault(); e.stopPropagation();
+}, true);
 
 /* ===== Carousel motion (spring, no flicker on commit) ===== */
 const REDUCED_MOTION = window.matchMedia
@@ -3545,8 +3715,10 @@ function commitMove(delta, targetIndex){
   const willChange = (typeof target === "number" && target !== prevIndex) ||
     (typeof target !== "number" && delta !== 0 && items.length > 1);
   if (willChange) pushUndo();
-  if (shuffleOn && typeof target !== "number" && delta !== 0)
+  if (shuffleOn && typeof target !== "number" && delta !== 0) {
     target = delta > 0 ? shuffleNextIndex() : shufflePrevIndex();
+    if (delta > 0) pendingRoulette = target;
+  }
   else if (shuffleOn && typeof target === "number" && target !== prevIndex)
     shuffleManualJump(target);
   if (typeof target === "number") S.index = target;
@@ -3578,7 +3750,8 @@ function commitMove(delta, targetIndex){
    it can therefore never desync state — at worst the offset is
    left mid-travel, and the next release springs it home. */
 function commitDeltaAndSpring(delta, velocity){
-  if (reducedMotion()) { commitMove(delta); setOffset(0); renderAll(); return; }
+  pendingRoulette = null;
+  if (reducedMotion()) { commitMove(delta); setOffset(0); renderAll(); pendingRoulette = null; return; }
   commitMove(delta);
   /* Cap the compensated offset at one step: rapid arrow clicks /
      swipes would otherwise accumulate several steps of offset and
@@ -3589,9 +3762,13 @@ function commitDeltaAndSpring(delta, velocity){
   setOffset(x);
   renderAll();
   springTo(0, velocity);
+  if (pendingRoulette !== null) {
+    const result = pendingRoulette; pendingRoulette = null;
+    playRoulette(setItems(), result);
+  }
 }
 function moveBy(delta){
-  if (displayLocked) return;
+  if (displayLocked || rouletteActive) return;
   if (delta > 0 && dealerOn && isPaid()) { openDealerChoice(); return; }
   const items = setItems();
   if (items.length < 2) { springTo(0, 0); return; }
@@ -3604,14 +3781,14 @@ function moveBy(delta){
    "Game change" is announced like any other switch. A single-game
    set just restarts its own count. */
 function advanceToNextGame(){
-  if (displayLocked) return;
+  if (displayLocked || rouletteActive) return;
   if (dealerOn && isPaid() && setItems().length > 1) { openDealerChoice(); return; }
   announceGameChange();
   if (setItems().length < 2) { resetHandCount(); renderAll(); saveSoon(); return; }
   commitDeltaAndSpring(1, -step * 3.2);
 }
 function goTo(i){
-  if (displayLocked) return;
+  if (displayLocked || rouletteActive) return;
   const items = setItems();
   if (!items.length || i === S.index) return;
   const n = items.length;
@@ -3647,7 +3824,7 @@ function dragVelocity(d){
   return (performance.now() - d.lastT > 90) ? 0 : Math.max(-4000, Math.min(4000, d.v));
 }
 carousel.addEventListener("pointerdown", e => {
-  if (displayLocked) return;
+  if (displayLocked || rouletteActive) return;
   cancelAnim();
   drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, lastT:performance.now(),
            v:0, dx:0, moved:false, samples:[{x:0, t:performance.now()}],
@@ -3720,7 +3897,7 @@ document.addEventListener("gesturestart", e => e.preventDefault(), { passive:fal
    saving so the number paints in the same frame as the touch. */
 function stampShown(){ return S.targetHands > 0 && S.handCount >= S.targetHands; }
 function countUp(){
-  if (displayLocked) return;
+  if (displayLocked || rouletteActive) return;
   /* At (or past) the hands target, one more tap means "that was the
      last hand of this game": advance to the next game instead of
      counting past the target. */
@@ -3734,7 +3911,7 @@ function countUp(){
   saveSoon();
 }
 function countDown(){
-  if (displayLocked) return;
+  if (displayLocked || rouletteActive) return;
   if (S.handCount <= 1) return;
   const wasStamp = stampShown();
   pushUndo();
@@ -3875,7 +4052,7 @@ function openGameInfo(cardId){
 let demoTimer = null;
 function openShuffleDemo(){
   const items = setItems();
-  const names = (items.length ? items : DEFAULT_CARDS.slice(0,5)).map(c => [c.abbr, c.name]);
+  const pool = items.length > 1 ? items : DEFAULT_CARDS.slice(0, 5).map(displayCard);
   $("demoBody").innerHTML =
     '<div class="demo-stage"><span class="demo-badge">DEMO</span>' +
     '<h2>' + esc(t("demoTitle")) + '</h2>' +
@@ -3887,18 +4064,17 @@ function openShuffleDemo(){
     "</div></div>";
   openSheet("demoSheet");
   const run = () => {
-    clearInterval(demoTimer);
-    let ticks = 0;
-    const total = reducedMotion() ? 1 : 16;
-    const stepFn = () => {
-      const pick = names[Math.floor(Math.random() * names.length)];
-      const a = $("demoAbbr"), n = $("demoName");
-      if (!a) { clearInterval(demoTimer); return; }
-      a.textContent = pick[0]; n.textContent = pick[1];
-      if (++ticks >= total) clearInterval(demoTimer);
-    };
-    stepFn();
-    if (total > 1) demoTimer = setInterval(stepFn, 90);
+    const result = Math.floor(Math.random() * pool.length);
+    const a = $("demoAbbr"), n = $("demoName");
+    if (a) { a.classList.remove("landed"); a.textContent = "?"; }
+    if (n) n.textContent = "";
+    /* Identical card reel to the paid shuffle; sample only —
+       nothing is saved, applied or shared. */
+    playRoulette(pool, result, () => {
+      const a2 = $("demoAbbr"), n2 = $("demoName");
+      if (a2) { a2.textContent = pool[result].abbr; a2.classList.add("landed"); }
+      if (n2) n2.textContent = pool[result].name;
+    });
   };
   $("demoAgainBtn").addEventListener("click", run);
   $("demoCloseBtn").addEventListener("click", () => requestCloseSheet("demoSheet"));
@@ -3916,7 +4092,7 @@ function scrollEditorIntoView(box){
     panel.scrollTop = Math.max(0, box.offsetTop - 12);
   });
 }
-function closeSheet(id){ $(id).classList.remove("open"); if (id === "demoSheet") clearInterval(demoTimer); ensurePeekPainted(); }
+function closeSheet(id){ $(id).classList.remove("open"); if (id === "demoSheet") clearTimeout(demoTimer); ensurePeekPainted(); }
 document.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => requestCloseSheet(b.getAttribute("data-close"))));
 document.querySelectorAll(".sheet").forEach(sh =>
@@ -4645,7 +4821,7 @@ $("dealerBtn").addEventListener("click", () => {
   renderAll(); toast(t(dealerOn ? "dealerOn" : "dealerOff"));
 });
 $("vetoBtn").addEventListener("click", () => {
-  if (displayLocked || !shuffleOn || !vetoAvailable || !isPaid()) return;
+  if (displayLocked || rouletteActive || !shuffleOn || !vetoAvailable || !isPaid()) return;
   const n = setItems().length; if (n < 2) return;
   pushUndo();
   const cur = S.index;
@@ -4656,6 +4832,7 @@ $("vetoBtn").addEventListener("click", () => {
   announceGameChange();
   S.index = next; resetHandCount(); resetTimeSwitch();
   offset = 0; renderAll(); saveSoon(); toast(t("vetoUsed"));
+  playRoulette(setItems(), next);
 });
 /* play record */
 function recordEntry(card){
@@ -4692,7 +4869,7 @@ setInterval(() => {
   const remain = timeDeadline - Date.now();
   if (el) el.textContent = remain > 0
     ? "⏱ " + Math.floor(remain / 60000) + ":" + String(Math.floor(remain / 1000) % 60).padStart(2, "0") : "";
-  if (remain <= 0 && !displayLocked && !document.querySelector(".sheet.open")) {
+  if (remain <= 0 && !displayLocked && !rouletteActive && !document.querySelector(".sheet.open")) {
     resetTimeSwitch(); advanceToNextGame();
   } else if (remain <= 0) resetTimeSwitch();
 }, 1000);
@@ -5482,6 +5659,7 @@ function setDisplayLock(on){
   unlockArmedUntil = 0;
   document.body.classList.toggle("display-locked", on);
   if (on) {
+    cancelRoulette();
     ["setsSheet", "cardsSheet", "settingsSheet", "logoSheet", "infoSheet", "demoSheet"].forEach(closeSheet);
     /* A drag in progress (second finger tapped the pin) must not
        switch games on release. */
