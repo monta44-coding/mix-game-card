@@ -1104,6 +1104,84 @@ body.display-locked #counterMinus{cursor:default;
   box-shadow:0 1px 0 rgba(0,0,0,.4), inset 0 2px 7px rgba(0,0,0,.5),
     inset 0 -1px 0 rgba(255,246,214,.2)}
 body.display-locked #counterMinus:active{transform:none}
+
+  /* ===== v47 Phase A ===== */
+  :root{--textScale:1}
+  #counter .num{font-size:calc(34px*var(--textScale))}
+  body.large-ui #counter .num{font-size:calc(38px*var(--ui)*var(--textScale))}
+  #gameMeta .next{font-size:calc(15.5px*var(--textScale))}
+  body.large-ui #gameMeta .next{font-size:calc(17px*var(--ui)*var(--textScale))}
+  #undoBtn,#shuffleBtn{min-width:44px;padding:6px 9px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  #undoBtn svg,#shuffleBtn svg{width:19px;height:19px;display:block}
+  #undoBtn.is-disabled{opacity:.38}
+  #shuffleBtn.on{background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);color:#3d2c0d;border-color:#7d5f22;font-weight:700}
+  #shuffleBtn .paid-ico{margin-left:1px}
+  body.lefty #counter{right:auto;left:calc(18px + var(--safeX))}
+  body.lefty #counterMinus{left:auto;right:-58px}
+  body.large-ui.lefty #counterMinus{right:calc(-64px*var(--ui))}
+  body.lefty #gameMeta{left:auto;right:calc(16px + var(--safeX));text-align:right}
+  @media (orientation:portrait) and (max-width:600px){body.lefty #gameMeta{max-width:calc(100% - 228px - var(--safeX))}}
+  .plate .infobtn{position:absolute;left:9.5%;top:9%;z-index:6;width:42px;height:42px;border-radius:50%;
+    border:1.5px double currentColor;background:rgba(255,248,230,.16);color:inherit;opacity:.9;
+    font-family:"MGC Serif",serif;font-style:italic;font-weight:700;font-size:22px;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 2px;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .plate .infobtn:focus-visible{outline:2px solid rgba(232,200,119,.95);outline-offset:2px}
+  .plate-wrap.peek .infobtn{pointer-events:none}
+  body.display-locked .plate .infobtn{pointer-events:none}
+  /* set editor: order strip + tabs + search */
+  .order-strip{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 10px;scrollbar-width:thin}
+  .order-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
+    border:1px solid rgba(120,90,40,.55);background:linear-gradient(180deg,#fffaf0,#f0e2c2);color:#4a3a1c;
+    font-family:"MGC Display",serif;font-weight:700;font-size:13.5px;letter-spacing:.04em;white-space:nowrap}
+  .order-chip .n{opacity:.55;font-size:11px}
+  .order-chip .sep{opacity:.45;margin-left:2px}
+  .editor-tabs{display:flex;gap:8px;margin:6px 0 12px}
+  .editor-tabs .mini-btn{flex:1;font-weight:700}
+  .editor-tabs .mini-btn.sel{background:linear-gradient(180deg,#1d6a4c,#124c36);color:#f3ead8;border-color:#0d3a29;box-shadow:none}
+  .filter-chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 12px}
+  .filter-chip{min-height:40px;padding:5px 14px;border-radius:999px;border:1px solid rgba(120,90,40,.6);
+    background:linear-gradient(180deg,#fffaf0,#f0e2c2);color:#4a3a1c;font-size:14px;font-weight:600}
+  .filter-chip.sel{background:linear-gradient(180deg,#1d6a4c,#124c36);color:#f3ead8;border-color:#0d3a29}
+  .added-badge{flex:0 0 auto;font-size:12px;font-weight:700;color:#7d5f22;border:1px solid rgba(120,90,40,.6);
+    border-radius:999px;padding:2px 9px;background:rgba(217,185,106,.35);white-space:nowrap}
+  .add-plus{min-width:48px;font-size:20px;font-weight:900}
+  .style-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .style-chip{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid rgba(120,90,40,.6);
+    background:linear-gradient(180deg,#fffaf0,#f0e2c2);color:#4a3a1c;font-size:14.5px;font-weight:700}
+  .style-chip.sel{background:linear-gradient(180deg,#1d6a4c,#124c36);color:#f3ead8;border-color:#0d3a29}
+  .style-chip:disabled{opacity:.85}
+  .row .info-mini{min-width:44px;font-family:"MGC Serif",serif;font-style:italic;font-weight:700;font-size:18px}
+  /* explanation sheet */
+  #infoSheet{z-index:70}
+  #infoSheet .panel{width:min(700px,94%)}
+  .info-title{font-family:"MGC Display",serif;font-weight:900;font-size:26px;letter-spacing:.05em}
+  .info-sub{font-style:italic;opacity:.75;margin:2px 0 12px}
+  .deal-row{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:10px 0 4px}
+  .deal-group{text-align:center}
+  .deal-cards{display:flex;justify-content:center}
+  .dealcard{width:34px;height:48px;border-radius:4px;border:1.5px solid rgba(90,64,16,.65);
+    margin-left:-9px;box-shadow:1px 2px 4px rgba(80,58,20,.35);position:relative}
+  .dealcard:first-child{margin-left:0}
+  .dealcard.down{background:repeating-linear-gradient(45deg,#7a2a22 0 4px,#8f352a 4px 8px);border-color:#5c1f18}
+  .dealcard.up{background:linear-gradient(160deg,#fdf8ea,#eee0c0)}
+  .dealcard.board{background:linear-gradient(160deg,#eef3e4,#dbe4c8)}
+  .deal-label{font-size:12px;opacity:.75;margin-top:5px;letter-spacing:.06em}
+  .info-sec{margin-top:14px}
+  .info-sec h3{margin:0 0 5px}
+  .info-sec p{font-size:15.5px;line-height:1.55;margin:0}
+  .low-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}
+  .low-table td{border:1px solid rgba(120,90,40,.4);padding:6px 10px;background:rgba(255,252,244,.5)}
+  .low-table td:first-child{font-family:"MGC Display",serif;font-weight:700;white-space:nowrap;width:42%}
+  .split-steps{margin:4px 0 0;padding-left:22px;font-size:15.5px;line-height:1.6}
+  /* shuffle demo */
+  #demoSheet{z-index:70}
+  .demo-badge{display:inline-block;font-family:"MGC Display",serif;font-weight:900;letter-spacing:.22em;
+    border:2px double #a52a21;color:#a52a21;border-radius:6px;padding:3px 12px;transform:rotate(-3deg);margin-bottom:10px}
+  .demo-stage{text-align:center;padding:18px 10px 8px}
+  .demo-abbr{font-family:"MGC Display",serif;font-weight:900;font-size:52px;letter-spacing:.05em;line-height:1.1;min-height:58px}
+  .demo-name{font-style:italic;opacity:.75;min-height:22px}
+  .demo-note{font-size:13.5px;opacity:.8;text-align:center;margin-top:10px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -1114,6 +1192,8 @@ body.display-locked #counterMinus:active{transform:none}
     <button class="tb-btn" id="setNameBtn" title="セット切替" data-i18n-title="setSwitch">HORSE</button>
     <button class="tb-btn" id="setsBtn" data-i18n="setsEdit">セット編集</button>
     <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード</button>
+    <button class="tb-btn is-disabled" id="undoBtn" type="button" aria-label="元に戻す" title="元に戻す" data-i18n-aria="undoLabel" data-i18n-title="undoLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+    <button class="tb-btn" id="shuffleBtn" type="button" aria-pressed="false" aria-label="シャッフル" title="シャッフル" data-i18n-aria="shuffleLabel" data-i18n-title="shuffleLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4"/><path d="M3 17h4l2.5-2.5"/><path d="M13.5 9.5 17 6h4"/><path d="m18 3.5 3 2.5-3 2.5"/><path d="m18 14.5 3 2.5-3 2.5"/></svg></button>
     <div class="spacer"></div>
     <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
     <button class="tb-btn off" id="voiceBtn" type="button" aria-pressed="false" aria-label="音声アナウンス" title="音声アナウンス"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
@@ -1165,7 +1245,7 @@ body.display-locked #counterMinus:active{transform:none}
     <div class="paywall-box" id="paywallBox">
       <div class="paywall-head">
         <div class="paywall-title"><span data-i18n="paywallTitle">有料機能のご案内</span></div>
-        <div class="paywall-price"><span id="paywallPrice">¥500</span><small data-i18n="paywallOnce">買い切り</small></div>
+        <div class="paywall-price"><span id="paywallPrice">Creator ¥800 / Table Pro ¥1,600</span><small data-i18n="paywallOnce">買い切り</small></div>
       </div>
       <p class="paywall-sub" data-i18n="paywallSub">一度の購入で、以下すべてが使えるようになります。</p>
       <ul class="paywall-features">
@@ -1173,9 +1253,10 @@ body.display-locked #counterMinus:active{transform:none}
         <li data-i18n="featCards">追加カード設定（カードの作成・編集）</li>
         <li data-i18n="featLogo">店・クラブのロゴ表示</li>
         <li data-i18n="featIo">設定バックアップ（ファイルで端末間移行・ロゴ含む）</li>
+        <li data-i18n="paywallPro">Table Pro（上位版）：シャッフルプレイ（デモは無料で試せます）</li>
       </ul>
       <div class="paywall-actions">
-        <button class="mini-btn" id="buyBtn" type="button">¥500 で購入</button>
+        <button class="mini-btn" id="buyBtn" type="button">Creator ¥800</button>
         <button class="mini-btn" id="restoreBtn" type="button" data-i18n="restoreBtn">購入を復元</button>
       </div>
       <p class="paywall-note" data-i18n="paywallPriceNote">表示価格は目安です。正式な価格はストアの購入画面でご確認ください。</p>
@@ -1184,8 +1265,9 @@ body.display-locked #counterMinus:active{transform:none}
       <div class="proto-title" data-i18n="protoTitle">プロトタイプ：課金状態</div>
       <div class="proto-note" data-i18n="protoNote">Web版プロトタイプ専用の切り替えです。製品版では除去されます。</div>
       <div class="actions" style="margin-top:0">
-        <button class="mini-btn" data-paid="free" data-i18n="protoFree">無課金</button>
-        <button class="mini-btn" data-paid="paid" data-i18n="protoPaid">課金済</button>
+        <button class="mini-btn" data-tier="free" data-i18n="protoFree">無料</button>
+        <button class="mini-btn" data-tier="creator">Creator</button>
+        <button class="mini-btn" data-tier="pro">Table Pro</button>
       </div>
     </div>
     <h3 data-i18n="language">言語</h3>
@@ -1202,6 +1284,21 @@ body.display-locked #counterMinus:active{transform:none}
       <button class="mini-btn" data-theme-choice="modern" data-i18n="themeModern">モダン・ラグジュアリー</button>
       <button class="mini-btn" data-theme-choice="classic" data-i18n="themeClassic">クラシック・プレート</button>
       <button class="mini-btn" data-theme-choice="felt" data-i18n="themeFelt">フェルト＆カジノ</button>
+    </div>
+    <h3 data-i18n="textSizeHeading">文字サイズ</h3>
+    <div class="actions" style="margin-top:0">
+      <button class="mini-btn" data-textsize="1" data-i18n="textSizeStd">標準</button>
+      <button class="mini-btn" data-textsize="1.16" data-i18n="textSizeLarge">大</button>
+      <button class="mini-btn" data-textsize="1.32" data-i18n="textSizeXl">特大</button>
+    </div>
+    <h3 data-i18n="handednessHeading">カウンター位置</h3>
+    <div class="actions" style="margin-top:0">
+      <button class="mini-btn" data-handed="right" data-i18n="handedRight">右手（標準）</button>
+      <button class="mini-btn" data-handed="left" data-i18n="handedLeft">左手</button>
+    </div>
+    <h3 data-i18n="splitGuideHeading">ショーダウン分配ガイド</h3>
+    <div class="actions" style="margin-top:0">
+      <button class="mini-btn" id="splitGuideBtn" type="button" data-i18n="splitGuideShow">分配ガイドを見る</button>
     </div>
     <h3 data-i18n="voiceHeading">音声アナウンス</h3>
     <div class="actions" style="margin-top:0">
@@ -1310,6 +1407,14 @@ body.display-locked #counterMinus:active{transform:none}
     </div>
     <button class="mini-btn primary" id="guideCloseBtn" type="button" data-i18n="guideClose">はじめる</button>
   </div></div>
+  <div class="sheet" id="infoSheet" role="dialog" aria-modal="true"><div class="panel">
+    <button class="close-x" type="button" data-close="infoSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="infoBody"></div>
+  </div></div>
+  <div class="sheet" id="demoSheet" role="dialog" aria-modal="true"><div class="panel">
+    <button class="close-x" type="button" data-close="demoSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="demoBody"></div>
+  </div></div>
   <div class="sheet" id="appDialog" role="alertdialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMsg"><div class="panel">
     <div id="appDialogTitle"></div>
     <div id="appDialogMsg"></div>
@@ -1325,7 +1430,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 46;
+const APP_VERSION = 47;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1384,7 +1489,18 @@ const INKS = [INK_HOLDEM, INK_OMAHA, INK_STUD, INK_DRAW, INK_HYBRID,
 const GAME_STYLES = { flop:"Flop Game", draw:"Draw Game", stud:"Stud Game" };
 const LIMIT_STYLES = { nolimit:"No Limit", potlimit:"Pot Limit", halfpotlimit:"Half Pot Limit", fixedlimit:"Fixed Limit" };
 function C(id,abbr,name,gameStyle,limitStyle,ink,holeCards,split){
-  return {id,abbr,name,gameStyle,limitStyle,noteShow:false,note:"",ink,holeCards:holeCards||0,split:!!split};
+  const styles = Array.isArray(gameStyle) ? gameStyle.slice() : (gameStyle ? [gameStyle] : []);
+  return {id,abbr,name,gameStyle:styles[0]||"",gameStyles:styles,limitStyle,noteShow:false,note:"",ink,holeCards:holeCards||0,split:!!split};
+}
+function cardStyles(card){
+  if (card && Array.isArray(card.gameStyles) && card.gameStyles.length)
+    return card.gameStyles.filter(k => GAME_STYLES[k]);
+  return card && GAME_STYLES[card.gameStyle] ? [card.gameStyle] : [];
+}
+function styleLineText(card){
+  const names = cardStyles(card).map(k => k.toUpperCase());
+  const style = names.length ? names.join(" / ") + " GAME" : "";
+  return [style, LIMIT_STYLES[card.limitStyle]].filter(Boolean).join(" \u00b7 ").toUpperCase();
 }
 const DEFAULT_CARDS = [
   C("nlhe","NLH","No Limit Hold'em","flop","nolimit",INK_HOLDEM,2,false),
@@ -1403,7 +1519,7 @@ const DEFAULT_CARDS = [
   C("badeucey","BADEUCEY","Badeucey","draw","fixedlimit",INK_HYBRID,5,true),
   C("badacey","BADACEY","Badacey","draw","fixedlimit",INK_HYBRID,5,true),
   C("a5td","A-5TD","A-5 Triple Draw","draw","fixedlimit",INK_DRAW,5,false),
-  C("drawmaha","DRAWMAHA","Drawmaha","flop","potlimit",INK_HYBRID,5,true),
+  C("drawmaha","DRAWMAHA","Drawmaha",["draw","flop"],"potlimit",INK_HYBRID,5,true),
   C("cd5","5CD","Five Card Draw","draw","nolimit",INK_DRAW,5,false),
   C("plo5","PLO5","5-Card Pot Limit Omaha","flop","potlimit",INK_OMAHA,5,false),
   C("archie","ARCHIE","Archie (Triple Draw Hi-Lo 8 or Better)","draw","fixedlimit",INK_HYBRID,5,true)
@@ -1440,7 +1556,10 @@ function isPresetSetId(id){ return PRESET_SET_IDS.indexOf(id) >= 0; }
    made from them) and the game cards themselves are kept. */
 const REMOVED_PRESET_SET_IDS = ["set-torse","set-8game"];
 function isRemovedPresetSetId(id){ return REMOVED_PRESET_SET_IDS.indexOf(id) >= 0; }
-function isPaid(){ return S.paid !== false; }
+function tier(){ return ["free","creator","pro"].indexOf(S.tier) >= 0 ? S.tier : (S.paid === false ? "free" : "creator"); }
+function isPaid(){ return tier() !== "free"; }
+function isPro(){ return tier() === "pro"; }
+const DEFAULT_IDS = new Set(DEFAULT_CARDS.map(c => c.id));
 function cardVisible(card){ return isPaid() || FREE_CARD_IDS.indexOf(card.id) >= 0; }
 /* A free game edited while paid shows its pristine default while free,
    so paid-entered data stays invisible until paid again. */
@@ -1524,7 +1643,7 @@ function defaultState(){
     currentSetId: "set-horse",
     index: 0, handCount: 1,
     targetHands: 0, language: detectLanguage(),
-    paid: true,
+    paid: true, tier: "creator", leftHanded: false, textScale: 1,
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
     voiceOn: false, voiceGender: "female", guideSeen: false,
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
@@ -1548,7 +1667,7 @@ function normalizeState(s){
     return null;
   const state = Object.assign(defaultState(), keepOnly(Object.assign({}, s),
     ["cards","sets","currentSetId","index","handCount","targetHands",
-     "language","paid","displayMode","autoDimMin","wakeOn",
+     "language","paid","tier","leftHanded","textScale","displayMode","autoDimMin","wakeOn",
      "theme","voiceOn","voiceGender","logo","guideSeen"]));
   state.cards = state.cards.filter(c => c && typeof c === "object" && typeof c.id === "string" && c.id);
   const seenCardIds = new Set();
@@ -1599,6 +1718,13 @@ function normalizeState(s){
     }
   });
   if (typeof state.paid !== "boolean") state.paid = true;
+  /* Entitlement tiers (v47): old paid:true migrates to Creator,
+     paid:false to free. paid stays as a synced legacy flag. */
+  if (["free","creator","pro"].indexOf(s.tier) < 0)
+    state.tier = s.paid === false ? "free" : "creator";
+  state.paid = state.tier !== "free";
+  if (typeof state.leftHanded !== "boolean") state.leftHanded = false;
+  if ([1,1.16,1.32].indexOf(state.textScale) < 0) state.textScale = 1;
   /* Saved/imported data from before the guide existed counts as
      already-seen, so existing users are not greeted by it. Only a
      genuinely fresh state (defaultState, never normalised) shows it. */
@@ -1647,7 +1773,7 @@ function normalizeState(s){
   /* Backfill fields added after a card was saved (holeCards / split):
      known games take their correct defaults, custom cards start blank. */
   state.cards.forEach(card => {
-    keepOnly(card, ["id","abbr","name","gameStyle","limitStyle","noteShow",
+    keepOnly(card, ["id","abbr","name","gameStyle","gameStyles","limitStyle","noteShow",
       "note","ink","holeCards","split","customized","structure"]);
     const dc = DEFAULT_CARDS.find(d => d.id === card.id);
     ["abbr","name","ink"].forEach(k => {
@@ -1670,6 +1796,18 @@ function normalizeState(s){
           : /hold|omaha/.test(hay) ? "flop" : "";
       }
     }
+    /* Game Style multi-select (v47): gameStyles array is canonical,
+       gameStyle keeps the first entry for older readers. A pristine
+       Drawmaha saved with the old single "flop" gains both styles;
+       a user-customised card keeps exactly what was chosen. */
+    let styles = Array.isArray(card.gameStyles)
+      ? [...new Set(card.gameStyles.filter(k => GAME_STYLES[k]))] : [];
+    if (!styles.length && GAME_STYLES[card.gameStyle]) styles = [card.gameStyle];
+    if (dc && card.id === "drawmaha" && card.customized !== true &&
+        styles.length === 1 && styles[0] === "flop")
+      styles = ["draw","flop"];
+    card.gameStyles = styles;
+    card.gameStyle = styles[0] || "";
     if (!LIMIT_STYLES[card.limitStyle]) {
       const up = oldStruct.toUpperCase();
       card.limitStyle = /NO\s*LIMIT/.test(up) ? "nolimit"
@@ -1732,8 +1870,10 @@ function normalizeState(s){
        the pristine default can be shown while free. */
     if (typeof card.customized !== "boolean") {
       if (dc)
-        card.customized = ["abbr","name","gameStyle","limitStyle","ink","holeCards","split"]
-          .some(k => card[k] !== dc[k]) || !!(card.noteShow && card.note);
+        card.customized = ["abbr","name","limitStyle","ink","holeCards","split"]
+          .some(k => card[k] !== dc[k]) ||
+          JSON.stringify(card.gameStyles) !== JSON.stringify(dc.gameStyles) ||
+          !!(card.noteShow && card.note);
       else
         delete card.customized;
     }
@@ -1888,7 +2028,7 @@ let setNameDirty = false;
 function cardEditorValues(){
   if (!$("ceAbbr")) return null;
   return { abbr:$("ceAbbr").value, name:$("ceName").value,
-    gameStyle:$("ceGameStyle").value, limitStyle:$("ceLimitStyle").value,
+    gameStyles:(window.__ceStyles||[]).slice().sort().join(","), limitStyle:$("ceLimitStyle").value,
     hole:$("ceHole").value, split:$("ceSplit").checked,
     noteShow:$("ceNoteShow").checked, note:$("ceNote").value, ink:cardEditorInk };
 }
@@ -1901,7 +2041,8 @@ function saveCardEditor(){
   if (!card || !$("ceAbbr")) return false;
   card.abbr = $("ceAbbr").value.trim() || card.abbr;
   card.name = $("ceName").value.trim() || card.name;
-  card.gameStyle = $("ceGameStyle").value;
+  card.gameStyles = (window.__ceStyles||[]).slice();
+  card.gameStyle = card.gameStyles[0] || "";
   card.limitStyle = $("ceLimitStyle").value;
   card.noteShow = $("ceNoteShow").checked;
   card.note = $("ceNote").value.trim();
@@ -2350,6 +2491,147 @@ const I18N = {
     logoSaved:"已保存标志", closeLabel:"关闭", guideHeading:"使用方法", guideShow:"查看使用方法", guideTitle:"开始使用", guideSwipe:"左右滑动卡片可切换游戏。", guideCounter:"点按右下角计数器增加一手，点按 − 减少。", guideCards:"左上角的小卡片表示起手牌张数。", guideVoice:"扬声器按钮可开关语音播报。", guideOrientation:"如果屏幕无法横向显示，请关闭设备的屏幕旋转锁定。", guideLock:"图钉按钮可锁定显示，锁定后只有解锁按钮可用，再点按两次解锁。", guideClose:"开始", unsavedTitle:"未保存的更改", unsavedMessage:"有未保存的更改，要如何处理？", discardChanges:"放弃更改", ok:"OK", moveUp:"上移", moveDown:"下移", emptySetCard:"请为此组合添加游戏"
   }
 };
+
+/* v47 Phase A UI strings (merged so the six language tables above
+   stay untouched). */
+Object.assign(I18N.ja, {
+  undoLabel:"元に戻す", shuffleLabel:"シャッフル", shuffleOnToast:"シャッフル開始（次は伏せられます）", shuffleOffToast:"シャッフルを終了しました",
+  textSizeHeading:"文字サイズ", textSizeStd:"標準", textSizeLarge:"大", textSizeXl:"特大",
+  handednessHeading:"カウンター位置", handedRight:"右手（標準）", handedLeft:"左手",
+  splitGuideHeading:"ショーダウン分配ガイド", splitGuideShow:"分配ガイドを見る",
+  infoDeal:"配布", infoDown:"伏せ", infoUp:"表", infoBoard:"ボード", infoStart:"初期ハンド",
+  infoObjective:"目的", infoFlow:"進行", infoMistake:"よくある間違い", infoLowTable:"ローボール順位表",
+  infoSplit:"ショーダウン分配", infoCustomNote:"カスタムカードのため、基本情報のみ表示しています。",
+  splitStep1:"まずハイ側を判定し、ポットの半分を渡す。",
+  splitStep2:"次にロー側を判定する（クオリファイがあるゲームは条件を満たす手だけ）。",
+  splitStep3:"ローが同点ならロー半分をさらに分け合う（クォーター）。",
+  splitStep4:"奇数チップはハイ側へ。ローがなければハイが総取り。",
+  splitStep5:"両方勝てばスクープ（総取り）。",
+  tabOrder:"ゲーム順", tabAdd:"カード追加", searchPlaceholder:"略称・正式名称で検索",
+  filterAll:"すべて", filterCustom:"カスタム", addedBadge:"追加済み ×{n}", noMatch:"該当するカードがありません",
+  demoTitle:"シャッフル デモ", demoNote:"Table Pro（¥1,600）の機能です。デモでは保存・共有はされず、閉じると元の画面に戻ります。",
+  demoAgain:"もう一度", demoClose:"閉じる", proOnly:"Table Pro",
+  protoCreatorOn:"Creator状態にしました（プロトタイプ）", protoProOn:"Table Pro状態にしました（プロトタイプ）",
+  paywallCreator:"Creator ¥800：セット／カード編集・ロゴ・バックアップ等",
+  paywallPro:"Table Pro ¥1,600：Creator全機能＋シャッフル等"
+});
+Object.assign(I18N.en, {
+  undoLabel:"Undo", shuffleLabel:"Shuffle", shuffleOnToast:"Shuffle on (Next is hidden)", shuffleOffToast:"Shuffle off",
+  textSizeHeading:"Text Size", textSizeStd:"Standard", textSizeLarge:"Large", textSizeXl:"Extra Large",
+  handednessHeading:"Counter Position", handedRight:"Right hand (standard)", handedLeft:"Left hand",
+  splitGuideHeading:"Showdown Split Guide", splitGuideShow:"View Split Guide",
+  infoDeal:"Deal", infoDown:"Down", infoUp:"Up", infoBoard:"Board", infoStart:"Starting hand",
+  infoObjective:"Objective", infoFlow:"Flow", infoMistake:"Common mistake", infoLowTable:"Lowball Rankings",
+  infoSplit:"Showdown Split", infoCustomNote:"Custom card: showing basic information only.",
+  splitStep1:"Decide the high side first and award half the pot.",
+  splitStep2:"Then decide the low side (only qualifying lows count, where a qualifier applies).",
+  splitStep3:"Tied lows split the low half again (quartered).",
+  splitStep4:"The odd chip goes to the high side. No qualifying low means high scoops.",
+  splitStep5:"Winning both sides is a scoop (whole pot).",
+  tabOrder:"Game Order", tabAdd:"Add Cards", searchPlaceholder:"Search abbreviation or name",
+  filterAll:"All", filterCustom:"Custom", addedBadge:"Added ×{n}", noMatch:"No matching cards",
+  demoTitle:"Shuffle Demo", demoNote:"A Table Pro (¥1,600) feature. The demo saves and shares nothing; closing returns to your screen.",
+  demoAgain:"Again", demoClose:"Close", proOnly:"Table Pro",
+  protoCreatorOn:"Creator state (prototype)", protoProOn:"Table Pro state (prototype)",
+  paywallCreator:"Creator ¥800: set/card editing, logo, backup and more",
+  paywallPro:"Table Pro ¥1,600: all Creator features plus Shuffle and more"
+});
+Object.assign(I18N.es, {
+  undoLabel:"Deshacer", shuffleLabel:"Aleatorio", shuffleOnToast:"Aleatorio activado (siguiente oculto)", shuffleOffToast:"Aleatorio desactivado",
+  textSizeHeading:"Tamaño de texto", textSizeStd:"Normal", textSizeLarge:"Grande", textSizeXl:"Extra grande",
+  handednessHeading:"Posición del contador", handedRight:"Diestro (normal)", handedLeft:"Zurdo",
+  splitGuideHeading:"Guía de reparto en el showdown", splitGuideShow:"Ver la guía",
+  infoDeal:"Reparto", infoDown:"Ocultas", infoUp:"Visibles", infoBoard:"Mesa", infoStart:"Mano inicial",
+  infoObjective:"Objetivo", infoFlow:"Desarrollo", infoMistake:"Error frecuente", infoLowTable:"Clasificación lowball",
+  infoSplit:"Reparto en el showdown", infoCustomNote:"Carta personalizada: solo información básica.",
+  splitStep1:"Decide primero el lado alto y entrega la mitad del bote.",
+  splitStep2:"Después decide el lado bajo (solo cuentan los bajos que califican).",
+  splitStep3:"Si hay empate en el bajo, esa mitad se reparte de nuevo (cuartos).",
+  splitStep4:"La ficha impar va al lado alto. Sin bajo válido, el alto se lleva todo.",
+  splitStep5:"Ganar ambos lados es llevarse todo el bote.",
+  tabOrder:"Orden", tabAdd:"Añadir cartas", searchPlaceholder:"Buscar abreviatura o nombre",
+  filterAll:"Todo", filterCustom:"Personalizadas", addedBadge:"Añadida ×{n}", noMatch:"Sin resultados",
+  demoTitle:"Demo aleatorio", demoNote:"Función Table Pro (¥1,600). La demo no guarda ni comparte nada; al cerrar vuelves a tu pantalla.",
+  demoAgain:"Otra vez", demoClose:"Cerrar", proOnly:"Table Pro",
+  protoCreatorOn:"Estado Creator (prototipo)", protoProOn:"Estado Table Pro (prototipo)",
+  paywallCreator:"Creator ¥800: edición de conjuntos/cartas, logo, copia y más",
+  paywallPro:"Table Pro ¥1,600: todo Creator más aleatorio y más"
+});
+Object.assign(I18N.pt, {
+  undoLabel:"Desfazer", shuffleLabel:"Aleatório", shuffleOnToast:"Aleatório ligado (próximo oculto)", shuffleOffToast:"Aleatório desligado",
+  textSizeHeading:"Tamanho do texto", textSizeStd:"Padrão", textSizeLarge:"Grande", textSizeXl:"Extra grande",
+  handednessHeading:"Posição do contador", handedRight:"Destro (padrão)", handedLeft:"Canhoto",
+  splitGuideHeading:"Guia de divisão no showdown", splitGuideShow:"Ver o guia",
+  infoDeal:"Distribuição", infoDown:"Fechadas", infoUp:"Abertas", infoBoard:"Mesa", infoStart:"Mão inicial",
+  infoObjective:"Objetivo", infoFlow:"Andamento", infoMistake:"Erro comum", infoLowTable:"Ranking lowball",
+  infoSplit:"Divisão no showdown", infoCustomNote:"Carta personalizada: apenas informações básicas.",
+  splitStep1:"Decida primeiro o lado alto e entregue metade do pote.",
+  splitStep2:"Depois decida o lado baixo (só contam baixos qualificados).",
+  splitStep3:"Empate no baixo divide essa metade de novo (quartos).",
+  splitStep4:"A ficha ímpar vai para o alto. Sem baixo válido, o alto leva tudo.",
+  splitStep5:"Vencer os dois lados é levar o pote inteiro.",
+  tabOrder:"Ordem", tabAdd:"Adicionar cartas", searchPlaceholder:"Buscar sigla ou nome",
+  filterAll:"Tudo", filterCustom:"Personalizadas", addedBadge:"Adicionada ×{n}", noMatch:"Nenhum resultado",
+  demoTitle:"Demo aleatório", demoNote:"Recurso Table Pro (¥1,600). A demo não salva nem compartilha nada; fechar volta à sua tela.",
+  demoAgain:"De novo", demoClose:"Fechar", proOnly:"Table Pro",
+  protoCreatorOn:"Estado Creator (protótipo)", protoProOn:"Estado Table Pro (protótipo)",
+  paywallCreator:"Creator ¥800: edição de conjuntos/cartas, logo, backup e mais",
+  paywallPro:"Table Pro ¥1,600: tudo do Creator mais aleatório e mais"
+});
+Object.assign(I18N.ko, {
+  undoLabel:"되돌리기", shuffleLabel:"셔플", shuffleOnToast:"셔플 시작 (다음 게임은 숨겨집니다)", shuffleOffToast:"셔플 종료",
+  textSizeHeading:"글자 크기", textSizeStd:"표준", textSizeLarge:"크게", textSizeXl:"아주 크게",
+  handednessHeading:"카운터 위치", handedRight:"오른손 (표준)", handedLeft:"왼손",
+  splitGuideHeading:"쇼다운 분배 가이드", splitGuideShow:"분배 가이드 보기",
+  infoDeal:"딜", infoDown:"다운", infoUp:"업", infoBoard:"보드", infoStart:"스타팅 핸드",
+  infoObjective:"목표", infoFlow:"진행", infoMistake:"흔한 실수", infoLowTable:"로우볼 순위표",
+  infoSplit:"쇼다운 분배", infoCustomNote:"커스텀 카드라 기본 정보만 표시합니다.",
+  splitStep1:"먼저 하이 쪽을 판정해 팟의 절반을 줍니다.",
+  splitStep2:"다음 로우 쪽을 판정합니다 (퀄리파이어가 있는 게임은 조건을満た한 핸드만).",
+  splitStep3:"로우가 동점이면 로우 절반을 다시 나눕니다 (쿼터).",
+  splitStep4:"홀수 칩은 하이 쪽으로. 로우가 없으면 하이가 전부 가져갑니다.",
+  splitStep5:"양쪽 모두 이기면 스쿱 (전부 획득).",
+  tabOrder:"게임 순서", tabAdd:"카드 추가", searchPlaceholder:"약칭·정식 명칭 검색",
+  filterAll:"전체", filterCustom:"커스텀", addedBadge:"추가됨 ×{n}", noMatch:"해당 카드가 없습니다",
+  demoTitle:"셔플 데모", demoNote:"Table Pro (¥1,600) 기능입니다. 데모는 저장·공유되지 않으며 닫으면 원래 화면으로 돌아갑니다.",
+  demoAgain:"다시", demoClose:"닫기", proOnly:"Table Pro",
+  protoCreatorOn:"Creator 상태 (프로토타입)", protoProOn:"Table Pro 상태 (프로토타입)",
+  paywallCreator:"Creator ¥800: 세트/카드 편집·로고·백업 등",
+  paywallPro:"Table Pro ¥1,600: Creator 전 기능 + 셔플 등"
+});
+Object.assign(I18N.zh, {
+  undoLabel:"撤销", shuffleLabel:"随机", shuffleOnToast:"随机开始（下一局已隐藏）", shuffleOffToast:"随机结束",
+  textSizeHeading:"文字大小", textSizeStd:"标准", textSizeLarge:"大", textSizeXl:"特大",
+  handednessHeading:"计数器位置", handedRight:"右手（标准）", handedLeft:"左手",
+  splitGuideHeading:"摊牌分配指南", splitGuideShow:"查看分配指南",
+  infoDeal:"发牌", infoDown:"暗牌", infoUp:"明牌", infoBoard:"公共牌", infoStart:"起手牌",
+  infoObjective:"目标", infoFlow:"流程", infoMistake:"常见错误", infoLowTable:"低牌排名表",
+  infoSplit:"摊牌分配", infoCustomNote:"自定义卡片，仅显示基本信息。",
+  splitStep1:"先判定高牌一方，分得一半底池。",
+  splitStep2:"再判定低牌一方（有资格条件的只算达标低牌）。",
+  splitStep3:"低牌平局时，低牌一半再平分（四分之一）。",
+  splitStep4:"奇数筹码归高牌一方。没有合格低牌时高牌全得。",
+  splitStep5:"两边都赢即全得（scoop）。",
+  tabOrder:"游戏顺序", tabAdd:"添加卡片", searchPlaceholder:"搜索缩写或正式名称",
+  filterAll:"全部", filterCustom:"自定义", addedBadge:"已添加 ×{n}", noMatch:"没有符合的卡片",
+  demoTitle:"随机演示", demoNote:"Table Pro（¥1,600）功能。演示不会保存或分享，关闭后返回原画面。",
+  demoAgain:"再来一次", demoClose:"关闭", proOnly:"Table Pro",
+  protoCreatorOn:"Creator 状态（原型）", protoProOn:"Table Pro 状态（原型）",
+  paywallCreator:"Creator ¥800：组合/卡片编辑、标志、备份等",
+  paywallPro:"Table Pro ¥1,600：Creator 全部功能＋随机等"
+});
+Object.assign(I18N.ja,{guideCards:"カード左上のⓘでゲーム説明（配布・目的・進行）が開きます"});
+Object.assign(I18N.en,{guideCards:"Tap the \u24d8 on the card for the game guide (deal, objective, flow)."});
+Object.assign(I18N.es,{guideCards:"Toca la \u24d8 de la carta para ver la guía del juego."});
+Object.assign(I18N.pt,{guideCards:"Toque no \u24d8 da carta para ver o guia do jogo."});
+Object.assign(I18N.ko,{guideCards:"카드 왼쪽 위 \u24d8를 누르면 게임 설명이 열립니다."});
+Object.assign(I18N.zh,{guideCards:"点按卡片左上角的\u24d8可查看游戏说明。"});
+Object.assign(I18N.ja,{paywallSub:"Creatorで編集機能、Table Proでシャッフル等の卓上機能が使えます。どちらも買い切りです。"});
+Object.assign(I18N.en,{paywallSub:"Creator unlocks editing; Table Pro adds table features such as Shuffle. Both are one-time purchases."});
+Object.assign(I18N.es,{paywallSub:"Creator desbloquea la edición; Table Pro añade funciones como Shuffle. Ambos son compras únicas."});
+Object.assign(I18N.pt,{paywallSub:"Creator libera a edição; Table Pro adiciona funções como Shuffle. Ambos são compras únicas."});
+Object.assign(I18N.ko,{paywallSub:"Creator는 편집 기능, Table Pro는 셔플 등 테이블 기능을 엽니다. 둘 다 일회성 구매입니다."});
+Object.assign(I18N.zh,{paywallSub:"Creator解锁编辑功能，Table Pro增加洗牌等桌面功能。均为一次性购买。"});
 const LANGS = ["ja","en","es","pt","ko","zh"];
 function lang(){ return LANGS.indexOf(S.language) >= 0 ? S.language : "ja"; }
 function t(key, vars){
@@ -2486,7 +2768,7 @@ function buildSlot(){
     '<div class="fullname"></div>' +
     '<div class="styleline"></div>' +
     '<div class="noteline" style="display:none"></div>' +
-    '<div class="holemark" style="display:none"><span class="minicards"></span></div>' +
+    '<button class="infobtn" type="button" aria-label="i">i</button>' +
     '<div class="splitmark" style="display:none">SPLIT POT</div>' +
     '</div>';
   wrap._plate = wrap.querySelector(".plate");
@@ -2495,20 +2777,14 @@ function buildSlot(){
   wrap._name = wrap.querySelector(".fullname");
   wrap._style = wrap.querySelector(".styleline");
   wrap._note = wrap.querySelector(".noteline");
-  wrap._hole = wrap.querySelector(".holemark");
+  wrap._info = wrap.querySelector(".infobtn");
   wrap._split = wrap.querySelector(".splitmark");
-  /* Pre-build the mini card icons once (max 10) and toggle visibility,
-     so switching games never rebuilds DOM (see flicker note above). */
-  wrap._minis = [];
-  const minisBox = wrap.querySelector(".minicards");
-  for (let i = 0; i < 10; i++) {
-    const m = document.createElement("span");
-    m.className = "minicard";
-    m.style.transform = "rotate(" + ((i % 3) - 1) * 4 + "deg)";
-    m.style.display = "none";
-    minisBox.appendChild(m);
-    wrap._minis.push(m);
-  }
+  wrap._info.addEventListener("pointerdown", e => e.stopPropagation());
+  wrap._info.addEventListener("click", e => {
+    e.stopPropagation();
+    if (displayLocked || !wrap._cardId) return;
+    openGameInfo(wrap._cardId);
+  });
   wrap._key = "";
   return wrap;
 }
@@ -2533,8 +2809,7 @@ function fitSize(text, baseSize, maxWidth, font, spacingEm){
 }
 function updateSlot(wrap, card, isCurrent){
   const showNote = !!(card.noteShow && card.note);
-  const styleText = [GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]]
-    .filter(Boolean).join(" \u00b7 ").toUpperCase();
+  const styleText = styleLineText(card);
   /* One line each for abbreviation and full name: shrink by measured
      width instead of wrapping. Ellipsis (CSS) only at the floor size. */
   /* Fit widths carry a safety margin: canvas measureText can read a
@@ -2545,7 +2820,7 @@ function updateSlot(wrap, card, isCurrent){
      re-measuring every line of all three plates was pure waste. */
   const hole0 = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
   const showStamp0 = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
-  const key0 = [card.id, card.abbr, card.name, card.gameStyle, card.limitStyle, lang(), S.theme,
+  const key0 = [card.id, card.abbr, card.name, cardStyles(card).join(","), card.limitStyle, lang(), S.theme, S.textScale,
                showNote ? card.note : "", card.ink, hole0,
                card.split ? 1 : 0,
                Math.round(cardW), Math.round(cardH), showStamp0 ? 1 : 0].join("|");
@@ -2554,7 +2829,7 @@ function updateSlot(wrap, card, isCurrent){
      height budget, no stack shifting for the hole icons or the
      split-pot badge — those marks live in fixed corners clear of
      the rows, so every card's lines land in the same place. */
-  const abbrSize = fitSize(card.abbr, cardH * 0.34, cardW * 0.80,
+  const abbrSize = fitSize(card.abbr, cardH * 0.34 * (S.textScale || 1), cardW * 0.86,
     "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06);
   const nameSize = Math.max(10.5, fitSize(card.name, cardH * 0.105, cardW * 0.74,
     "italic 600 {s}px 'MGC Serif', 'Hiragino Mincho ProN', serif", 0.06));
@@ -2597,17 +2872,15 @@ function updateSlot(wrap, card, isCurrent){
   wrap._note.style.display = showNote ? "-webkit-box" : "none";
   wrap._note.style.webkitBoxOrient = "vertical";
   wrap._note.style.webkitLineClamp = "2";
-  /* starting-hand count: fanned mini cards only, top-left corner */
-  wrap._hole.style.display = hole > 0 ? "" : "none";
-  if (hole > 0) {
-    const miniH = Math.max(17, cardH * 0.088), miniW = miniH * 0.72;
-    wrap._minis.forEach((m, i) => {
-      m.style.display = i < hole ? "" : "none";
-      m.style.width = miniW + "px";
-      m.style.height = miniH + "px";
-      m.style.marginLeft = i > 0 ? (-miniW * 0.42) + "px" : "0";
-    });
-  }
+  /* Explanation button (replaces the old starting-hand mini cards):
+     only the centre plate is tappable; peeks are inert. */
+  wrap._cardId = card.id;
+  wrap._info.style.display = card.id === "__empty" ? "none" : "";
+  wrap._info.tabIndex = isCurrent ? 0 : -1;
+  const infoSize = Math.max(36, Math.min(48, cardH * 0.17));
+  wrap._info.style.width = infoSize + "px";
+  wrap._info.style.height = infoSize + "px";
+  wrap._info.style.fontSize = Math.round(infoSize * 0.52) + "px";
   wrap._stamp.style.display = showStamp ? "" : "none";
   if (showStamp) wrap._stamp.style.fontSize = Math.max(13, cardH * 0.055) + "px";
 }
@@ -2641,7 +2914,12 @@ function renderCarousel(){
     }
     if (n === 1 && slot !== 0) { wrap.style.display = "none"; continue; }
     wrap.style.display = "";
-    updateSlot(wrap, items[((S.index + slot) % n + n) % n], slot === 0);
+    if (shuffleOn && slot === 1 && n > 1) {
+      updateSlot(wrap, {id:"__shuffle", abbr:"?", name:"", gameStyles:[], limitStyle:"",
+        noteShow:false, note:"", ink:items[S.index].ink, holeCards:0, split:false}, false);
+    } else {
+      updateSlot(wrap, items[((S.index + slot) % n + n) % n], slot === 0);
+    }
   }
   track.style.transform = offset ? "translate3d(" + offset + "px,0,0)" : "none";
 }
@@ -2665,7 +2943,9 @@ function renderMeta(){
   clampIndex();
   setText($("setNameBtn"), set.name);
   const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
-  setText($("nextName"), next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
+  setText($("nextName"), shuffleOn && items.length > 1 ? "Next: ?"
+    : next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
+  renderUndoBtn(); renderShuffleBtn();
   setText($("handNum"), String(S.handCount));
   const minusBtn = $("counterMinus");
   minusBtn.classList.toggle("is-disabled", S.handCount <= 1);
@@ -2942,6 +3222,106 @@ document.querySelectorAll("[data-voice-gender]").forEach(b =>
     if (S.voiceOn) { unlockAudio(); announceVoiceOn(); } // sample in the new voice
   }));
 
+
+/* ===== Undo + Shuffle (v47 Phase A) =====
+   Undo covers main-screen state only: set, game index, hand count
+   (and the shuffle bag, so undoing a shuffle advance restores the
+   exact prior order). Settings and editing are out of scope. */
+let undoStack = [];
+let shuffleOn = false;
+let shuffleBag = [];      // remaining item indices in this cycle
+let shuffleSeq = [];      // indices visited since shuffle started
+function snapshotState(){
+  return { setId: currentSet().id, index: S.index, handCount: S.handCount,
+    shuffleOn, bag: shuffleBag.slice(), seq: shuffleSeq.slice() };
+}
+function pushUndo(){
+  const snap = snapshotState();
+  const last = undoStack[undoStack.length - 1];
+  if (last && JSON.stringify(last) === JSON.stringify(snap)) return;
+  undoStack.push(snap);
+  if (undoStack.length > 50) undoStack.shift();
+  renderUndoBtn();
+}
+function renderUndoBtn(){
+  const b = $("undoBtn"); if (!b) return;
+  const off = !undoStack.length || displayLocked;
+  b.classList.toggle("is-disabled", off);
+  b.setAttribute("aria-disabled", off ? "true" : "false");
+}
+function doUndo(){
+  if (displayLocked || !undoStack.length) return;
+  const snap = undoStack.pop();
+  const set = S.sets.find(x => x.id === snap.setId);
+  if (set && setVisible(set)) S.currentSetId = snap.setId;
+  shuffleOn = !!snap.shuffleOn && isPro();
+  shuffleBag = (snap.bag || []).slice();
+  shuffleSeq = (snap.seq || []).slice();
+  S.index = snap.index;
+  S.handCount = Math.max(1, snap.handCount || 1);
+  clampIndex();
+  offset = 0; cancelAnim(); setOffset(0);
+  renderAll(); saveSoon(); renderUndoBtn();
+}
+$("undoBtn").addEventListener("click", doUndo);
+
+function shuffledIndices(n, avoidFirst){
+  const arr = Array.from({length:n}, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (n > 1 && arr[0] === avoidFirst) [arr[0], arr[1]] = [arr[1], arr[0]];
+  return arr;
+}
+function startShuffle(){
+  const n = setItems().length;
+  shuffleOn = true;
+  shuffleSeq = [S.index];
+  shuffleBag = shuffledIndices(n, -1).filter(i => i !== S.index);
+}
+function stopShuffle(){ shuffleOn = false; shuffleBag = []; shuffleSeq = []; }
+function shuffleNextIndex(){
+  const n = setItems().length;
+  if (n < 2) return S.index;
+  shuffleBag = shuffleBag.filter(i => i >= 0 && i < n && i !== S.index);
+  if (!shuffleBag.length) {
+    /* New cycle: reshuffle everything, never repeating the game
+       that just finished as the first of the new cycle. */
+    shuffleBag = shuffledIndices(n, S.index);
+  }
+  const next = shuffleBag.shift();
+  shuffleSeq.push(next);
+  return next;
+}
+function shufflePrevIndex(){
+  if (shuffleSeq.length < 2) return S.index;
+  const cur = shuffleSeq.pop();
+  shuffleBag.unshift(cur);
+  return shuffleSeq[shuffleSeq.length - 1];
+}
+function shuffleManualJump(i){
+  shuffleBag = shuffleBag.filter(x => x !== i);
+  shuffleSeq.push(i);
+}
+function renderShuffleBtn(){
+  const b = $("shuffleBtn"); if (!b) return;
+  b.classList.toggle("on", shuffleOn);
+  b.setAttribute("aria-pressed", shuffleOn ? "true" : "false");
+  const lock = b.querySelector(".paid-ico");
+  if (!isPro() && !lock) b.insertAdjacentHTML("beforeend", PAID_SVG);
+  if (isPro() && lock) lock.remove();
+}
+$("shuffleBtn").addEventListener("click", () => {
+  if (displayLocked) return;
+  if (!isPro()) { openShuffleDemo(); return; }
+  if (setItems().length < 2) return;
+  pushUndo();
+  if (shuffleOn) { stopShuffle(); toast(t("shuffleOffToast")); }
+  else { startShuffle(); toast(t("shuffleOnToast")); }
+  offset = 0; renderAll(); saveSoon();
+});
+
 /* ===== Carousel motion (spring, no flicker on commit) ===== */
 const REDUCED_MOTION = window.matchMedia
   ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -2974,7 +3354,15 @@ function commitMove(delta, targetIndex){
   const items = setItems();
   if (!items.length) return;
   const prevIndex = S.index;
-  if (typeof targetIndex === "number") S.index = targetIndex;
+  let target = targetIndex;
+  const willChange = (typeof target === "number" && target !== prevIndex) ||
+    (typeof target !== "number" && delta !== 0 && items.length > 1);
+  if (willChange) pushUndo();
+  if (shuffleOn && typeof target !== "number" && delta !== 0)
+    target = delta > 0 ? shuffleNextIndex() : shufflePrevIndex();
+  else if (shuffleOn && typeof target === "number" && target !== prevIndex)
+    shuffleManualJump(target);
+  if (typeof target === "number") S.index = target;
   else S.index = S.index + delta;
   clampIndex();
   /* No announce here: the phrase is announced at the decision point
@@ -3144,6 +3532,7 @@ function countUp(){
      counting past the target. */
   if (stampShown()) { advanceToNextGame(); return; }
   const wasStamp = stampShown();
+  pushUndo();
   S.handCount = Math.min(999, S.handCount + 1);
   renderMeta();
   if (stampShown() !== wasStamp) renderCarousel(); // stamp appeared
@@ -3154,6 +3543,7 @@ function countDown(){
   if (displayLocked) return;
   if (S.handCount <= 1) return;
   const wasStamp = stampShown();
+  pushUndo();
   S.handCount -= 1;
   renderMeta();
   if (stampShown() !== wasStamp) renderCarousel(); // stamp cleared
@@ -3194,6 +3584,126 @@ $("counterMinus").addEventListener("click", e => {
   countDown();
 });
 
+/* Game explanations (v47): ja/en are the source text, es/pt/ko/zh
+   translated from them. o=objective, f=flow, m=common mistake. */
+const GAME_INFO = {
+nlhe:{low:null,ja:{o:"手札2枚とボード5枚から最強の5枚を作り、ポットを取る。",f:"プリフロップ後、フロップ3枚・ターン・リバーとボードが開き、各街でベットする。",m:"手札2枚を必ず使うと思い込む。ボードだけの役でも勝てる。"},en:{o:"Make the best five-card hand from two hole cards and the five-card board.",f:"Bet preflop, then on the flop of three cards, the turn, and the river.",m:"Assuming both hole cards must be used; the board alone can play."},es:{o:"Forma la mejor mano de cinco cartas con tus dos cartas y las cinco comunitarias.",f:"Apuesta preflop y luego en el flop de tres cartas, el turn y el river.",m:"Creer que debes usar tus dos cartas; puede jugar solo la mesa."},pt:{o:"Forme a melhor mão de cinco cartas com suas duas cartas e as cinco comunitárias.",f:"Aposte pré-flop e depois no flop de três cartas, turn e river.",m:"Achar que precisa usar as duas cartas; só o board pode jogar."},ko:{o:"홀 카드 2장과 보드 5장으로 가장 강한 5장 핸드를 만든다.",f:"프리플롭 후 플롭 3장, 턴, 리버 순으로 보드가 열리며 베팅한다.",m:"홀 카드 2장을 꼭 써야 한다고 착각하기. 보드만으로도 가능하다."},zh:{o:"用2张底牌和5张公共牌组成最强的五张牌。",f:"翻牌前下注，随后依次发三张翻牌、转牌和河牌并下注。",m:"以为必须使用两张底牌；只用公共牌也可以。"}},
+lhe:{low:null,ja:{o:"手札2枚とボード5枚から最強の5枚を作り、ポットを取る。",f:"ベット額は固定。プリフロップ、フロップ3枚、ターン、リバーでベットする。",m:"ノーリミットのように自由にレイズ額を決められると思う。"},en:{o:"Make the best five-card hand from two hole cards and the five-card board.",f:"Bet sizes are fixed. Bet preflop, on the three-card flop, turn, and river.",m:"Trying to choose raise sizes as in No Limit; bets are fixed."},es:{o:"Forma la mejor mano de cinco cartas con tus dos cartas y las cinco comunitarias.",f:"Las apuestas son fijas: preflop, flop de tres cartas, turn y river.",m:"Intentar elegir el tamaño de la subida como en No Limit."},pt:{o:"Forme a melhor mão de cinco cartas com suas duas cartas e as cinco comunitárias.",f:"As apostas são fixas: pré-flop, flop de três cartas, turn e river.",m:"Tentar escolher o tamanho do aumento como no No Limit."},ko:{o:"홀 카드 2장과 보드 5장으로 가장 강한 5장 핸드를 만든다.",f:"베팅 금액은 고정이다. 프리플롭, 플롭 3장, 턴, 리버에서 베팅한다.",m:"노리밋처럼 레이즈 금액을 자유롭게 정하려 하기."},zh:{o:"用2张底牌和5张公共牌组成最强的五张牌。",f:"下注额固定，依次在翻牌前、三张翻牌、转牌、河牌下注。",m:"像无限注一样自行决定加注金额。"}},
+o8:{low:"a5",ja:{o:"ハイと8以下ローの両方を目指し、ポットを半分ずつ取る。",f:"手札4枚。フロップ3枚、ターン、リバーでベットし、ちょうど2枚＋ボード3枚で判定。",m:"手札を1枚や3枚使う。ローがなければハイが総取りする。"},en:{o:"Win the high half and the qualifying 8-or-better low half of the pot.",f:"Four hole cards; bet on the three-card flop, turn, and river. Use exactly two hole cards plus three board cards.",m:"Using one or three hole cards; with no qualifying low, high scoops."},es:{o:"Gana la mitad alta y la mitad baja calificada de 8 o mejor.",f:"Cuatro cartas propias; apuesta en flop de tres, turn y river. Usa exactamente dos propias y tres comunitarias.",m:"Usar una o tres cartas propias; sin baja calificada, la alta se lleva todo."},pt:{o:"Ganhe a metade alta e a metade baixa qualificada de 8 ou melhor.",f:"Quatro cartas próprias; aposte no flop de três, turn e river. Use exatamente duas próprias e três do board.",m:"Usar uma ou três cartas próprias; sem low qualificado, o high leva tudo."},ko:{o:"하이 절반과 8 이하 자격을 갖춘 로우 절반을 모두 노린다.",f:"홀 카드 4장. 플롭 3장, 턴, 리버에서 베팅하며 정확히 홀 2장+보드 3장으로 판정한다.",m:"홀 카드를 1장이나 3장 쓰기. 로우가 없으면 하이가 전부 가져간다."},zh:{o:"争取赢得高牌一半和8或更好低牌一半。",f:"4张底牌，在三张翻牌、转牌、河牌下注；必须用恰好2张底牌加3张公共牌。",m:"使用1张或3张底牌；无合格低牌时高牌全取。"}},
+razz:{low:"a5",ja:{o:"A-5ローで最も低い5枚を作り、ポットを取る。",f:"伏せ2枚＋表1枚から開始し、表札が増える各ストリートでベット、計7枚配られる。最高アップカードがブリングイン。",m:"ストレートやフラッシュを不利だと思う。Razzでは無視される。"},en:{o:"Make the lowest five-card A-5 low hand.",f:"Start with two down and one up, bet as more upcards arrive, seven cards total. Highest upcard brings in.",m:"Fearing straights or flushes; they are ignored in Razz."},es:{o:"Forma la mano baja A-5 más baja de cinco cartas.",f:"Empiezas con dos tapadas y una descubierta, apuestas al llegar más descubiertas, siete en total. La descubierta más alta pone el bring-in.",m:"Temer escaleras o colores; en Razz se ignoran."},pt:{o:"Forme a menor mão baixa A-5 de cinco cartas.",f:"Comece com duas fechadas e uma aberta, aposte conforme chegam mais abertas, sete no total. A aberta mais alta faz o bring-in.",m:"Temer sequências ou flushes; no Razz são ignorados."},ko:{o:"A-5 로우로 가장 낮은 5장 핸드를 만든다.",f:"다운 2장+업 1장으로 시작해 업 카드가 늘 때마다 베팅하며 총 7장을 받는다. 가장 높은 업 카드가 브링인한다.",m:"스트레이트나 플러시를 불리하게 여기기. Razz에서는 무시된다."},zh:{o:"组成最低的A-5五张低牌。",f:"先发2张暗牌加1张明牌，明牌增加时下注，共7张；最高明牌强制下注。",m:"担心顺子或同花；Razz中它们不计。"}},
+stud:{low:null,ja:{o:"配られた7枚から最強の5枚を作り、ポットを取る。",f:"伏せ2枚＋表1枚から開始し、表札が増える各ストリートでベット、最後は伏せで計7枚。最低アップカードがブリングイン。",m:"表札だけで相手の手を読んだつもりになる。伏せ3枚を忘れない。"},en:{o:"Make the best five-card hand from your seven cards.",f:"Start two down and one up, bet as upcards arrive, final card down for seven total. Lowest upcard brings in.",m:"Reading opponents only from upcards and forgetting three down cards."},es:{o:"Forma la mejor mano de cinco cartas con tus siete cartas.",f:"Empiezas con dos tapadas y una descubierta, apuestas al llegar más descubiertas y la última es tapada: siete en total. La descubierta más baja pone el bring-in.",m:"Leer al rival solo por sus descubiertas y olvidar sus tres tapadas."},pt:{o:"Forme a melhor mão de cinco cartas com suas sete cartas.",f:"Comece com duas fechadas e uma aberta, aposte conforme chegam abertas e a última é fechada: sete no total. A aberta mais baixa faz o bring-in.",m:"Ler o adversário só pelas abertas e esquecer as três fechadas."},ko:{o:"받은 7장으로 가장 강한 5장 핸드를 만든다.",f:"다운 2장+업 1장으로 시작해 업 카드가 늘 때마다 베팅하고 마지막은 다운으로 총 7장. 가장 낮은 업 카드가 브링인한다.",m:"업 카드만으로 상대를 읽고 다운 3장을 잊기."},zh:{o:"用发到的7张牌组成最强的五张牌。",f:"先发2张暗牌加1张明牌，明牌增加时下注，最后一张暗牌共7张；最低明牌强制下注。",m:"只看明牌判断对手，忘记还有3张暗牌。"}},
+stud8:{low:"a5",ja:{o:"ハイと8以下ローの両方を目指し、ポットを半分ずつ取る。",f:"伏せ2枚＋表1枚から計7枚。表札が増える各ストリートでベットし、最低アップカードがブリングイン。",m:"ローが成立しないのにロー狙いを続ける。なければハイが総取り。"},en:{o:"Win the high half and the qualifying 8-or-better low half.",f:"Two down and one up to seven total; bet as upcards arrive. Lowest upcard brings in.",m:"Chasing a low that cannot qualify; with no low, high scoops."},es:{o:"Gana la mitad alta y la mitad baja calificada de 8 o mejor.",f:"Dos tapadas y una descubierta hasta siete en total; apuesta al llegar más descubiertas. La descubierta más baja pone el bring-in.",m:"Perseguir una baja que no puede calificar; sin baja, la alta se lleva todo."},pt:{o:"Ganhe a metade alta e a metade baixa qualificada de 8 ou melhor.",f:"Duas fechadas e uma aberta até sete no total; aposte conforme chegam abertas. A aberta mais baixa faz o bring-in.",m:"Perseguir um low que não pode qualificar; sem low, o high leva tudo."},ko:{o:"하이 절반과 8 이하 자격을 갖춘 로우 절반을 모두 노린다.",f:"다운 2장+업 1장으로 시작해 총 7장. 업 카드가 늘 때마다 베팅하고 가장 낮은 업 카드가 브링인한다.",m:"자격이 안 되는 로우를 계속 노리기. 로우가 없으면 하이가 전부 가져간다."},zh:{o:"争取赢得高牌一半和8或更好低牌一半。",f:"2张暗牌加1张明牌起手共7张，明牌增加时下注；最低明牌强制下注。",m:"追逐无法合格的低牌；无低牌时高牌全取。"}},
+plo:{low:null,ja:{o:"手札4枚のうちちょうど2枚とボード3枚で最強の5枚を作る。",f:"プリフロップ後、フロップ3枚・ターン・リバーでポットリミットでベットする。",m:"手札を1枚だけ、または3枚使って役を作る。"},en:{o:"Make the best hand using exactly two of four hole cards plus three board cards.",f:"Bet pot-limit preflop, on the three-card flop, turn, and river.",m:"Using only one hole card, or three, to make your hand."},es:{o:"Forma la mejor mano usando exactamente dos de tus cuatro cartas y tres comunitarias.",f:"Apuesta pot-limit preflop, en el flop de tres cartas, turn y river.",m:"Usar solo una carta propia, o tres, para formar la mano."},pt:{o:"Forme a melhor mão usando exatamente duas das quatro cartas próprias e três do board.",f:"Aposte pot-limit pré-flop, no flop de três cartas, turn e river.",m:"Usar só uma carta própria, ou três, para formar a mão."},ko:{o:"홀 카드 4장 중 정확히 2장과 보드 3장으로 가장 강한 핸드를 만든다.",f:"프리플롭 후 플롭 3장, 턴, 리버에서 팟 리밋으로 베팅한다.",m:"홀 카드를 1장만 또는 3장 써서 핸드를 만들기."},zh:{o:"必须用4张底牌中的恰好2张加3张公共牌组成最强牌。",f:"翻牌前及三张翻牌、转牌、河牌时按底池限注下注。",m:"只用1张或用3张底牌组牌。"}},
+plo8:{low:"a5",ja:{o:"ハイと8以下ローの両方を目指し、ポットを半分ずつ取る。",f:"手札4枚。フロップ3枚、ターン、リバーでポットリミット。ちょうど2枚＋ボード3枚で判定。",m:"ハイとローで同じ2枚を使わねばと思う。別々の2枚でよい。"},en:{o:"Win the high half and the qualifying 8-or-better low half.",f:"Four hole cards; pot-limit betting on the three-card flop, turn, and river. Use exactly two hole cards plus three board cards.",m:"Thinking high and low must use the same two hole cards; they may differ."},es:{o:"Gana la mitad alta y la mitad baja calificada de 8 o mejor.",f:"Cuatro cartas propias; pot-limit en flop de tres, turn y river. Usa exactamente dos propias y tres comunitarias.",m:"Creer que alta y baja deben usar las mismas dos cartas; pueden diferir."},pt:{o:"Ganhe a metade alta e a metade baixa qualificada de 8 ou melhor.",f:"Quatro cartas próprias; pot-limit no flop de três, turn e river. Use exatamente duas próprias e três do board.",m:"Achar que high e low devem usar as mesmas duas cartas; podem diferir."},ko:{o:"하이 절반과 8 이하 자격을 갖춘 로우 절반을 모두 노린다.",f:"홀 카드 4장. 플롭 3장, 턴, 리버에서 팟 리밋으로 베팅하며 정확히 홀 2장+보드 3장으로 판정한다.",m:"하이와 로우에 같은 2장을 써야 한다고 생각하기. 서로 달라도 된다."},zh:{o:"争取赢得高牌一半和8或更好低牌一半。",f:"4张底牌，在三张翻牌、转牌、河牌按底池限注；必须用恰好2张底牌加3张公共牌。",m:"以为高低牌必须用相同的2张底牌；可以不同。"}},
+nlo8:{low:"a5",ja:{o:"ハイと8以下ローの両方を目指し、ポットを半分ずつ取る。",f:"手札4枚。フロップ3枚、ターン、リバーでノーリミット。ちょうど2枚＋ボード3枚で判定。",m:"ローだけを狙い、ハイに負けて半分しか取れない手を過大評価する。"},en:{o:"Win the high half and the qualifying 8-or-better low half.",f:"Four hole cards; no-limit betting on the three-card flop, turn, and river. Use exactly two hole cards plus three board cards.",m:"Overvaluing a low-only hand that can win at most half the pot."},es:{o:"Gana la mitad alta y la mitad baja calificada de 8 o mejor.",f:"Cuatro cartas propias; no-limit en flop de tres, turn y river. Usa exactamente dos propias y tres comunitarias.",m:"Sobrevalorar una mano solo baja que como máximo gana medio bote."},pt:{o:"Ganhe a metade alta e a metade baixa qualificada de 8 ou melhor.",f:"Quatro cartas próprias; no-limit no flop de três, turn e river. Use exatamente duas próprias e três do board.",m:"Supervalorizar uma mão só de low que ganha no máximo meio pote."},ko:{o:"하이 절반과 8 이하 자격을 갖춘 로우 절반을 모두 노린다.",f:"홀 카드 4장. 플롭 3장, 턴, 리버에서 노리밋으로 베팅하며 정확히 홀 2장+보드 3장으로 판정한다.",m:"최대 절반만 이길 수 있는 로우 전용 핸드를 과대평가하기."},zh:{o:"争取赢得高牌一半和8或更好低牌一半。",f:"4张底牌，在三张翻牌、转牌、河牌无限注；必须用恰好2张底牌加3张公共牌。",m:"高估最多只能赢一半底池的纯低牌。"}},
+bigo:{low:"a5",ja:{o:"手札5枚でハイと8以下ローの両方を目指し、半分ずつ取る。",f:"フロップ3枚、ターン、リバーでベット。ちょうど手札2枚＋ボード3枚で判定する。",m:"手札5枚のうち3枚以上使えると思う。使うのはちょうど2枚。"},en:{o:"With five hole cards, win the high half and qualifying 8-or-better low half.",f:"Bet on the three-card flop, turn, and river. Use exactly two hole cards plus three board cards.",m:"Thinking you can use three or more of your five hole cards; exactly two play."},es:{o:"Con cinco cartas propias, gana la mitad alta y la baja calificada de 8 o mejor.",f:"Apuesta en flop de tres, turn y river. Usa exactamente dos propias y tres comunitarias.",m:"Creer que puedes usar tres o más de tus cinco cartas; juegan exactamente dos."},pt:{o:"Com cinco cartas próprias, ganhe a metade alta e a baixa qualificada de 8 ou melhor.",f:"Aposte no flop de três, turn e river. Use exatamente duas próprias e três do board.",m:"Achar que pode usar três ou mais das cinco cartas; jogam exatamente duas."},ko:{o:"홀 카드 5장으로 하이 절반과 8 이하 로우 절반을 모두 노린다.",f:"플롭 3장, 턴, 리버에서 베팅한다. 정확히 홀 2장+보드 3장으로 판정한다.",m:"홀 카드 5장 중 3장 이상 쓸 수 있다고 생각하기. 정확히 2장만 쓴다."},zh:{o:"用5张底牌争取高牌一半和8或更好低牌一半。",f:"在三张翻牌、转牌、河牌下注；必须用恰好2张底牌加3张公共牌。",m:"以为能用5张底牌中的3张以上；只能用恰好2张。"}},
+td27:{low:"27",ja:{o:"2-7ローで最も低い5枚を作る。最強は7-5-4-3-2。",f:"手札5枚。ドローとベットを3回繰り返し、最後にショーダウンする。",m:"Aをローだと思う。2-7ではAはハイで、ストレート・フラッシュも不利。"},en:{o:"Make the lowest 2-7 low hand; the best is 7-5-4-3-2.",f:"Five cards, with three rounds of drawing and betting before showdown.",m:"Treating the ace as low; in 2-7 it is high, and straights and flushes hurt."},es:{o:"Forma la mano baja 2-7 más baja; la mejor es 7-5-4-3-2.",f:"Cinco cartas, con tres rondas de descarte y apuestas antes del showdown.",m:"Tratar el as como bajo; en 2-7 es alto y escaleras y colores perjudican."},pt:{o:"Forme a menor mão baixa 2-7; a melhor é 7-5-4-3-2.",f:"Cinco cartas, com três rodadas de troca e apostas antes do showdown.",m:"Tratar o ás como baixo; no 2-7 ele é alto e sequências e flushes prejudicam."},ko:{o:"2-7 로우로 가장 낮은 5장을 만든다. 최강은 7-5-4-3-2이다.",f:"5장을 받고 드로우와 베팅을 3회 반복한 뒤 쇼다운한다.",m:"A를 로우로 여기기. 2-7에서는 A가 하이이며 스트레이트와 플러시도 불리하다."},zh:{o:"组成最低的2-7低牌，最强为7-5-4-3-2。",f:"发5张牌，进行三轮换牌和下注后摊牌。",m:"把A当低牌；2-7中A为高牌，顺子和同花也不利。"}},
+sd27:{low:"27",ja:{o:"2-7ローで最も低い5枚を作る。最強は7-5-4-3-2。",f:"手札5枚。ベット後ドローは1回だけ、その後ベットしてショーダウンする。",m:"トリプルドローの感覚で弱いドローを残す。交換は1回のみ。"},en:{o:"Make the lowest 2-7 low hand; the best is 7-5-4-3-2.",f:"Five cards; bet, draw once only, bet again, then showdown.",m:"Keeping a weak draw as in Triple Draw; you get only one draw."},es:{o:"Forma la mano baja 2-7 más baja; la mejor es 7-5-4-3-2.",f:"Cinco cartas; apuesta, un solo descarte, otra apuesta y showdown.",m:"Quedarte con un proyecto débil como en Triple Draw; solo hay un descarte."},pt:{o:"Forme a menor mão baixa 2-7; a melhor é 7-5-4-3-2.",f:"Cinco cartas; aposte, troque uma única vez, aposte de novo e showdown.",m:"Manter um draw fraco como no Triple Draw; há só uma troca."},ko:{o:"2-7 로우로 가장 낮은 5장을 만든다. 최강은 7-5-4-3-2이다.",f:"5장을 받고 베팅 후 드로우는 1회만, 다시 베팅한 뒤 쇼다운한다.",m:"트리플 드로우처럼 약한 드로우를 남기기. 교환은 1회뿐이다."},zh:{o:"组成最低的2-7低牌，最强为7-5-4-3-2。",f:"发5张牌，下注后只换牌一次，再下注后摊牌。",m:"像三重换牌一样保留弱听牌；只能换一次。"}},
+badugi:{low:"badugi",ja:{o:"異なるスート・ランク4枚のロー、Badugiを作る。最強はA-2-3-4レインボー。",f:"手札4枚。ドローとベットを3回繰り返す。Badugiがなければ3枚、2枚、1枚で判定。",m:"同じスートやランクを4枚として数える。重複分は無効になる。"},en:{o:"Make a Badugi: four low cards of all different suits and ranks; best is A-2-3-4 rainbow.",f:"Four cards, three rounds of drawing and betting. Without a Badugi, best three, then two, then one card plays.",m:"Counting duplicated suits or ranks as four cards; duplicates do not count."},es:{o:"Forma un Badugi: cuatro cartas bajas de palos y rangos todos distintos; el mejor es A-2-3-4 arcoíris.",f:"Cuatro cartas y tres rondas de descarte y apuestas. Sin Badugi juegan las mejores tres, luego dos, luego una.",m:"Contar palos o rangos repetidos como cuatro cartas; los duplicados no cuentan."},pt:{o:"Forme um Badugi: quatro cartas baixas de naipes e ranks todos diferentes; o melhor é A-2-3-4 rainbow.",f:"Quatro cartas e três rodadas de troca e apostas. Sem Badugi jogam as melhores três, depois duas, depois uma.",m:"Contar naipes ou ranks repetidos como quatro cartas; duplicados não contam."},ko:{o:"서로 다른 수트와 랭크의 낮은 4장, Badugi를 만든다. 최강은 A-2-3-4 레인보우이다.",f:"4장을 받고 드로우와 베팅을 3회 반복한다. Badugi가 없으면 3장, 2장, 1장 순으로 판정한다.",m:"같은 수트나 랭크를 4장으로 세기. 중복은 무효가 된다."},zh:{o:"组成Badugi：四张花色和点数都不同的低牌，最强为A-2-3-4彩虹。",f:"发4张牌，进行三轮换牌和下注；无Badugi时依次按三张、两张、一张判定。",m:"把重复花色或点数算作四张；重复牌不计。"}},
+badeucey:{low:"badugi27",ja:{o:"Badugi半分と2-7ロー半分を取る。BadugiはAハイで最強2-3-4-5レインボー。",f:"手札5枚。ドローとベットを3回繰り返し、4枚Badugiと5枚2-7で判定する。",m:"Badugi側でもAをローだと思う。BadeuceyではAはハイ。"},en:{o:"Win the Badugi half and the 2-7 low half; Badugi is ace-high, best 2-3-4-5 rainbow.",f:"Five cards, three rounds of drawing and betting; judged as a four-card Badugi and five-card 2-7.",m:"Treating the ace as low for the Badugi half; in Badeucey it is high."},es:{o:"Gana la mitad Badugi y la mitad baja 2-7; el Badugi es con as alto, mejor 2-3-4-5 arcoíris.",f:"Cinco cartas y tres rondas de descarte y apuestas; se juzga como Badugi de cuatro y 2-7 de cinco.",m:"Tratar el as como bajo en el Badugi; en Badeucey es alto."},pt:{o:"Ganhe a metade Badugi e a metade baixa 2-7; o Badugi é ás alto, melhor 2-3-4-5 rainbow.",f:"Cinco cartas e três rodadas de troca e apostas; julga-se como Badugi de quatro e 2-7 de cinco.",m:"Tratar o ás como baixo no Badugi; no Badeucey ele é alto."},ko:{o:"Badugi 절반과 2-7 로우 절반을 노린다. Badugi는 A 하이로 최강은 2-3-4-5 레인보우이다.",f:"5장을 받고 드로우와 베팅을 3회 반복하며 4장 Badugi와 5장 2-7로 판정한다.",m:"Badugi 쪽에서도 A를 로우로 여기기. Badeucey에서는 A가 하이이다."},zh:{o:"争取Badugi一半和2-7低牌一半；Badugi中A为高牌，最强2-3-4-5彩虹。",f:"发5张牌，三轮换牌和下注；按四张Badugi和五张2-7判定。",m:"在Badugi一半也把A当低牌；Badeucey中A为高牌。"}},
+badacey:{low:"badugiA5",ja:{o:"Badugi半分とA-5ロー半分を取る。どちらもAはロー。",f:"手札5枚。ドローとベットを3回繰り返し、4枚Badugiと5枚A-5で判定する。",m:"Badeuceyと混同し、Badugi側のAをハイ扱いする。"},en:{o:"Win the Badugi half and the A-5 low half; aces are low for both.",f:"Five cards, three rounds of drawing and betting; judged as a four-card Badugi and five-card A-5.",m:"Confusing it with Badeucey and treating the Badugi ace as high."},es:{o:"Gana la mitad Badugi y la mitad baja A-5; el as es bajo en ambas.",f:"Cinco cartas y tres rondas de descarte y apuestas; se juzga como Badugi de cuatro y A-5 de cinco.",m:"Confundirlo con Badeucey y tratar el as del Badugi como alto."},pt:{o:"Ganhe a metade Badugi e a metade baixa A-5; o ás é baixo em ambas.",f:"Cinco cartas e três rodadas de troca e apostas; julga-se como Badugi de quatro e A-5 de cinco.",m:"Confundir com Badeucey e tratar o ás do Badugi como alto."},ko:{o:"Badugi 절반과 A-5 로우 절반을 노린다. 둘 다 A는 로우이다.",f:"5장을 받고 드로우와 베팅을 3회 반복하며 4장 Badugi와 5장 A-5로 판정한다.",m:"Badeucey와 혼동해 Badugi 쪽 A를 하이로 취급하기."},zh:{o:"争取Badugi一半和A-5低牌一半，两边A均为低牌。",f:"发5张牌，三轮换牌和下注；按四张Badugi和五张A-5判定。",m:"与Badeucey混淆，把Badugi一边的A当高牌。"}},
+a5td:{low:"a5",ja:{o:"A-5ローで最も低い5枚を作る。最強はA-2-3-4-5。",f:"手札5枚。ドローとベットを3回繰り返し、最後にショーダウンする。",m:"ストレートやフラッシュを不利だと思う。A-5では無視される。"},en:{o:"Make the lowest A-5 low hand; the best is A-2-3-4-5.",f:"Five cards, with three rounds of drawing and betting before showdown.",m:"Fearing straights or flushes; in A-5 they are ignored."},es:{o:"Forma la mano baja A-5 más baja; la mejor es A-2-3-4-5.",f:"Cinco cartas, con tres rondas de descarte y apuestas antes del showdown.",m:"Temer escaleras o colores; en A-5 se ignoran."},pt:{o:"Forme a menor mão baixa A-5; a melhor é A-2-3-4-5.",f:"Cinco cartas, com três rodadas de troca e apostas antes do showdown.",m:"Temer sequências ou flushes; no A-5 são ignorados."},ko:{o:"A-5 로우로 가장 낮은 5장을 만든다. 최강은 A-2-3-4-5이다.",f:"5장을 받고 드로우와 베팅을 3회 반복한 뒤 쇼다운한다.",m:"스트레이트나 플러시를 불리하게 여기기. A-5에서는 무시된다."},zh:{o:"组成最低的A-5低牌，最强为A-2-3-4-5。",f:"发5张牌，进行三轮换牌和下注后摊牌。",m:"担心顺子或同花；A-5中它们不计。"}},
+drawmaha:{low:null,ja:{o:"Omahaハイ半分と手札5枚のドローハンド半分を取る。",f:"手札5枚。フロップ後に1回ドローし、ターン、リバーと進む。Omaha側はちょうど2枚＋ボード3枚。ドロー側は標準ハイ、変種はハウスルール確認。",m:"ドロー側の判定を確認せずにプレイする。2-7やA-5等の変種がある。"},en:{o:"Win the Omaha high half and the five-card draw-hand half.",f:"Five hole cards; draw once after the flop, then turn and river. Omaha uses exactly two hole cards plus three board cards. Draw side is standard high; check house rules for 2-7 or A-5 variants.",m:"Playing without confirming the draw-side ranking; 2-7 and A-5 variants exist."},es:{o:"Gana la mitad alta Omaha y la mitad de la mano de descarte de cinco cartas.",f:"Cinco cartas propias; un descarte tras el flop, luego turn y river. Omaha usa exactamente dos propias y tres comunitarias. El descarte es alto estándar; confirma variantes 2-7 o A-5 en las reglas de la casa.",m:"Jugar sin confirmar cómo se juzga el descarte; existen variantes 2-7 y A-5."},pt:{o:"Ganhe a metade alta Omaha e a metade da mão de troca de cinco cartas.",f:"Cinco cartas próprias; uma troca após o flop, depois turn e river. Omaha usa exatamente duas próprias e três do board. A troca é high padrão; confirme variantes 2-7 ou A-5 nas regras da casa.",m:"Jogar sem confirmar como a troca é julgada; existem variantes 2-7 e A-5."},ko:{o:"Omaha 하이 절반과 홀 카드 5장의 드로우 핸드 절반을 노린다.",f:"홀 카드 5장. 플롭 후 1회 드로우하고 턴, 리버로 진행한다. Omaha 쪽은 정확히 홀 2장+보드 3장. 드로우 쪽은 표준 하이이며 2-7이나 A-5 변형은 하우스 룰을 확인한다.",m:"드로우 쪽 판정을 확인하지 않고 플레이하기. 2-7이나 A-5 등 변형이 있다."},zh:{o:"争取Omaha高牌一半和五张换牌手牌一半。",f:"5张底牌，翻牌后换牌一次，再发转牌和河牌；Omaha用恰好2张底牌加3张公共牌。换牌一边标准为高牌，2-7或A-5变体须确认本地规则。",m:"未确认换牌一边的判定就开局；存在2-7和A-5等变体。"}},
+cd5:{low:null,ja:{o:"手札5枚で最も強いポーカーハンドを作る。",f:"ベット後、不要なカードを交換するドローは1回。その後ベットしショーダウンする。",m:"交換回数が複数あると思う。標準は1回だけ。"},en:{o:"Make the strongest five-card poker hand.",f:"Bet, draw replacements once, bet again, then showdown.",m:"Expecting multiple draws; standard play has only one."},es:{o:"Forma la mano de póker de cinco cartas más fuerte.",f:"Apuesta, descarta una vez, apuesta de nuevo y showdown.",m:"Esperar varios descartes; el juego estándar tiene solo uno."},pt:{o:"Forme a mão de pôquer de cinco cartas mais forte.",f:"Aposte, troque uma vez, aposte de novo e showdown.",m:"Esperar várias trocas; o jogo padrão tem só uma."},ko:{o:"5장으로 가장 강한 포커 핸드를 만든다.",f:"베팅 후 불필요한 카드를 1회 교환하고 다시 베팅한 뒤 쇼다운한다.",m:"교환이 여러 번 있다고 생각하기. 표준은 1회뿐이다."},zh:{o:"组成最强的五张扑克牌。",f:"下注后换牌一次，再下注后摊牌。",m:"以为可以多次换牌；标准规则只有一次。"}},
+plo5:{low:null,ja:{o:"手札5枚のうちちょうど2枚とボード3枚で最強の5枚を作る。",f:"フロップ3枚、ターン、リバーでポットリミットでベットする。",m:"手札を3枚以上使って役を作る。使うのはちょうど2枚。"},en:{o:"Make the best hand using exactly two of five hole cards plus three board cards.",f:"Bet pot-limit on the three-card flop, turn, and river.",m:"Using three or more hole cards; exactly two play."},es:{o:"Forma la mejor mano usando exactamente dos de tus cinco cartas y tres comunitarias.",f:"Apuesta pot-limit en el flop de tres cartas, turn y river.",m:"Usar tres o más cartas propias; juegan exactamente dos."},pt:{o:"Forme a melhor mão usando exatamente duas das cinco cartas próprias e três do board.",f:"Aposte pot-limit no flop de três cartas, turn e river.",m:"Usar três ou mais cartas próprias; jogam exatamente duas."},ko:{o:"홀 카드 5장 중 정확히 2장과 보드 3장으로 가장 강한 핸드를 만든다.",f:"플롭 3장, 턴, 리버에서 팟 리밋으로 베팅한다.",m:"홀 카드를 3장 이상 써서 핸드를 만들기. 정확히 2장만 쓴다."},zh:{o:"必须用5张底牌中的恰好2张加3张公共牌组成最强牌。",f:"在三张翻牌、转牌、河牌按底池限注下注。",m:"使用3张以上底牌；只能用恰好2张。"}},
+archie:{low:"a5",ja:{o:"クオリファイしたハイと8以下ローの半分ずつを取る。",f:"手札5枚。ドローとベットを3回繰り返す。ハイはペア以上（6以上か9以上かはハウスルール）、ローは8以下で成立。片方なければ他方が総取り。",m:"ハイのクオリファイ条件を確認しない。弱いペアでは成立しない場合がある。"},en:{o:"Win the qualifying high half and the 8-or-better low half.",f:"Five cards, three rounds of drawing and betting. High needs a pair or better, sixes or nines by house rule; low must be 8 or better. If one side does not qualify, the other scoops.",m:"Not confirming the high qualifier; a weak pair may not qualify."},es:{o:"Gana la mitad alta calificada y la mitad baja de 8 o mejor.",f:"Cinco cartas y tres rondas de descarte y apuestas. La alta necesita pareja o mejor, seises o nueves según la casa; la baja debe ser 8 o mejor. Si un lado no califica, el otro se lleva todo.",m:"No confirmar la calificación alta; una pareja débil puede no calificar."},pt:{o:"Ganhe a metade alta qualificada e a metade baixa de 8 ou melhor.",f:"Cinco cartas e três rodadas de troca e apostas. O high precisa de par ou melhor, seis ou nove conforme a casa; o low deve ser 8 ou melhor. Se um lado não qualifica, o outro leva tudo.",m:"Não confirmar a qualificação do high; um par fraco pode não qualificar."},ko:{o:"자격을 갖춘 하이 절반과 8 이하 로우 절반을 노린다.",f:"5장을 받고 드로우와 베팅을 3회 반복한다. 하이는 페어 이상(6 이상인지 9 이상인지는 하우스 룰), 로우는 8 이하로 성립한다. 한쪽이 없으면 다른 쪽이 전부 가져간다.",m:"하이 자격 조건을 확인하지 않기. 약한 페어로는 성립하지 않을 수 있다."},zh:{o:"争取合格高牌一半和8或更好低牌一半。",f:"发5张牌，三轮换牌和下注；高牌须一对或更好，6以上或9以上依本地规则，低牌须8或更好。一边不合格时另一边全取。",m:"未确认高牌合格条件；弱对子可能不合格。"}}
+};
+
+const LOW_TABLES = {
+  "27": [["7-5-4-3-2","1"],["7-6-4-3-2","2"],["7-6-5-3-2","3"],["8-5-4-3-2","4"]],
+  "a5": [["A-2-3-4-5","1"],["A-2-3-4-6","2"],["A-2-3-5-6","3"],["A-2-4-5-6","4"]],
+  "badugi": [["A-2-3-4","1"],["A-2-3-5","2"],["A-2-4-5","3"],["A-3-4-5","4"]],
+  "badugi27": [["2-3-4-5 / 7-5-4-3-2","1"],["2-3-4-6 / 7-6-4-3-2","2"]],
+  "badugiA5": [["A-2-3-4 / A-2-3-4-5","1"],["A-2-3-5 / A-2-3-4-6","2"]]
+};
+function dealDiagram(card){
+  const styles = cardStyles(card);
+  const hole = Math.max(0, Math.min(10, card.holeCards || 0));
+  let groups = [];
+  if (styles.indexOf("stud") >= 0 && hole <= 3) {
+    groups = [["down",2],["up",1]];
+  } else if (styles.indexOf("flop") >= 0) {
+    groups = [["down",hole],["board",5]];
+  } else {
+    groups = [["down",hole]];
+  }
+  return '<div class="deal-row">' + groups.map(([kind,n]) =>
+    '<div class="deal-group"><div class="deal-cards">' +
+    Array.from({length:n},() => '<span class="dealcard ' + kind + '"></span>').join("") +
+    '</div><div class="deal-label">' + esc(t(kind === "down" ? "infoDown" : kind === "up" ? "infoUp" : "infoBoard")) +
+    " ×" + n + "</div></div>").join("") + "</div>";
+}
+function splitGuideHTML(){
+  return '<div class="info-sec"><h3>' + esc(t("infoSplit")) + '</h3><ol class="split-steps">' +
+    [1,2,3,4,5].map(i => "<li>" + esc(t("splitStep" + i)) + "</li>").join("") + "</ol></div>";
+}
+function openGameInfo(cardId){
+  const raw = cardById(cardId);
+  if (!raw) return;
+  const card = displayCard(raw);
+  const info = GAME_INFO[card.id];
+  const loc = info ? (info[lang()] || info.en) : null;
+  let html = '<div class="info-title">' + esc(card.abbr) + '</div>' +
+    '<div class="info-sub">' + esc(card.name) + " · " + esc(styleLineText(card)) + "</div>" +
+    '<div class="info-sec"><h3>' + esc(t("infoDeal")) + " / " + esc(t("infoStart")) +
+    (card.holeCards ? " " + t("holeCardsCount",{n:card.holeCards}) : "") + "</h3>" +
+    dealDiagram(card) + "</div>";
+  if (loc) {
+    html += '<div class="info-sec"><h3>' + esc(t("infoObjective")) + "</h3><p>" + esc(loc.o) + "</p></div>" +
+      '<div class="info-sec"><h3>' + esc(t("infoFlow")) + "</h3><p>" + esc(loc.f) + "</p></div>" +
+      '<div class="info-sec"><h3>' + esc(t("infoMistake")) + "</h3><p>" + esc(loc.m) + "</p></div>";
+    if (info.low && LOW_TABLES[info.low]) {
+      html += '<div class="info-sec"><h3>' + esc(t("infoLowTable")) + '</h3><table class="low-table">' +
+        LOW_TABLES[info.low].map(r => "<tr><td>" + esc(r[0]) + "</td><td>#" + esc(r[1]) + "</td></tr>").join("") +
+        "</table></div>";
+    }
+  } else {
+    html += '<div class="info-sec"><p>' + esc(t("infoCustomNote")) + "</p></div>";
+  }
+  if (card.split) html += splitGuideHTML();
+  $("infoBody").innerHTML = html;
+  openSheet("infoSheet");
+}
+function openSplitGuide(){
+  $("infoBody").innerHTML = '<div class="info-title">' + esc(t("splitGuideHeading")) + "</div>" +
+    splitGuideHTML();
+  openSheet("infoSheet");
+}
+/* Shuffle demo for free/Creator: sample animation only. Nothing is
+   saved, generated or shared; closing returns to the prior screen. */
+let demoTimer = null;
+function openShuffleDemo(){
+  const items = setItems();
+  const names = (items.length ? items : DEFAULT_CARDS.slice(0,5)).map(c => [c.abbr, c.name]);
+  $("demoBody").innerHTML =
+    '<div class="demo-stage"><span class="demo-badge">DEMO</span>' +
+    '<h2>' + esc(t("demoTitle")) + '</h2>' +
+    '<div class="demo-abbr" id="demoAbbr">?</div><div class="demo-name" id="demoName"></div>' +
+    '<p class="demo-note">' + esc(t("demoNote")) + "</p>" +
+    '<div class="actions" style="justify-content:center">' +
+    '<button class="mini-btn primary" id="demoAgainBtn" type="button">' + esc(t("demoAgain")) + "</button>" +
+    '<button class="mini-btn" id="demoCloseBtn" type="button">' + esc(t("demoClose")) + "</button>" +
+    "</div></div>";
+  openSheet("demoSheet");
+  const run = () => {
+    clearInterval(demoTimer);
+    let ticks = 0;
+    const total = reducedMotion() ? 1 : 16;
+    const stepFn = () => {
+      const pick = names[Math.floor(Math.random() * names.length)];
+      const a = $("demoAbbr"), n = $("demoName");
+      if (!a) { clearInterval(demoTimer); return; }
+      a.textContent = pick[0]; n.textContent = pick[1];
+      if (++ticks >= total) clearInterval(demoTimer);
+    };
+    stepFn();
+    if (total > 1) demoTimer = setInterval(stepFn, 90);
+  };
+  $("demoAgainBtn").addEventListener("click", run);
+  $("demoCloseBtn").addEventListener("click", () => requestCloseSheet("demoSheet"));
+  run();
+}
+
 /* ===== Sheets: common ===== */
 function openSheet(id){ $(id).classList.add("open"); }
 /* Editors render below long lists; bring them into view on open so
@@ -3205,7 +3715,7 @@ function scrollEditorIntoView(box){
     panel.scrollTop = Math.max(0, box.offsetTop - 12);
   });
 }
-function closeSheet(id){ $(id).classList.remove("open"); ensurePeekPainted(); }
+function closeSheet(id){ $(id).classList.remove("open"); if (id === "demoSheet") clearInterval(demoTimer); ensurePeekPainted(); }
 document.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => requestCloseSheet(b.getAttribute("data-close"))));
 document.querySelectorAll(".sheet").forEach(sh =>
@@ -3240,7 +3750,9 @@ $("settingsBtn").addEventListener("click", () => { renderSettings(); openSheet("
    official price. In the product, buy/restore call the store IAP
    (App Store / Google Play) and entitlement comes from the store;
    in this prototype the switch in Settings stands in for it. */
-const PRICE_BY_LANG = { ja:"¥500", en:"$3.99", es:"€3.99", pt:"R$14,90", ko:"₩4,900", zh:"¥18" };
+const PRICE_BY_LANG = { ja:"¥800", en:"$4.99", es:"€4,99", pt:"R$24,90", ko:"₩6,500", zh:"¥28" };
+const PRO_PRICE_BY_LANG = { ja:"¥1,600", en:"$9.99", es:"€9,99", pt:"R$49,90", ko:"₩13,000", zh:"¥58" };
+function proPriceText(){ return PRO_PRICE_BY_LANG[lang()] || PRO_PRICE_BY_LANG.en; }
 function priceText(){ return PRICE_BY_LANG[lang()] || PRICE_BY_LANG.en; }
 
 /* Gold padlock = paid feature. Distinct from the display-lock
@@ -3264,7 +3776,7 @@ function bindLockOverlays(root){
     b.addEventListener("click", showPaywall));
 }
 function renderPaywall(){
-  $("paywallPrice").textContent = priceText();
+  $("paywallPrice").textContent = "Creator " + priceText() + " / Table Pro " + proPriceText();
   const buy = $("buyBtn");
   buy.innerHTML = isPaid() ? esc(t("purchasedBtn")) : paidLabel(t("buyBtn", {price:priceText()}));
   buy.disabled = isPaid();
@@ -3337,6 +3849,8 @@ function renderSetList(){
     use.className = "mini-btn" + (isCurrent ? " primary" : "");
     use.textContent = isCurrent ? t("inUse") : t("useSet");
     use.addEventListener("click", () => {
+      if (set.id !== currentSet().id) pushUndo();
+      stopShuffle();
       S.currentSetId = set.id; S.index = 0; resetHandCount(); save();
       offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
       toast(t("switchedSet", {name:set.name}));
@@ -3390,64 +3904,121 @@ $("newSetBtn").addEventListener("click", () => {
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
   toast(t("createdSet"));
 });
+let setEditorTab = "order";   // "order" | "add"
+let setEditorQuery = "";
+let setEditorFilter = "all";  // all|flop|stud|draw|custom
+function orderStripHTML(set){
+  const items = setVisibleItems(set);
+  return '<div class="order-strip">' + (items.length
+    ? items.map((c,i) => '<span class="order-chip"><b>' + (i+1) + '</b>' + esc(displayCard(c).abbr) + '</span>').join('<span class="order-sep">›</span>')
+    : '<span class="sub">' + esc(t("noGamesYet")) + '</span>') + '</div>';
+}
 function renderSetEditor(){
   setNameDirty = false;
   const box = $("setEditor");
   if (!isPaid()) { renderSetEditorPreview(box); return; }
-  const set = S.sets.find(s => s.id === editingSetId);
-  /* A set hidden by the current entitlement (e.g. paid-made custom set
-     while free) must not stay open in the editor after switching. */
+  const set = S.sets.find(x => x.id === editingSetId);
   if (!set || set.preset || !setVisible(set)) { box.innerHTML = ""; return; }
+  const count = setVisibleItems(set).length;
   box.innerHTML = "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
     '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
     '<input type="text" id="setNameInput" maxlength="32" value="' + esc(set.name) + '">' +
-    "<h3>" + esc(t("gameOrder")) + "</h3>" +
-    '<div id="setItems"></div>' +
-    "<h3>" + esc(t("addGameHeading")) + "</h3>" +
-    '<div style="display:flex;gap:8px"><select id="addCardSelect" style="flex:1"></select>' +
-    '<button class="mini-btn primary" id="addCardBtn">' + esc(t("add")) + '</button></div>';
+    orderStripHTML(set) +
+    '<div class="editor-tabs">' +
+    '<button type="button" data-settab="order" class="' + (setEditorTab==="order"?"sel":"") + '">' +
+      esc(t("tabOrder")) + " (" + count + ")</button>" +
+    '<button type="button" data-settab="add" class="' + (setEditorTab==="add"?"sel":"") + '">' +
+      esc(t("tabAdd")) + "</button></div>" +
+    '<div id="setTabBody"></div>';
   $("setNameInput").addEventListener("input", e => {
     setNameDirty = e.target.value.trim() !== set.name;
   });
   $("setNameInput").addEventListener("change", () => saveSetName());
-  const sel = $("addCardSelect");
-  S.cards.filter(cardVisible).forEach(c => {
-    const dc = displayCard(c);
-    const o = document.createElement("option");
-    o.value = c.id; o.textContent = dc.abbr + " — " + dc.name;
-    sel.appendChild(o);
-  });
-  $("addCardBtn").addEventListener("click", () => {
-    if (!sel.value) return;
-    if (set.items.length >= MAX_SET_ITEMS) { toast(t("setItemsLimitReached", {n:MAX_SET_ITEMS})); return; }
-    set.items.push(sel.value); save(); renderAll(); renderSetList(); renderSetEditor();
-    const added = cardById(sel.value);
-    toast(t("addedGame", {abbr: added ? displayCard(added).abbr : ""}));
-  });
-  renderSetItems(set);
+  box.querySelectorAll("[data-settab]").forEach(b =>
+    b.addEventListener("click", () => { setEditorTab = b.getAttribute("data-settab"); renderSetEditor(); }));
+  if (setEditorTab === "order") {
+    $("setTabBody").innerHTML = '<div id="setItems"></div>';
+    renderSetItems(set);
+  } else {
+    renderSetAddTab(set);
+  }
 }
-
-/* Free view: the set editor stays visible as a locked preview
-   (sample contents from the current set), never a blank area. */
+function renderSetAddTab(set){
+  const body = $("setTabBody");
+  const counts = {};
+  set.items.forEach(id => { counts[id] = (counts[id]||0) + 1; });
+  const q = setEditorQuery.trim().toLowerCase();
+  const rows = S.cards.filter(cardVisible).filter(raw => {
+    const dc = displayCard(raw);
+    if (setEditorFilter === "custom") {
+      if (!raw.customized && DEFAULT_IDS.has(raw.id)) return false;
+    } else if (setEditorFilter !== "all") {
+      if (cardStyles(raw).indexOf(setEditorFilter) < 0) return false;
+    }
+    if (q && dc.abbr.toLowerCase().indexOf(q) < 0 && dc.name.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  const filters = [["all",t("filterAll")],["flop","Flop"],["stud","Stud"],["draw","Draw"],["custom",t("filterCustom")]];
+  body.innerHTML =
+    '<input type="search" id="setAddSearch" placeholder="' + esc(t("searchPlaceholder")) +
+      '" value="' + esc(setEditorQuery) + '" autocomplete="off">' +
+    '<div class="filter-row">' + filters.map(([k,label]) =>
+      '<button type="button" class="filter-chip' + (setEditorFilter===k?" sel":"") +
+      '" data-setfilter="' + k + '">' + esc(label) + "</button>").join("") + "</div>" +
+    '<div id="setAddList">' + (rows.length ? rows.map(raw => {
+      const dc = displayCard(raw);
+      const styles = cardStyles(raw).map(x => GAME_STYLES[x]).join(" / ");
+      return '<div class="row"><div class="grow"><div class="title">' + esc(dc.abbr) +
+        (counts[raw.id] ? ' <span class="added-badge">' + esc(t("addedBadge",{n:counts[raw.id]})) + "</span>" : "") +
+        '</div><div class="desc">' + esc(dc.name) + (styles ? " · " + esc(styles) : "") + "</div></div>" +
+        '<button type="button" class="row-info" data-info="' + esc(raw.id) + '" aria-label="i">i</button>' +
+        '<button type="button" class="add-btn" data-add="' + esc(raw.id) + '" aria-label="' + esc(t("add")) + '">＋</button></div>';
+    }).join("") : '<div class="sub">' + esc(t("noMatch")) + "</div>") + "</div>";
+  const search = $("setAddSearch");
+  search.addEventListener("input", () => {
+    setEditorQuery = search.value;
+    const pos = search.selectionStart;
+    renderSetAddTab(set);
+    const again = $("setAddSearch");
+    again.focus();
+    try { again.setSelectionRange(pos, pos); } catch(e){}
+  });
+  body.querySelectorAll("[data-setfilter]").forEach(b =>
+    b.addEventListener("click", () => { setEditorFilter = b.getAttribute("data-setfilter"); renderSetAddTab(set); }));
+  body.querySelectorAll("[data-info]").forEach(b =>
+    b.addEventListener("click", () => openGameInfo(b.getAttribute("data-info"))));
+  body.querySelectorAll("[data-add]").forEach(b =>
+    b.addEventListener("click", () => {
+      if (set.items.length >= MAX_SET_ITEMS) { toast(t("setItemsLimitReached", {n:MAX_SET_ITEMS})); return; }
+      stopShuffle();
+      set.items.push(b.getAttribute("data-add"));
+      save(); renderAll(); renderSetList();
+      const strip = document.querySelector("#setEditor .order-strip");
+      if (strip) strip.outerHTML = orderStripHTML(set);
+      const tabBtn = document.querySelector('[data-settab="order"]');
+      if (tabBtn) tabBtn.textContent = t("tabOrder") + " (" + setVisibleItems(set).length + ")";
+      renderSetAddTab(set);
+      const added = cardById(b.getAttribute("data-add"));
+      toast(t("addedGame", {abbr: added ? displayCard(added).abbr : ""}));
+    }));
+}
 function renderSetEditorPreview(box){
-  const items = setVisibleItems(currentSet()).slice(0, 3);
+  const set = currentSet();
+  const items = setVisibleItems(set).slice(0, 3);
   box.innerHTML = '<div class="locked-preview-wrap"><div class="locked-preview-inner">' +
     "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
     '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
     '<input type="text" maxlength="32" disabled value="' + esc(t("mySet")) + '">' +
-    "<h3>" + esc(t("gameOrder")) + "</h3>" +
-    items.map(c => { const dc = displayCard(c);
+    orderStripHTML(set) +
+    '<div class="editor-tabs"><button type="button" class="sel" disabled>' + esc(t("tabOrder")) +
+    " (" + setVisibleItems(set).length + ')</button><button type="button" disabled>' + esc(t("tabAdd")) + "</button></div>" +
+    items.map((c,i) => { const dc = displayCard(c);
       return '<div class="row"><span class="handle">' + ICON_GRIP + '</span><div class="grow"><div class="title">' +
-        esc(dc.abbr) + '</div><div class="desc">' + esc(dc.name) + '</div></div>' +
+        (i+1) + ". " + esc(dc.abbr) + '</div><div class="desc">' + esc(dc.name) + '</div></div>' +
         '<button class="mini-btn" disabled aria-label="' + esc(t("moveUp")) + '">' + ICON_UP + '</button>' +
         '<button class="mini-btn" disabled aria-label="' + esc(t("moveDown")) + '">' + ICON_DOWN + '</button>' +
         '<button class="mini-btn danger" disabled>' + esc(t("remove")) + '</button></div>';
     }).join("") +
-    "<h3>" + esc(t("addGameHeading")) + "</h3>" +
-    '<div style="display:flex;gap:8px"><select style="flex:1" disabled>' +
-    S.cards.filter(cardVisible).slice(0, 6).map(c => { const dc = displayCard(c);
-      return '<option>' + esc(dc.abbr + " — " + dc.name) + '</option>'; }).join("") +
-    '</select><button class="mini-btn primary" disabled>' + esc(t("add")) + '</button></div>' +
     '</div>' + lockChipHTML() + '</div>';
   bindLockOverlays(box);
 }
@@ -3463,8 +4034,12 @@ function renderSetItems(set){
     const row = document.createElement("div");
     row.className = "row"; row.dataset.idx = i;
     row.innerHTML = '<span class="handle" title="' + esc(t("dragReorder")) + '">' + ICON_GRIP + '</span>' +
-      '<div class="grow"><div class="title">' + esc(card ? card.abbr : "?") + '</div>' +
+      '<div class="grow"><div class="title">' + (vi+1) + ". " + esc(card ? card.abbr : "?") + '</div>' +
       '<div class="desc">' + esc(card ? card.name : "") + "</div></div>";
+    const info = document.createElement("button");
+    info.className = "row-info"; info.type = "button"; info.textContent = "i";
+    info.setAttribute("aria-label", "i");
+    info.addEventListener("click", () => openGameInfo(set.items[i]));
     const up = document.createElement("button"); up.className = "mini-btn"; up.innerHTML = ICON_UP;
     up.setAttribute("aria-label", t("moveUp"));
     up.addEventListener("click", () => moveItem(set, vi, -1));
@@ -3474,10 +4049,10 @@ function renderSetItems(set){
     const del = document.createElement("button"); del.className = "mini-btn danger"; del.textContent = t("remove");
     del.addEventListener("click", () => {
       const removed = cardById(set.items[i]);
-      set.items.splice(i, 1); save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
+      stopShuffle(); set.items.splice(i, 1); save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
       toast(t("removedGame", {abbr: removed ? removed.abbr : ""}));
     });
-    row.append(up, down, del);
+    row.append(info, up, down, del);
     box.appendChild(row);
     attachRowDrag(row, set, vi);
   });
@@ -3563,8 +4138,7 @@ function renderCardList(){
     row.innerHTML = '<span style="width:18px;height:18px;border-radius:50%;flex:0 0 auto;background:' +
       esc(card.ink) + '"></span><div class="grow"><div class="title">' + esc(card.abbr) +
       '</div><div class="desc">' + esc(card.name) +
-      ([GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]].filter(Boolean).length
-        ? " · " + [GAME_STYLES[card.gameStyle], LIMIT_STYLES[card.limitStyle]].filter(Boolean).join(" · ") : "") +
+      (styleLineText(card) ? " · " + esc(styleLineText(card)) : "") +
       (card.noteShow && card.note ? " · " + esc(card.note) : "") +
       (card.holeCards ? " · " + t("holeCardsCount", {n:card.holeCards}) : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
     const edit = document.createElement("button");
@@ -3574,7 +4148,11 @@ function renderCardList(){
       if (editingCardId !== card.id && !(await guardUnsaved("cardsSheet"))) return;
       editingCardId = card.id; renderCardEditor(); scrollEditorIntoView($("cardEditor"));
     });
-    row.appendChild(edit);
+    const info = document.createElement("button");
+    info.className = "row-info"; info.type = "button"; info.textContent = "i";
+    info.setAttribute("aria-label", "i");
+    info.addEventListener("click", () => openGameInfo(card.id));
+    row.append(info, edit);
     box.appendChild(row);
   });
 }
@@ -3582,7 +4160,7 @@ $("newCardBtn").addEventListener("click", async () => {
   if (!isPaid()) { showPaywall(); return; }
   if (!(await guardUnsaved("cardsSheet"))) return;
   if (S.cards.length >= MAX_CARDS) { toast(t("cardLimitReached", {n:MAX_CARDS})); return; }
-  const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", limitStyle:"fixedlimit", noteShow:false, note:"", ink:INKS[0], holeCards:2, split:false };
+  const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", gameStyles:["flop"], limitStyle:"fixedlimit", noteShow:false, note:"", ink:INKS[0], holeCards:2, split:false };
   S.cards.push(card); save(); editingCardId = card.id;
   renderCardList(); renderCardEditor(); scrollEditorIntoView($("cardEditor"));
 });
@@ -3600,7 +4178,10 @@ function renderCardEditor(){
   box.innerHTML = "<h3>" + esc(t("cardEditorHeading")) + "</h3>" +
     '<div class="form-grid">' +
     '<div><label>' + esc(t("abbrLabel")) + '</label><input type="text" id="ceAbbr" maxlength="16" value="' + esc(card.abbr) + '"></div>' +
-    '<div><label>Game Style</label><select id="ceGameStyle">' + styleOptions(GAME_STYLES, card.gameStyle) + '</select></div>' +
+    '<div><label>Game Style</label><div class="style-chips" id="ceStyles">' +
+    ["flop","draw","stud"].map(k => '<button type="button" class="style-chip' +
+      (cardStyles(card).indexOf(k) >= 0 ? " sel" : "") + '" data-style="' + k + '">' +
+      GAME_STYLES[k] + "</button>").join("") + "</div></div>" +
     '<div style="grid-column:1/-1"><label>' + esc(t("fullNameLabel")) + '</label><input type="text" id="ceName" maxlength="48" value="' + esc(card.name) + '"></div>' +
     '<div><label>Limit Style</label><select id="ceLimitStyle">' + styleOptions(LIMIT_STYLES, card.limitStyle) + '</select></div>' +
     '<div><label>' + esc(t("startingCardsLabel")) + '</label>' +
@@ -3618,6 +4199,15 @@ function renderCardEditor(){
     '<button class="mini-btn danger" id="ceDelete">' + esc(t("deleteCardBtn")) + '</button></div>';
   let ink = card.ink;
   cardEditorInk = ink;
+  window.__ceStyles = cardStyles(card).slice();
+  box.querySelectorAll("[data-style]").forEach(b =>
+    b.addEventListener("click", () => {
+      const k = b.getAttribute("data-style");
+      const i = window.__ceStyles.indexOf(k);
+      if (i >= 0) window.__ceStyles.splice(i, 1); else window.__ceStyles.push(k);
+      b.classList.toggle("sel", i < 0);
+      refreshCardDirty();
+    }));
   const sw = $("ceSwatches");
   INKS.forEach(color => {
     const b = document.createElement("button");
@@ -3666,7 +4256,10 @@ function renderCardEditorPreview(box){
     "<h3>" + esc(t("cardEditorHeading")) + "</h3>" +
     '<div class="form-grid">' +
     '<div><label>' + esc(t("abbrLabel")) + '</label><input type="text" disabled value="' + esc(card.abbr) + '"></div>' +
-    '<div><label>Game Style</label><select disabled>' + styleOptions(GAME_STYLES, card.gameStyle) + '</select></div>' +
+    '<div><label>Game Style</label><div class="style-chips">' +
+    ["flop","draw","stud"].map(k => '<button type="button" class="style-chip' +
+      (cardStyles(card).indexOf(k) >= 0 ? " sel" : "") + '" disabled>' + GAME_STYLES[k] + "</button>").join("") +
+    "</div></div>" +
     '<div style="grid-column:1/-1"><label>' + esc(t("fullNameLabel")) + '</label><input type="text" disabled value="' + esc(card.name) + '"></div>' +
     '<div><label>Limit Style</label><select disabled>' + styleOptions(LIMIT_STYLES, card.limitStyle) + '</select></div>' +
     '<div><label>' + esc(t("startingCardsLabel")) + '</label>' +
@@ -3685,8 +4278,12 @@ function renderCardEditorPreview(box){
 /* ===== Settings ===== */
 function renderSettings(){
   renderPaywall();
-  document.querySelectorAll("[data-paid]").forEach(b =>
-    b.classList.toggle("sel", (b.getAttribute("data-paid") === "paid") === isPaid()));
+  document.querySelectorAll("[data-tier]").forEach(b =>
+    b.classList.toggle("sel", b.getAttribute("data-tier") === tier()));
+  document.querySelectorAll("[data-textsize]").forEach(b =>
+    b.classList.toggle("sel", parseFloat(b.getAttribute("data-textsize")) === S.textScale));
+  document.querySelectorAll("[data-handed]").forEach(b =>
+    b.classList.toggle("sel", (b.getAttribute("data-handed") === "left") === !!S.leftHanded));
   [["logoSection","logoLockBanner"],["ioSection","ioLockBanner"]].forEach(([sec, ban]) => {
     $(sec).classList.toggle("locked", !isPaid());
     const b = $(ban);
@@ -3735,12 +4332,13 @@ document.querySelectorAll("[data-lang]").forEach(b =>
     S.language = b.getAttribute("data-lang"); save();
     applyLanguage(); renderAll(); renderSetList(); renderSetEditor(); renderCardList(); renderCardEditor(); renderSettings();
   }));
-document.querySelectorAll("[data-paid]").forEach(b =>
+document.querySelectorAll("[data-tier]").forEach(b =>
   b.addEventListener("click", () => {
-    const paid = b.getAttribute("data-paid") === "paid";
-    if (paid === isPaid()) return;
+    const next = b.getAttribute("data-tier");
+    if (next === tier()) return;
     const prevGame = currentGameKey();
-    S.paid = paid;
+    S.tier = next; S.paid = next !== "free";
+    if (!isPro()) stopShuffle();
     editingCardId = null;
     editingSetId = null;
     clampIndex();
@@ -3749,8 +4347,23 @@ document.querySelectorAll("[data-paid]").forEach(b =>
     offset = 0;
     applyLanguage(); renderAll(); renderSetList(); renderSetEditor();
     renderCardList(); renderCardEditor(); renderSettings(); ensurePeekPainted();
-    toast(t(paid ? "protoPaidOn" : "protoFreeOn"));
+    toast(t(next === "pro" ? "protoProOn" : next === "creator" ? "protoCreatorOn" : "protoFreeOn"));
   }));
+function applyPrefs(){
+  document.documentElement.style.setProperty("--textScale", S.textScale || 1);
+  document.body.classList.toggle("lefty", !!S.leftHanded);
+}
+document.querySelectorAll("[data-textsize]").forEach(b =>
+  b.addEventListener("click", () => {
+    S.textScale = parseFloat(b.getAttribute("data-textsize")) || 1;
+    save(); applyPrefs(); renderAll(); renderSettings();
+  }));
+document.querySelectorAll("[data-handed]").forEach(b =>
+  b.addEventListener("click", () => {
+    S.leftHanded = b.getAttribute("data-handed") === "left";
+    save(); applyPrefs(); renderSettings();
+  }));
+$("splitGuideBtn").addEventListener("click", openSplitGuide);
 
 /* ===== Settings backup / restore (file transfer between devices) =====
    Format: a JSON file {app, version, exportedAt, state}, named
@@ -3798,7 +4411,7 @@ function backupFileName(now){
 }
 function createBackupFile(){
   const state = JSON.parse(JSON.stringify(S));
-  delete state.paid; // entitlement never travels with a backup
+  delete state.paid; delete state.tier; // entitlement never travels with a backup
   delete state.handCount; // progress is not settings; import starts at hand 1
   delete state.voiceOn; // voice is session-only; every launch starts OFF
   const json = JSON.stringify({
@@ -3886,7 +4499,7 @@ function parseBackupJson(text){
     throw new Error(t("errNewer"));
   const stateRaw = JSON.parse(JSON.stringify(obj.state));
   validateBackupLogo(stateRaw);
-  delete stateRaw.paid; // importing must not unlock paid features
+  delete stateRaw.paid; delete stateRaw.tier; // importing must not unlock paid features
   /* normalizeState drops unknown fields and applies the
      300 cards / 30 sets / 100 items caps. */
   const state = normalizeState(stateRaw);
@@ -3942,7 +4555,7 @@ $("backupOverwriteBtn").addEventListener("click", () => {
   if (!isPaid()) { showPaywall(); return; }
   if (!pendingBackup) return;
   const state = pendingBackup.state;
-  state.paid = S.paid; // importing must not unlock paid features
+  state.tier = tier(); state.paid = isPaid(); // importing must not unlock paid features
   clearPendingBackup();
   hideBackupError();
   S = state;
@@ -4189,7 +4802,7 @@ function setDisplayLock(on){
   unlockArmedUntil = 0;
   document.body.classList.toggle("display-locked", on);
   if (on) {
-    ["setsSheet", "cardsSheet", "settingsSheet", "logoSheet"].forEach(closeSheet);
+    ["setsSheet", "cardsSheet", "settingsSheet", "logoSheet", "infoSheet", "demoSheet"].forEach(closeSheet);
     /* A drag in progress (second finger tapped the pin) must not
        switch games on release. */
     if (drag) { drag = null; springTo(0, 0); }
@@ -4204,7 +4817,7 @@ function setDisplayLock(on){
   if (on) $("counter").setAttribute("aria-disabled", "true");
   else $("counter").removeAttribute("aria-disabled");
   $("counterMinus").disabled = on;
-  renderLockBtn();
+  renderLockBtn(); renderUndoBtn();
   toast(t(on ? "displayLocked" : "displayUnlocked"));
 }
 $("lockBtn").addEventListener("click", () => {
@@ -4361,6 +4974,7 @@ $("guideShowBtn").addEventListener("click", () => {
   closeSheet("settingsSheet"); showGuide("settingsSheet");
 });
 clampIndex();
+applyPrefs();
 applyLanguage();
 applyTheme();
 applyDisplayMode();
