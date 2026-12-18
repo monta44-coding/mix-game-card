@@ -1106,11 +1106,6 @@ body.display-locked #counterMinus{cursor:default;
 body.display-locked #counterMinus:active{transform:none}
 
   /* ===== v47 Phase A ===== */
-  :root{--textScale:1}
-  #counter .num{font-size:calc(34px*var(--textScale))}
-  body.large-ui #counter .num{font-size:calc(38px*var(--ui)*var(--textScale))}
-  #gameMeta .next{font-size:calc(15.5px*var(--textScale))}
-  body.large-ui #gameMeta .next{font-size:calc(17px*var(--ui)*var(--textScale))}
   #undoBtn,#shuffleBtn{min-width:44px;padding:6px 9px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
   #undoBtn svg,#shuffleBtn svg{width:19px;height:19px;display:block}
   #undoBtn.is-disabled{opacity:.38}
@@ -1182,6 +1177,118 @@ body.display-locked #counterMinus:active{transform:none}
   .demo-abbr{font-family:"MGC Display",serif;font-weight:900;font-size:52px;letter-spacing:.05em;line-height:1.1;min-height:58px}
   .demo-name{font-style:italic;opacity:.75;min-height:22px}
   .demo-note{font-size:13.5px;opacity:.8;text-align:center;margin-top:10px;line-height:1.55}
+
+  /* ===== v48 fixes ===== */
+  /* 1: explanation button sits in the bottom-left frame corner,
+     clear of the abbreviation row on every card (STUD8 included);
+     the note row is gone, so nothing else lives there. */
+  .plate .infobtn{left:20px;top:auto;bottom:18px}
+  /* 5: set name is a label, not a button */
+  #setNameLabel{max-width:24%;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;font-family:"MGC Display","Hiragino Mincho ProN",serif;font-weight:700;
+    font-size:15px;letter-spacing:.10em;color:#e8c877;padding:6px 2px;pointer-events:none}
+  body[data-theme="classic"] #setNameLabel{color:#f3ead8}
+  body.display-locked #setNameLabel{display:none !important}
+  /* 6/7/10/13/14: editor chips, tabs, search in the sheet material */
+  .sheet input[type=search],.sheet textarea{font-family:inherit;font-size:16px;padding:8px 10px;
+    border:1px solid rgba(201,162,79,.45);border-radius:5px;background:#0b100e;color:#f2ead8;width:100%}
+  body[data-theme="classic"] .sheet input[type=search],
+  body[data-theme="classic"] .sheet textarea{background:#fffdf6;border-color:rgba(120,90,40,.55);color:#3c2f16;border-radius:8px}
+  .sheet textarea{resize:vertical;min-height:44px;line-height:1.45}
+  .editor-field{margin-top:12px}
+  .editor-field>label{font-size:13px;letter-spacing:.08em;display:block;margin-bottom:5px;opacity:.85}
+  .style-chips{display:flex;gap:7px;flex-wrap:nowrap;margin-top:0}
+  .style-chip{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;border-radius:999px;
+    border:1px solid rgba(201,162,79,.5);background:rgba(255,255,255,.05);color:inherit;
+    font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .limit-chips{flex-wrap:wrap}
+  .limit-chips .style-chip{flex:1 1 30%}
+  body[data-theme="classic"] .style-chip{background:linear-gradient(180deg,#fffaf0,#f0e2c2);
+    border-color:rgba(120,90,40,.6);color:#4a3a1c}
+  .style-chip.sel{background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);color:#3d2c0d;
+    border-color:#7d5f22;box-shadow:inset 0 1px 0 rgba(255,246,214,.9),0 2px 6px rgba(0,0,0,.3)}
+  .swatches{gap:10px}
+  .swatch{flex:0 0 auto;width:42px;height:42px;aspect-ratio:1;border-radius:50%;
+    border:2px solid rgba(201,162,79,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.35)}
+  .swatch.sel{border-color:#e8c877;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 0 4px #c9a24f}
+  .custom-color{display:inline-flex;align-items:center;gap:7px;font-size:13px;opacity:.9;cursor:pointer}
+  .custom-color input[type=color]{width:42px;height:42px;flex:0 0 auto;border:2px solid rgba(201,162,79,.55);
+    border-radius:50%;background:none;padding:0;cursor:pointer}
+  .custom-color input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+  .custom-color input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}
+  .editor-tabs{display:flex;gap:0;margin:10px 0 6px;border:1px solid rgba(201,162,79,.55);
+    border-radius:999px;padding:3px;background:rgba(0,0,0,.22)}
+  body[data-theme="classic"] .editor-tabs{background:rgba(120,90,40,.12);border-color:rgba(120,90,40,.55)}
+  .editor-tabs button{flex:1;min-height:44px;border:none;border-radius:999px;background:transparent;
+    color:inherit;font-size:15px;font-weight:700;letter-spacing:.04em;opacity:.65;cursor:pointer}
+  .editor-tabs button.sel{background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);color:#3d2c0d;
+    opacity:1;box-shadow:inset 0 1px 0 rgba(255,246,214,.9),0 2px 6px rgba(0,0,0,.3)}
+  .editor-mode-note{font-size:13px;opacity:.8;margin:0 2px 10px;line-height:1.45}
+  .filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 12px}
+  .filter-chip{min-height:40px;padding:5px 14px;border-radius:999px;border:1px solid rgba(201,162,79,.5);
+    background:rgba(255,255,255,.05);color:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  body[data-theme="classic"] .filter-chip{background:linear-gradient(180deg,#fffaf0,#f0e2c2);
+    border-color:rgba(120,90,40,.6);color:#4a3a1c}
+  .filter-chip.sel{background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);color:#3d2c0d;border-color:#7d5f22}
+  .order-strip{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 2px 10px;scrollbar-width:thin}
+  .order-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
+    border:1px solid rgba(201,162,79,.5);background:rgba(255,255,255,.05);color:inherit;
+    font-family:"MGC Display",serif;font-weight:700;font-size:13.5px;letter-spacing:.04em;white-space:nowrap}
+  body[data-theme="classic"] .order-chip{background:linear-gradient(180deg,#fffaf0,#f0e2c2);
+    border-color:rgba(120,90,40,.55);color:#4a3a1c}
+  .order-chip b{opacity:.55;font-size:11px}
+  .order-sep{opacity:.45;flex:0 0 auto}
+  .added-badge{flex:0 0 auto;font-size:13px;font-weight:800;letter-spacing:.04em;color:#3d2c0d;
+    border:1px solid #7d5f22;border-radius:999px;padding:3px 11px;white-space:nowrap;
+    background:linear-gradient(180deg,#e9cf8f,#c9a24f);box-shadow:inset 0 1px 0 rgba(255,246,214,.9)}
+  .add-btn{min-width:48px;min-height:44px;font-size:20px;font-weight:900;border-radius:8px;
+    border:1px solid rgba(201,162,79,.55);background:rgba(255,255,255,.05);color:inherit;cursor:pointer;flex:0 0 auto}
+  body[data-theme="classic"] .add-btn{background:linear-gradient(180deg,#fffaf0,#f0e2c2);
+    border-color:rgba(120,90,40,.6);color:#4a3a1c}
+  .add-btn:disabled{opacity:.45;cursor:default}
+  .row-info{min-width:44px;min-height:44px;border-radius:50%;border:1.5px double rgba(201,162,79,.7);
+    background:transparent;color:inherit;font-family:"MGC Serif",serif;font-style:italic;font-weight:700;
+    font-size:18px;cursor:pointer;flex:0 0 auto}
+  /* 11/12: inline editors sit in the list, framed as part of it */
+  .inline-editor{border:1px solid rgba(201,162,79,.6);border-radius:10px;padding:4px 14px 14px;
+    margin:0 0 10px;background:rgba(201,162,79,.07);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.25)}
+  body[data-theme="classic"] .inline-editor{background:rgba(217,185,106,.16);border-color:rgba(120,90,40,.55)}
+  /* 15: play ON/OFF switch */
+  .row.is-off{opacity:.48}
+  .play-switch{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    font-size:12px;font-weight:800;letter-spacing:.08em;min-height:44px;padding:0 2px}
+  .play-switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .play-switch .track{width:50px;height:28px;border-radius:999px;flex:0 0 auto;position:relative;
+    border:1px solid rgba(201,162,79,.6);background:rgba(0,0,0,.35);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.5);transition:background .18s ease}
+  .play-switch .track::after{content:"";position:absolute;left:3px;top:50%;width:22px;height:22px;
+    border-radius:50%;transform:translateY(-50%);
+    background:radial-gradient(circle at 36% 28%,#f3e0a4,#c9a24f 60%,#8a6524);
+    box-shadow:0 2px 5px rgba(0,0,0,.45);transition:left .18s ease}
+  .play-switch input:checked + .track{background:linear-gradient(180deg,#1d6a4c,#124c36)}
+  .play-switch input:checked + .track::after{left:23px}
+  .play-switch input:focus-visible + .track{outline:2px solid rgba(232,200,119,.95);outline-offset:2px}
+
+  /* v48: explanation free text with card glyphs */
+  .mini-card{display:inline-block;width:17px;height:24px;border-radius:3px;vertical-align:-6px;
+    margin:0 1.5px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .mini-card.down{background:repeating-linear-gradient(45deg,rgba(201,162,79,.35) 0 2px,transparent 2px 5px),
+    linear-gradient(160deg,#1d4a38,#0e2c20);border:1px solid #c9a24f}
+  .mini-card.up{background:linear-gradient(165deg,#fffdf6,#efe6d2);border:1px solid rgba(120,90,40,.65)}
+  .mini-card.joker{background:linear-gradient(165deg,#fffdf6,#f3e7c8);border:1px solid #a37c2e}
+  .mini-card.joker::after{content:"J";position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;font-family:"MGC Display",serif;font-weight:900;font-size:14px;color:#a37c2e;
+    text-shadow:0 1px 0 rgba(255,255,255,.8)}
+  .info-text{font-size:15.5px;line-height:1.75;white-space:normal;word-break:break-word}
+  .info-text .mini-card{width:20px;height:28px;vertical-align:-8px}
+  .glyph-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .glyph-btn{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid rgba(201,162,79,.55);
+    background:rgba(255,255,255,.05);color:inherit;font-size:14px;font-weight:700;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px}
+  body[data-theme="classic"] .glyph-btn{background:linear-gradient(180deg,#fffaf0,#f0e2c2);
+    border-color:rgba(120,90,40,.6);color:#4a3a1c}
+  .glyph-btn:active{transform:translateY(1px)}
 </style>
 </head>
 <body>
@@ -1189,9 +1296,9 @@ body.display-locked #counterMinus:active{transform:none}
   <div id="carousel"><div id="track"></div></div>
   <div id="topbar">
     <span id="logoCrest"><img alt=""></span>
-    <button class="tb-btn" id="setNameBtn" title="セット切替" data-i18n-title="setSwitch">HORSE</button>
+    <span id="setNameLabel" aria-label="現在のセット">HORSE</span>
     <button class="tb-btn" id="setsBtn" data-i18n="setsEdit">セット編集</button>
-    <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード</button>
+    <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード編集</button>
     <button class="tb-btn is-disabled" id="undoBtn" type="button" aria-label="元に戻す" title="元に戻す" data-i18n-aria="undoLabel" data-i18n-title="undoLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
     <button class="tb-btn" id="shuffleBtn" type="button" aria-pressed="false" aria-label="シャッフル" title="シャッフル" data-i18n-aria="shuffleLabel" data-i18n-title="shuffleLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4"/><path d="M3 17h4l2.5-2.5"/><path d="M13.5 9.5 17 6h4"/><path d="m18 3.5 3 2.5-3 2.5"/><path d="m18 14.5 3 2.5-3 2.5"/></svg></button>
     <div class="spacer"></div>
@@ -1285,20 +1392,10 @@ body.display-locked #counterMinus:active{transform:none}
       <button class="mini-btn" data-theme-choice="classic" data-i18n="themeClassic">クラシック・プレート</button>
       <button class="mini-btn" data-theme-choice="felt" data-i18n="themeFelt">フェルト＆カジノ</button>
     </div>
-    <h3 data-i18n="textSizeHeading">文字サイズ</h3>
-    <div class="actions" style="margin-top:0">
-      <button class="mini-btn" data-textsize="1" data-i18n="textSizeStd">標準</button>
-      <button class="mini-btn" data-textsize="1.16" data-i18n="textSizeLarge">大</button>
-      <button class="mini-btn" data-textsize="1.32" data-i18n="textSizeXl">特大</button>
-    </div>
     <h3 data-i18n="handednessHeading">カウンター位置</h3>
     <div class="actions" style="margin-top:0">
       <button class="mini-btn" data-handed="right" data-i18n="handedRight">右手（標準）</button>
       <button class="mini-btn" data-handed="left" data-i18n="handedLeft">左手</button>
-    </div>
-    <h3 data-i18n="splitGuideHeading">ショーダウン分配ガイド</h3>
-    <div class="actions" style="margin-top:0">
-      <button class="mini-btn" id="splitGuideBtn" type="button" data-i18n="splitGuideShow">分配ガイドを見る</button>
     </div>
     <h3 data-i18n="voiceHeading">音声アナウンス</h3>
     <div class="actions" style="margin-top:0">
@@ -1430,7 +1527,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 47;
+const APP_VERSION = 48;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1490,7 +1587,7 @@ const GAME_STYLES = { flop:"Flop Game", draw:"Draw Game", stud:"Stud Game" };
 const LIMIT_STYLES = { nolimit:"No Limit", potlimit:"Pot Limit", halfpotlimit:"Half Pot Limit", fixedlimit:"Fixed Limit" };
 function C(id,abbr,name,gameStyle,limitStyle,ink,holeCards,split){
   const styles = Array.isArray(gameStyle) ? gameStyle.slice() : (gameStyle ? [gameStyle] : []);
-  return {id,abbr,name,gameStyle:styles[0]||"",gameStyles:styles,limitStyle,noteShow:false,note:"",ink,holeCards:holeCards||0,split:!!split};
+  return {id,abbr,name,gameStyle:styles[0]||"",gameStyles:styles,limitStyle,ink,holeCards:holeCards||0,split:!!split};
 }
 function cardStyles(card){
   if (card && Array.isArray(card.gameStyles) && card.gameStyles.length)
@@ -1572,6 +1669,12 @@ function displayCard(card){
 }
 function effectiveLogo(){ return isPaid() ? S.logo : null; }
 function setVisibleItems(set){
+  const off = set.off || [];
+  return set.items.filter(id => off.indexOf(id) < 0)
+    .map(id => cardById(id)).filter(c => c && cardVisible(c));
+}
+/* Editor view: every item incl. OFF ones (paid cards hidden while free). */
+function setEditorItems(set){
   return set.items.map(id => cardById(id)).filter(c => c && cardVisible(c));
 }
 function setVisible(set){
@@ -1643,7 +1746,7 @@ function defaultState(){
     currentSetId: "set-horse",
     index: 0, handCount: 1,
     targetHands: 0, language: detectLanguage(),
-    paid: true, tier: "creator", leftHanded: false, textScale: 1,
+    paid: true, tier: "creator", leftHanded: false,
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
     voiceOn: false, voiceGender: "female", guideSeen: false,
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
@@ -1667,7 +1770,7 @@ function normalizeState(s){
     return null;
   const state = Object.assign(defaultState(), keepOnly(Object.assign({}, s),
     ["cards","sets","currentSetId","index","handCount","targetHands",
-     "language","paid","tier","leftHanded","textScale","displayMode","autoDimMin","wakeOn",
+     "language","paid","tier","leftHanded","displayMode","autoDimMin","wakeOn",
      "theme","voiceOn","voiceGender","logo","guideSeen"]));
   state.cards = state.cards.filter(c => c && typeof c === "object" && typeof c.id === "string" && c.id);
   const seenCardIds = new Set();
@@ -1724,16 +1827,20 @@ function normalizeState(s){
     state.tier = s.paid === false ? "free" : "creator";
   state.paid = state.tier !== "free";
   if (typeof state.leftHanded !== "boolean") state.leftHanded = false;
-  if ([1,1.16,1.32].indexOf(state.textScale) < 0) state.textScale = 1;
   /* Saved/imported data from before the guide existed counts as
      already-seen, so existing users are not greeted by it. Only a
      genuinely fresh state (defaultState, never normalised) shows it. */
   if (typeof s.guideSeen !== "boolean") state.guideSeen = true;
   state.sets.forEach(set => {
-    keepOnly(set, ["id","name","preset","items","createdPaid"]);
+    keepOnly(set, ["id","name","preset","items","createdPaid","off"]);
     if (typeof set.name !== "string" || !set.name)
       set.name = {ja:"セット",en:"Set",es:"Conjunto",pt:"Conjunto",ko:"세트",zh:"组合"}[state.language] || "セット";
     set.items = set.items.filter(id => typeof id === "string").slice(0, MAX_SET_ITEMS);
+    /* Play ON/OFF (v48): off lists card ids excluded from play.
+       Old data has no off field = everything ON. */
+    set.off = Array.isArray(set.off)
+      ? [...new Set(set.off.filter(id => typeof id === "string" && set.items.indexOf(id) >= 0))]
+      : [];
     set.name = set.name.slice(0, 32);
     /* Creation-time entitlement for custom sets. Presets follow the
        fixed free/paid split and carry no such record; a custom set
@@ -1773,8 +1880,8 @@ function normalizeState(s){
   /* Backfill fields added after a card was saved (holeCards / split):
      known games take their correct defaults, custom cards start blank. */
   state.cards.forEach(card => {
-    keepOnly(card, ["id","abbr","name","gameStyle","gameStyles","limitStyle","noteShow",
-      "note","ink","holeCards","split","customized","structure"]);
+    keepOnly(card, ["id","abbr","name","gameStyle","gameStyles","limitStyle",
+      "ink","holeCards","split","customized","structure","info","infoText"]);
     const dc = DEFAULT_CARDS.find(d => d.id === card.id);
     ["abbr","name","ink"].forEach(k => {
       if (typeof card[k] !== "string") card[k] = dc ? dc[k] : "";
@@ -1816,13 +1923,7 @@ function normalizeState(s){
         : /LIMIT/.test(up) ? "fixedlimit"
         : dc ? dc.limitStyle : "";
     }
-    if (typeof card.note !== "string") card.note = "";
-    card.note = card.note.slice(0, 60);
-    if (typeof card.noteShow !== "boolean") card.noteShow = !!card.note;
-    if (oldStruct && !/^(NO LIMIT|POT LIMIT|HALF POT LIMIT|FIXED LIMIT|LIMIT)$/i.test(oldStruct) && !card.note) {
-      card.note = oldStruct; card.noteShow = true;
-    }
-    delete card.structure;
+    delete card.structure; /* v48: note field removed; old notes are dropped */
     if (typeof card.holeCards !== "number" || !isFinite(card.holeCards))
       card.holeCards = dc ? dc.holeCards : 0;
     card.holeCards = Math.max(0, Math.min(10, Math.round(card.holeCards)));
@@ -1830,6 +1931,15 @@ function normalizeState(s){
     if (dc && (card.id === "razz" || card.id === "stud" || card.id === "stud8") && card.holeCards === 7)
       card.holeCards = 2;
     if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
+    if (typeof card.infoText !== "string") {
+      /* migrate the short-lived structured fields to free text */
+      if (card.info && typeof card.info === "object")
+        card.infoText = [card.info.objective, card.info.flow, card.info.mistake]
+          .filter(x => typeof x === "string" && x.trim()).join("\n");
+      else delete card.infoText;
+    }
+    if (typeof card.infoText === "string") card.infoText = card.infoText.slice(0, 2000);
+    delete card.info;
     /* Renamed defaults (FLO8 / STUD8, "8 or Better" full names;
        NLH, spaceless 2-7TD / NL2-7SD / A-5TD, "Deuce to Seven"
        full names): cards still carrying the old default
@@ -1873,7 +1983,7 @@ function normalizeState(s){
         card.customized = ["abbr","name","limitStyle","ink","holeCards","split"]
           .some(k => card[k] !== dc[k]) ||
           JSON.stringify(card.gameStyles) !== JSON.stringify(dc.gameStyles) ||
-          !!(card.noteShow && card.note);
+          typeof card.infoText === "string";
       else
         delete card.customized;
     }
@@ -2024,13 +2134,14 @@ document.addEventListener("keydown", e => {
    being edited) with unsaved changes asks save / discard / cancel
    instead of silently dropping the edits. */
 let cardEditorDirty = false, cardEditorInitial = "", cardEditorInk = null;
+let ceLimit = "", ceInfoInitial = null;
 let setNameDirty = false;
 function cardEditorValues(){
   if (!$("ceAbbr")) return null;
   return { abbr:$("ceAbbr").value, name:$("ceName").value,
-    gameStyles:(window.__ceStyles||[]).slice().sort().join(","), limitStyle:$("ceLimitStyle").value,
-    hole:$("ceHole").value, split:$("ceSplit").checked,
-    noteShow:$("ceNoteShow").checked, note:$("ceNote").value, ink:cardEditorInk };
+    gameStyles:(window.__ceStyles||[]).slice().sort().join(","), limitStyle:ceLimit,
+    split:$("ceSplit").checked, ink:cardEditorInk,
+    infoText:$("ceInfoText").value };
 }
 function refreshCardDirty(){
   const v = cardEditorValues();
@@ -2043,11 +2154,15 @@ function saveCardEditor(){
   card.name = $("ceName").value.trim() || card.name;
   card.gameStyles = (window.__ceStyles||[]).slice();
   card.gameStyle = card.gameStyles[0] || "";
-  card.limitStyle = $("ceLimitStyle").value;
-  card.noteShow = $("ceNoteShow").checked;
-  card.note = $("ceNote").value.trim();
-  card.holeCards = Math.max(0, Math.min(10, parseInt($("ceHole").value, 10) || 0));
+  card.limitStyle = ceLimit;
   card.split = $("ceSplit").checked;
+  /* Free-text explanation: stored only when changed from the
+     prefilled default, so untouched default cards keep following
+     the UI language. Clearing the field stores "" and hides the
+     info button. */
+  const infoNow = $("ceInfoText").value;
+  if (ceInfoInitial == null || infoNow.trim() !== ceInfoInitial.trim())
+    card.infoText = infoNow.slice(0, 2000);
   card.ink = cardEditorInk;
   card.customized = true;
   cardEditorDirty = false;
@@ -2081,7 +2196,7 @@ async function guardUnsaved(sheetId){
         {label:t("save"), value:"save", primary:true}]});
     if (v === "save") return saveCardEditor();
     if (v === "discard") {
-      cardEditorDirty = false; editingCardId = null; renderCardEditor();
+      cardEditorDirty = false; editingCardId = null; renderCardList(); renderCardEditor();
       return true;
     }
     return false;
@@ -2155,7 +2270,7 @@ const I18N = {
     voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました", voiceStartNote:"起動時は常にオフです。メイン画面のスピーカーボタンでオンにすると音声が有効になり、サンプルが流れます。",
     paywallTitle:"有料機能のご案内", paywallOnce:"買い切り", paywallSub:"一度の購入で、以下すべてが使えるようになります。", featSets:"セット編集・カスタムセット作成（順番変更・複製も）", featCards:"追加カード設定（カードの作成・編集）", featLogo:"店・クラブのロゴ表示", featIo:"設定バックアップ（ファイルで端末間移行・ロゴ含む）", buyBtn:"{price} で購入", purchasedBtn:"✓ 購入済み", restoreBtn:"購入を復元", paywallPriceNote:"表示価格は目安です。正式な価格はストアの購入画面でご確認ください。", protoBuyNote:"プロトタイプでは下の切り替えで「課金済」にしてください（製品版ではストア課金になります）", protoRestoreNote:"プロトタイプでは復元できません（製品版ではストアから復元します）", lockOverlay:"{price} で解放", bannerCta:"タップで購入案内（{price}・買い切り）", ioSampleNote:"サンプル表示です。購入するとバックアップファイルを作成・取り込みできます", protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", setsLockedNote:"セットの作成・編集は有料機能です。無課金ではセットの選択のみできます。", lockedToast:"有料機能です", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
     setSwitch:"セット切替", setsEdit:"セット編集",
-    cards:"カード", settings:"設定",
+    cards:"カード編集", settings:"設定",
     prevGame:"前のゲーム", nextGame:"次のゲーム",
     counterLabel:"ハンド数カウント（タップで+1）", counterMinusLabel:"ハンド数を1減らす",
     wakeInit:"常時点灯", wakeOn:"常時点灯中", wakeWait:"常時点灯 待機", wakeUnsupported:"常時点灯 非対応",
@@ -2183,10 +2298,9 @@ const I18N = {
     dragReorder:"ドラッグで並び替え", remove:"外す", removedGame:"{abbr} を外しました",
     noGamesYet:"まだゲームがありません。下から追加してください。",
     holeCardsCount:"{n}枚", noneOption:"指定なし", cardEditorHeading:"カード編集",
-    abbrLabel:"略称", fullNameLabel:"正式名称", startingCardsLabel:"スターティング枚数（0で非表示）",
-    splitCheck:"スプリットポット（SPLIT POT表示）", noteShowCheck:"注記を表示する",
-    noteLabel:"注記（フリーテキスト）", notePlaceholder:"例：Cap / Ante / 特殊ルールなど",
-    inkLabel:"インク色", save:"保存", deleteCardBtn:"このカードを削除", saved:"保存しました",
+    abbrLabel:"略称", fullNameLabel:"正式名称",
+    splitCheck:"スプリットポット（SPLIT POT表示）",
+    inkLabel:"カードの色（カラーパレット）", save:"保存", deleteCardBtn:"このカードを削除", saved:"保存しました",
     confirmDeleteCard:"カード「{abbr}」を削除しますか？（各セットからも外れます）",
     deletedCard:"カードを削除しました",
     wakeNoteOn:"カード表示中は画面が自動で消えないよう常時点灯します。",
@@ -2211,7 +2325,7 @@ const I18N = {
     voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected", voiceStartNote:"Always off at startup. Turn it on with the speaker button on the main screen; that enables sound and plays a sample.",
     paywallTitle:"Premium features", paywallOnce:"one-time", paywallSub:"One purchase unlocks everything below.", featSets:"Set editing & custom sets (reorder and duplicate too)", featCards:"Additional card settings (create & edit cards)", featLogo:"Shop / club logo display", featIo:"Settings backup (file transfer between devices, logo included)", buyBtn:"Buy for {price}", purchasedBtn:"✓ Purchased", restoreBtn:"Restore purchase", paywallPriceNote:"Shown price is a guide. The store purchase screen shows the official price.", protoBuyNote:"In the prototype, use the switch below to set Purchased (store billing in the product)", protoRestoreNote:"Restore is unavailable in the prototype (store restore in the product)", lockOverlay:"Unlock for {price}", bannerCta:"Tap for purchase info ({price}, one-time)", ioSampleNote:"Sample only. Purchase to create and import backup files", protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"Adding/editing cards is a paid feature. Free view shows the free games only.", setsLockedNote:"Creating/editing sets is a paid feature. Free view can only select sets.", lockedToast:"Paid feature", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
     setSwitch:"Switch set", setsEdit:"Edit Sets",
-    cards:"Cards", settings:"Settings",
+    cards:"Edit Cards", settings:"Settings",
     prevGame:"Previous game", nextGame:"Next game",
     counterLabel:"Hand counter (tap for +1)", counterMinusLabel:"Decrease hand count by 1",
     wakeInit:"Keep awake", wakeOn:"Screen awake", wakeWait:"Keep awake: standby",
@@ -2240,10 +2354,9 @@ const I18N = {
     dragReorder:"Drag to reorder", remove:"Remove", removedGame:"{abbr} removed",
     noGamesYet:"No games yet. Add some below.",
     holeCardsCount:"{n} cards", noneOption:"None", cardEditorHeading:"Edit Card",
-    abbrLabel:"Abbreviation", fullNameLabel:"Full name", startingCardsLabel:"Starting cards (0 = hidden)",
-    splitCheck:"Split pot (show SPLIT POT)", noteShowCheck:"Show note",
-    noteLabel:"Note (free text)", notePlaceholder:"e.g. Cap / Ante / house rules",
-    inkLabel:"Ink color", save:"Save", deleteCardBtn:"Delete This Card", saved:"Saved",
+    abbrLabel:"Abbreviation", fullNameLabel:"Full name",
+    splitCheck:"Split pot (show SPLIT POT)",
+    inkLabel:"Card color (palette)", save:"Save", deleteCardBtn:"Delete This Card", saved:"Saved",
     confirmDeleteCard:"Delete the card “{abbr}”? (It will also be removed from every set.)",
     deletedCard:"Card deleted",
     wakeNoteOn:"The screen stays awake while a card is shown, so it will not dim automatically.",
@@ -2268,7 +2381,7 @@ const I18N = {
     voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada", voiceStartNote:"Siempre desactivado al iniciar. Actívalo con el botón de altavoz de la pantalla principal; eso habilita el sonido y reproduce una muestra.",
     paywallTitle:"Funciones premium", paywallOnce:"pago único", paywallSub:"Una compra desbloquea todo lo siguiente.", featSets:"Editar conjuntos y crear conjuntos personalizados (también reordenar y duplicar)", featCards:"Ajustes adicionales de cartas (crear y editar cartas)", featLogo:"Mostrar el logotipo de la tienda / club", featIo:"Copia de seguridad de ajustes (archivo entre dispositivos, logo incluido)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"El precio mostrado es orientativo. El precio oficial aparece en la tienda.", protoBuyNote:"En el prototipo, usa el interruptor de abajo (pago de la tienda en el producto)", protoRestoreNote:"Restaurar no está disponible en el prototipo (restauración de la tienda en el producto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toca para ver la compra ({price}, pago único)", ioSampleNote:"Solo un ejemplo. Compra para crear e importar archivos de copia de seguridad", protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", setsLockedNote:"Crear/editar conjuntos es de pago. En la vista gratuita solo puedes seleccionar conjuntos.", lockedToast:"Función de pago", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
     setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
-    cards:"Tarjetas", settings:"Ajustes",
+    cards:"Editar tarjetas", settings:"Ajustes",
     prevGame:"Juego anterior", nextGame:"Juego siguiente",
     counterLabel:"Contador de manos (toca para +1)", counterMinusLabel:"Restar 1 mano",
     wakeInit:"Pantalla activa", wakeOn:"Pantalla siempre activa", wakeWait:"Pantalla activa: en espera",
@@ -2297,10 +2410,9 @@ const I18N = {
     dragReorder:"Arrastrar para reordenar", remove:"Quitar", removedGame:"{abbr} quitado",
     noGamesYet:"Aún no hay juegos. Añade algunos abajo.",
     holeCardsCount:"{n} cartas", noneOption:"Ninguno", cardEditorHeading:"Editar tarjeta",
-    abbrLabel:"Abreviatura", fullNameLabel:"Nombre completo", startingCardsLabel:"Cartas iniciales (0 = oculto)",
-    splitCheck:"Bote dividido (mostrar SPLIT POT)", noteShowCheck:"Mostrar nota",
-    noteLabel:"Nota (texto libre)", notePlaceholder:"p. ej. Cap / Ante / reglas de la casa",
-    inkLabel:"Color de tinta", save:"Guardar", deleteCardBtn:"Eliminar esta tarjeta", saved:"Guardado",
+    abbrLabel:"Abreviatura", fullNameLabel:"Nombre completo",
+    splitCheck:"Bote dividido (mostrar SPLIT POT)",
+    inkLabel:"Color de la carta (paleta)", save:"Guardar", deleteCardBtn:"Eliminar esta tarjeta", saved:"Guardado",
     confirmDeleteCard:"¿Eliminar la tarjeta «{abbr}»? (También se quitará de todos los conjuntos.)",
     deletedCard:"Tarjeta eliminada",
     wakeNoteOn:"La pantalla se mantiene activa mientras se muestra una tarjeta, para que no se apague automáticamente.",
@@ -2325,7 +2437,7 @@ const I18N = {
     voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada", voiceStartNote:"Sempre desligado ao iniciar. Ligue com o botão de alto-falante na tela principal; isso habilita o som e reproduz uma amostra.",
     paywallTitle:"Recursos premium", paywallOnce:"pagamento único", paywallSub:"Uma compra desbloqueia tudo abaixo.", featSets:"Editar conjuntos e criar conjuntos personalizados (reordenar e duplicar também)", featCards:"Configurações adicionais de cartas (criar e editar cartas)", featLogo:"Exibir o logotipo da loja / clube", featIo:"Backup de configurações (arquivo entre dispositivos, logotipo incluído)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"O preço exibido é uma referência. O preço oficial aparece na loja.", protoBuyNote:"No protótipo, use o seletor abaixo (pagamento da loja no produto)", protoRestoreNote:"Restaurar indisponível no protótipo (restauração da loja no produto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toque para ver a compra ({price}, pagamento único)", ioSampleNote:"Apenas exemplo. Compre para criar e importar arquivos de backup", protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", setsLockedNote:"Criar/editar conjuntos é recurso pago. No modo gratuito, só é possível selecionar conjuntos.", lockedToast:"Recurso pago", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
     setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
-    cards:"Cartas", settings:"Configurações",
+    cards:"Editar cartas", settings:"Configurações",
     prevGame:"Jogo anterior", nextGame:"Jogo seguinte",
     counterLabel:"Contador de mãos (toque para +1)", counterMinusLabel:"Diminuir 1 mão",
     wakeInit:"Tela ativa", wakeOn:"Tela sempre ativa", wakeWait:"Tela ativa: em espera",
@@ -2354,10 +2466,9 @@ const I18N = {
     dragReorder:"Arrastar para reordenar", remove:"Remover", removedGame:"{abbr} removido",
     noGamesYet:"Ainda não há jogos. Adicione alguns abaixo.",
     holeCardsCount:"{n} cartas", noneOption:"Nenhum", cardEditorHeading:"Editar carta",
-    abbrLabel:"Abreviatura", fullNameLabel:"Nome completo", startingCardsLabel:"Cartas iniciais (0 = oculto)",
-    splitCheck:"Pote dividido (mostrar SPLIT POT)", noteShowCheck:"Mostrar nota",
-    noteLabel:"Nota (texto livre)", notePlaceholder:"ex.: Cap / Ante / regras da casa",
-    inkLabel:"Cor da tinta", save:"Salvar", deleteCardBtn:"Excluir este carta", saved:"Salvo",
+    abbrLabel:"Abreviatura", fullNameLabel:"Nome completo",
+    splitCheck:"Pote dividido (mostrar SPLIT POT)",
+    inkLabel:"Cor da carta (paleta)", save:"Salvar", deleteCardBtn:"Excluir este carta", saved:"Salvo",
     confirmDeleteCard:"Excluir o carta «{abbr}»? (Também será removido de todos os conjuntos.)",
     deletedCard:"Carta excluído",
     wakeNoteOn:"A tela permanece ativa enquanto uma carta é mostrada, para não escurecer automaticamente.",
@@ -2382,7 +2493,7 @@ const I18N = {
     voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다", voiceStartNote:"시작할 때는 항상 꺼져 있습니다. 메인 화면의 스피커 버튼으로 켜면 소리가 활성화되고 샘플이 재생됩니다.",
     paywallTitle:"유료 기능 안내", paywallOnce:"1회 구매", paywallSub:"한 번 구매하면 아래 기능을 모두 사용할 수 있습니다.", featSets:"세트 편집·커스텀 세트 만들기(순서 변경·복제도)", featCards:"추가 카드 설정(카드 만들기·편집)", featLogo:"가게·클럽 로고 표시", featIo:"설정 백업(파일로 기기 간 이동·로고 포함)", buyBtn:"{price}에 구매", purchasedBtn:"✓ 구매 완료", restoreBtn:"구매 복원", paywallPriceNote:"표시 가격은 참고용입니다. 정식 가격은 스토어 구매 화면에서 확인하세요.", protoBuyNote:"프로토타입에서는 아래 전환으로 결제 완료로 바꿔 주세요(제품판에서는 스토어 결제)", protoRestoreNote:"프로토타입에서는 복원할 수 없습니다(제품판에서는 스토어에서 복원)", lockOverlay:"{price}에 해제", bannerCta:"탭하면 구매 안내({price}, 1회 구매)", ioSampleNote:"샘플 표시입니다. 구매하면 백업 파일을 만들고 가져올 수 있습니다", protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", setsLockedNote:"세트 생성·편집은 유료 기능입니다. 무료 보기에서는 세트 선택만 가능합니다.", lockedToast:"유료 기능입니다", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
     setSwitch:"세트 전환", setsEdit:"세트 편집",
-    cards:"카드", settings:"설정",
+    cards:"카드 편집", settings:"설정",
     prevGame:"이전 게임", nextGame:"다음 게임",
     counterLabel:"핸드 카운터 (탭하면 +1)", counterMinusLabel:"핸드 수 1 줄이기",
     wakeInit:"화면 켜짐 유지", wakeOn:"화면 항상 켜짐", wakeWait:"화면 켜짐 유지 대기",
@@ -2411,10 +2522,9 @@ const I18N = {
     dragReorder:"드래그하여 순서 변경", remove:"빼기", removedGame:"{abbr} 뺐습니다",
     noGamesYet:"아직 게임이 없습니다. 아래에서 추가하세요.",
     holeCardsCount:"{n}장", noneOption:"지정 없음", cardEditorHeading:"카드 편집",
-    abbrLabel:"약칭", fullNameLabel:"정식 명칭", startingCardsLabel:"스타팅 카드 수 (0이면 숨김)",
-    splitCheck:"스플릿 팟 (SPLIT POT 표시)", noteShowCheck:"메모 표시",
-    noteLabel:"메모 (자유 텍스트)", notePlaceholder:"예: Cap / Ante / 하우스 룰 등",
-    inkLabel:"잉크 색상", save:"저장", deleteCardBtn:"이 카드 삭제", saved:"저장했습니다",
+    abbrLabel:"약칭", fullNameLabel:"정식 명칭",
+    splitCheck:"스플릿 팟 (SPLIT POT 표시)",
+    inkLabel:"카드 색상 (팔레트)", save:"저장", deleteCardBtn:"이 카드 삭제", saved:"저장했습니다",
     confirmDeleteCard:"카드 「{abbr}」을(를) 삭제할까요? (모든 세트에서도 빠집니다)",
     deletedCard:"카드를 삭제했습니다",
     wakeNoteOn:"카드가 표시되는 동안 화면이 자동으로 꺼지지 않도록 켜진 상태를 유지합니다.",
@@ -2439,7 +2549,7 @@ const I18N = {
     voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声", voiceStartNote:"启动时始终关闭。用主画面上的扬声器按钮开启，即可启用声音并播放示例。",
     paywallTitle:"付费功能介绍", paywallOnce:"一次购买", paywallSub:"一次购买即可使用以下全部功能。", featSets:"编辑组合与创建自定义组合（也可排序、复制）", featCards:"追加卡片设置（创建与编辑卡片）", featLogo:"显示店家 / 俱乐部标志", featIo:"设置备份（文件迁移，含标志）", buyBtn:"{price} 购买", purchasedBtn:"✓ 已购买", restoreBtn:"恢复购买", paywallPriceNote:"所示价格仅供参考，正式价格以商店购买页面为准。", protoBuyNote:"原型中请用下方开关切换为已付费（正式版为商店付费）", protoRestoreNote:"原型中无法恢复（正式版从商店恢复）", lockOverlay:"{price} 解锁", bannerCta:"点按查看购买介绍（{price}，一次购买）", ioSampleNote:"仅为示例，购买后可创建和导入备份文件", protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", setsLockedNote:"创建/编辑组合为付费功能。免费视图仅可选择组合。", lockedToast:"付费功能", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
     setSwitch:"切换组合", setsEdit:"编辑组合",
-    cards:"卡片", settings:"设置",
+    cards:"编辑卡片", settings:"设置",
     prevGame:"上一局游戏", nextGame:"下一局游戏",
     counterLabel:"手数计数（点按 +1）", counterMinusLabel:"手数减 1",
     wakeInit:"保持亮屏", wakeOn:"屏幕常亮中", wakeWait:"保持亮屏待机",
@@ -2468,10 +2578,9 @@ const I18N = {
     dragReorder:"拖动调整顺序", remove:"移除", removedGame:"已移除 {abbr}",
     noGamesYet:"还没有游戏。请在下方添加。",
     holeCardsCount:"{n}张", noneOption:"不指定", cardEditorHeading:"编辑卡片",
-    abbrLabel:"缩写", fullNameLabel:"正式名称", startingCardsLabel:"起手牌张数（0 为隐藏）",
-    splitCheck:"分池（显示 SPLIT POT）", noteShowCheck:"显示备注",
-    noteLabel:"备注（自由文本）", notePlaceholder:"例：Cap / Ante / 特殊规则等",
-    inkLabel:"墨水颜色", save:"保存", deleteCardBtn:"删除此卡片", saved:"已保存",
+    abbrLabel:"缩写", fullNameLabel:"正式名称",
+    splitCheck:"分池（显示 SPLIT POT）",
+    inkLabel:"卡片颜色（调色板）", save:"保存", deleteCardBtn:"删除此卡片", saved:"已保存",
     confirmDeleteCard:"要删除卡片「{abbr}」吗？（也会从所有组合中移除）",
     deletedCard:"已删除卡片",
     wakeNoteOn:"显示卡片期间屏幕保持常亮，不会自动熄灭。",
@@ -2496,9 +2605,7 @@ const I18N = {
    stay untouched). */
 Object.assign(I18N.ja, {
   undoLabel:"元に戻す", shuffleLabel:"シャッフル", shuffleOnToast:"シャッフル開始（次は伏せられます）", shuffleOffToast:"シャッフルを終了しました",
-  textSizeHeading:"文字サイズ", textSizeStd:"標準", textSizeLarge:"大", textSizeXl:"特大",
   handednessHeading:"カウンター位置", handedRight:"右手（標準）", handedLeft:"左手",
-  splitGuideHeading:"ショーダウン分配ガイド", splitGuideShow:"分配ガイドを見る",
   infoDeal:"配布", infoDown:"伏せ", infoUp:"表", infoBoard:"ボード", infoStart:"初期ハンド",
   infoObjective:"目的", infoFlow:"進行", infoMistake:"よくある間違い", infoLowTable:"ローボール順位表",
   infoSplit:"ショーダウン分配", infoCustomNote:"カスタムカードのため、基本情報のみ表示しています。",
@@ -2508,7 +2615,7 @@ Object.assign(I18N.ja, {
   splitStep4:"奇数チップはハイ側へ。ローがなければハイが総取り。",
   splitStep5:"両方勝てばスクープ（総取り）。",
   tabOrder:"ゲーム順", tabAdd:"カード追加", searchPlaceholder:"略称・正式名称で検索",
-  filterAll:"すべて", filterCustom:"カスタム", addedBadge:"追加済み ×{n}", noMatch:"該当するカードがありません",
+  filterAll:"すべて", filterCustom:"カスタム", addedBadge:"追加済み", noMatch:"該当するカードがありません",
   demoTitle:"シャッフル デモ", demoNote:"Table Pro（¥1,600）の機能です。デモでは保存・共有はされず、閉じると元の画面に戻ります。",
   demoAgain:"もう一度", demoClose:"閉じる", proOnly:"Table Pro",
   protoCreatorOn:"Creator状態にしました（プロトタイプ）", protoProOn:"Table Pro状態にしました（プロトタイプ）",
@@ -2517,9 +2624,7 @@ Object.assign(I18N.ja, {
 });
 Object.assign(I18N.en, {
   undoLabel:"Undo", shuffleLabel:"Shuffle", shuffleOnToast:"Shuffle on (Next is hidden)", shuffleOffToast:"Shuffle off",
-  textSizeHeading:"Text Size", textSizeStd:"Standard", textSizeLarge:"Large", textSizeXl:"Extra Large",
   handednessHeading:"Counter Position", handedRight:"Right hand (standard)", handedLeft:"Left hand",
-  splitGuideHeading:"Showdown Split Guide", splitGuideShow:"View Split Guide",
   infoDeal:"Deal", infoDown:"Down", infoUp:"Up", infoBoard:"Board", infoStart:"Starting hand",
   infoObjective:"Objective", infoFlow:"Flow", infoMistake:"Common mistake", infoLowTable:"Lowball Rankings",
   infoSplit:"Showdown Split", infoCustomNote:"Custom card: showing basic information only.",
@@ -2529,7 +2634,7 @@ Object.assign(I18N.en, {
   splitStep4:"The odd chip goes to the high side. No qualifying low means high scoops.",
   splitStep5:"Winning both sides is a scoop (whole pot).",
   tabOrder:"Game Order", tabAdd:"Add Cards", searchPlaceholder:"Search abbreviation or name",
-  filterAll:"All", filterCustom:"Custom", addedBadge:"Added ×{n}", noMatch:"No matching cards",
+  filterAll:"All", filterCustom:"Custom", addedBadge:"Added", noMatch:"No matching cards",
   demoTitle:"Shuffle Demo", demoNote:"A Table Pro (¥1,600) feature. The demo saves and shares nothing; closing returns to your screen.",
   demoAgain:"Again", demoClose:"Close", proOnly:"Table Pro",
   protoCreatorOn:"Creator state (prototype)", protoProOn:"Table Pro state (prototype)",
@@ -2538,9 +2643,7 @@ Object.assign(I18N.en, {
 });
 Object.assign(I18N.es, {
   undoLabel:"Deshacer", shuffleLabel:"Aleatorio", shuffleOnToast:"Aleatorio activado (siguiente oculto)", shuffleOffToast:"Aleatorio desactivado",
-  textSizeHeading:"Tamaño de texto", textSizeStd:"Normal", textSizeLarge:"Grande", textSizeXl:"Extra grande",
   handednessHeading:"Posición del contador", handedRight:"Diestro (normal)", handedLeft:"Zurdo",
-  splitGuideHeading:"Guía de reparto en el showdown", splitGuideShow:"Ver la guía",
   infoDeal:"Reparto", infoDown:"Ocultas", infoUp:"Visibles", infoBoard:"Mesa", infoStart:"Mano inicial",
   infoObjective:"Objetivo", infoFlow:"Desarrollo", infoMistake:"Error frecuente", infoLowTable:"Clasificación lowball",
   infoSplit:"Reparto en el showdown", infoCustomNote:"Carta personalizada: solo información básica.",
@@ -2550,7 +2653,7 @@ Object.assign(I18N.es, {
   splitStep4:"La ficha impar va al lado alto. Sin bajo válido, el alto se lleva todo.",
   splitStep5:"Ganar ambos lados es llevarse todo el bote.",
   tabOrder:"Orden", tabAdd:"Añadir cartas", searchPlaceholder:"Buscar abreviatura o nombre",
-  filterAll:"Todo", filterCustom:"Personalizadas", addedBadge:"Añadida ×{n}", noMatch:"Sin resultados",
+  filterAll:"Todo", filterCustom:"Personalizadas", addedBadge:"Añadida", noMatch:"Sin resultados",
   demoTitle:"Demo aleatorio", demoNote:"Función Table Pro (¥1,600). La demo no guarda ni comparte nada; al cerrar vuelves a tu pantalla.",
   demoAgain:"Otra vez", demoClose:"Cerrar", proOnly:"Table Pro",
   protoCreatorOn:"Estado Creator (prototipo)", protoProOn:"Estado Table Pro (prototipo)",
@@ -2559,9 +2662,7 @@ Object.assign(I18N.es, {
 });
 Object.assign(I18N.pt, {
   undoLabel:"Desfazer", shuffleLabel:"Aleatório", shuffleOnToast:"Aleatório ligado (próximo oculto)", shuffleOffToast:"Aleatório desligado",
-  textSizeHeading:"Tamanho do texto", textSizeStd:"Padrão", textSizeLarge:"Grande", textSizeXl:"Extra grande",
   handednessHeading:"Posição do contador", handedRight:"Destro (padrão)", handedLeft:"Canhoto",
-  splitGuideHeading:"Guia de divisão no showdown", splitGuideShow:"Ver o guia",
   infoDeal:"Distribuição", infoDown:"Fechadas", infoUp:"Abertas", infoBoard:"Mesa", infoStart:"Mão inicial",
   infoObjective:"Objetivo", infoFlow:"Andamento", infoMistake:"Erro comum", infoLowTable:"Ranking lowball",
   infoSplit:"Divisão no showdown", infoCustomNote:"Carta personalizada: apenas informações básicas.",
@@ -2571,7 +2672,7 @@ Object.assign(I18N.pt, {
   splitStep4:"A ficha ímpar vai para o alto. Sem baixo válido, o alto leva tudo.",
   splitStep5:"Vencer os dois lados é levar o pote inteiro.",
   tabOrder:"Ordem", tabAdd:"Adicionar cartas", searchPlaceholder:"Buscar sigla ou nome",
-  filterAll:"Tudo", filterCustom:"Personalizadas", addedBadge:"Adicionada ×{n}", noMatch:"Nenhum resultado",
+  filterAll:"Tudo", filterCustom:"Personalizadas", addedBadge:"Adicionada", noMatch:"Nenhum resultado",
   demoTitle:"Demo aleatório", demoNote:"Recurso Table Pro (¥1,600). A demo não salva nem compartilha nada; fechar volta à sua tela.",
   demoAgain:"De novo", demoClose:"Fechar", proOnly:"Table Pro",
   protoCreatorOn:"Estado Creator (protótipo)", protoProOn:"Estado Table Pro (protótipo)",
@@ -2580,9 +2681,7 @@ Object.assign(I18N.pt, {
 });
 Object.assign(I18N.ko, {
   undoLabel:"되돌리기", shuffleLabel:"셔플", shuffleOnToast:"셔플 시작 (다음 게임은 숨겨집니다)", shuffleOffToast:"셔플 종료",
-  textSizeHeading:"글자 크기", textSizeStd:"표준", textSizeLarge:"크게", textSizeXl:"아주 크게",
   handednessHeading:"카운터 위치", handedRight:"오른손 (표준)", handedLeft:"왼손",
-  splitGuideHeading:"쇼다운 분배 가이드", splitGuideShow:"분배 가이드 보기",
   infoDeal:"딜", infoDown:"다운", infoUp:"업", infoBoard:"보드", infoStart:"스타팅 핸드",
   infoObjective:"목표", infoFlow:"진행", infoMistake:"흔한 실수", infoLowTable:"로우볼 순위표",
   infoSplit:"쇼다운 분배", infoCustomNote:"커스텀 카드라 기본 정보만 표시합니다.",
@@ -2592,7 +2691,7 @@ Object.assign(I18N.ko, {
   splitStep4:"홀수 칩은 하이 쪽으로. 로우가 없으면 하이가 전부 가져갑니다.",
   splitStep5:"양쪽 모두 이기면 스쿱 (전부 획득).",
   tabOrder:"게임 순서", tabAdd:"카드 추가", searchPlaceholder:"약칭·정식 명칭 검색",
-  filterAll:"전체", filterCustom:"커스텀", addedBadge:"추가됨 ×{n}", noMatch:"해당 카드가 없습니다",
+  filterAll:"전체", filterCustom:"커스텀", addedBadge:"추가됨", noMatch:"해당 카드가 없습니다",
   demoTitle:"셔플 데모", demoNote:"Table Pro (¥1,600) 기능입니다. 데모는 저장·공유되지 않으며 닫으면 원래 화면으로 돌아갑니다.",
   demoAgain:"다시", demoClose:"닫기", proOnly:"Table Pro",
   protoCreatorOn:"Creator 상태 (프로토타입)", protoProOn:"Table Pro 상태 (프로토타입)",
@@ -2601,9 +2700,7 @@ Object.assign(I18N.ko, {
 });
 Object.assign(I18N.zh, {
   undoLabel:"撤销", shuffleLabel:"随机", shuffleOnToast:"随机开始（下一局已隐藏）", shuffleOffToast:"随机结束",
-  textSizeHeading:"文字大小", textSizeStd:"标准", textSizeLarge:"大", textSizeXl:"特大",
   handednessHeading:"计数器位置", handedRight:"右手（标准）", handedLeft:"左手",
-  splitGuideHeading:"摊牌分配指南", splitGuideShow:"查看分配指南",
   infoDeal:"发牌", infoDown:"暗牌", infoUp:"明牌", infoBoard:"公共牌", infoStart:"起手牌",
   infoObjective:"目标", infoFlow:"流程", infoMistake:"常见错误", infoLowTable:"低牌排名表",
   infoSplit:"摊牌分配", infoCustomNote:"自定义卡片，仅显示基本信息。",
@@ -2613,19 +2710,31 @@ Object.assign(I18N.zh, {
   splitStep4:"奇数筹码归高牌一方。没有合格低牌时高牌全得。",
   splitStep5:"两边都赢即全得（scoop）。",
   tabOrder:"游戏顺序", tabAdd:"添加卡片", searchPlaceholder:"搜索缩写或正式名称",
-  filterAll:"全部", filterCustom:"自定义", addedBadge:"已添加 ×{n}", noMatch:"没有符合的卡片",
+  filterAll:"全部", filterCustom:"自定义", addedBadge:"已添加", noMatch:"没有符合的卡片",
   demoTitle:"随机演示", demoNote:"Table Pro（¥1,600）功能。演示不会保存或分享，关闭后返回原画面。",
   demoAgain:"再来一次", demoClose:"关闭", proOnly:"Table Pro",
   protoCreatorOn:"Creator 状态（原型）", protoProOn:"Table Pro 状态（原型）",
   paywallCreator:"Creator ¥800：组合/卡片编辑、标志、备份等",
   paywallPro:"Table Pro ¥1,600：Creator 全部功能＋随机等"
 });
-Object.assign(I18N.ja,{guideCards:"カード左上のⓘでゲーム説明（配布・目的・進行）が開きます"});
-Object.assign(I18N.en,{guideCards:"Tap the \u24d8 on the card for the game guide (deal, objective, flow)."});
-Object.assign(I18N.es,{guideCards:"Toca la \u24d8 de la carta para ver la guía del juego."});
-Object.assign(I18N.pt,{guideCards:"Toque no \u24d8 da carta para ver o guia do jogo."});
-Object.assign(I18N.ko,{guideCards:"카드 왼쪽 위 \u24d8를 누르면 게임 설명이 열립니다."});
-Object.assign(I18N.zh,{guideCards:"点按卡片左上角的\u24d8可查看游戏说明。"});
+Object.assign(I18N.ja,{infoPlaceholder:"例）配布：[down][down] ＋ ボード[up][up][up][up][up]\n目的：…\n進行：…\nよくある間違い：…", glyphDown:"裏向き", glyphUp:"表向き", glyphJoker:"ジョーカー", infoFreeLabel:"ゲーム説明（自由に書けます。空にするとⓘは出ません）"});
+Object.assign(I18N.ja,{infoHeading:"ゲーム説明（このカード用に編集できます）", inkHint:"色をタップして選ぶ", customColor:"自由な色", tabOrderDesc:"現在のモード：ゲーム順 — ドラッグ／↑↓で並び替え、ON/OFFでプレイ対象を切り替え", tabAddDesc:"現在のモード：カード追加 — ＋でセットの最後に追加（同じカードは1枚まで）", playOn:"ON", playOff:"OFF", alreadyInSet:"追加済みのため追加できません"});
+Object.assign(I18N.ja,{guideCards:"カード左下のⓘでゲーム説明（配布・目的・進行）が開きます"});
+Object.assign(I18N.en,{infoPlaceholder:"e.g. Deal: [down][down] + board [up][up][up][up][up]\nGoal: …\nFlow: …\nCommon mistake: …", glyphDown:"Face down", glyphUp:"Face up", glyphJoker:"Joker", infoFreeLabel:"Game guide (free text; leave empty to hide the ⓘ)"});
+Object.assign(I18N.en,{infoHeading:"Game guide (editable for this card)", inkHint:"Tap a color to pick it", customColor:"Custom color", tabOrderDesc:"Mode: Game Order — drag or use arrows to reorder; ON/OFF toggles play", tabAddDesc:"Mode: Add Cards — tap + to append (each card once)", playOn:"ON", playOff:"OFF", alreadyInSet:"Already in this set"});
+Object.assign(I18N.en,{guideCards:"Tap the \u24d8 at the bottom left of the card for the game guide (deal, objective, flow)."});
+Object.assign(I18N.es,{infoPlaceholder:"Ej. Reparto: [down][down] + mesa [up][up][up][up][up]\nObjetivo: …\nDesarrollo: …\nError común: …", glyphDown:"Boca abajo", glyphUp:"Boca arriba", glyphJoker:"Comodín", infoFreeLabel:"Guía del juego (texto libre; vacío oculta la ⓘ)"});
+Object.assign(I18N.es,{infoHeading:"Guía del juego (editable en esta carta)", inkHint:"Toca un color para elegirlo", customColor:"Color libre", tabOrderDesc:"Modo: Orden — arrastra o usa flechas; ON/OFF activa el juego", tabAddDesc:"Modo: Añadir cartas — toca + para añadir (cada carta una vez)", playOn:"ON", playOff:"OFF", alreadyInSet:"Ya está en el conjunto"});
+Object.assign(I18N.es,{guideCards:"Toca la \u24d8 abajo a la izquierda de la carta para ver la guía del juego."});
+Object.assign(I18N.pt,{infoPlaceholder:"Ex. Distribuição: [down][down] + mesa [up][up][up][up][up]\nObjetivo: …\nFluxo: …\nErro comum: …", glyphDown:"Virada", glyphUp:"Aberta", glyphJoker:"Coringa", infoFreeLabel:"Guia do jogo (texto livre; vazio esconde o ⓘ)"});
+Object.assign(I18N.pt,{infoHeading:"Guia do jogo (editável nesta carta)", inkHint:"Toque numa cor para escolher", customColor:"Cor livre", tabOrderDesc:"Modo: Ordem — arraste ou use setas; ON/OFF liga o jogo", tabAddDesc:"Modo: Adicionar cartas — toque + para adicionar (cada carta uma vez)", playOn:"ON", playOff:"OFF", alreadyInSet:"Já está no conjunto"});
+Object.assign(I18N.pt,{guideCards:"Toque no \u24d8 no canto inferior esquerdo da carta para ver o guia do jogo."});
+Object.assign(I18N.ko,{infoPlaceholder:"예) 배분: [down][down] + 보드 [up][up][up][up][up]\n목적: …\n진행: …\n자주 하는 실수: …", glyphDown:"뒷면", glyphUp:"앞면", glyphJoker:"조커", infoFreeLabel:"게임 설명 (자유롭게 작성, 비우면 ⓘ가 사라집니다)"});
+Object.assign(I18N.ko,{infoHeading:"게임 설명 (이 카드용으로 편집 가능)", inkHint:"색상을 눌러 선택", customColor:"자유 색상", tabOrderDesc:"현재 모드: 게임 순서 — 드래그/화살표로 변경, ON/OFF로 플레이 전환", tabAddDesc:"현재 모드: 카드 추가 — +를 눌러 추가 (같은 카드는 1장까지)", playOn:"ON", playOff:"OFF", alreadyInSet:"이미 추가되어 있습니다"});
+Object.assign(I18N.ko,{guideCards:"카드 왼쪽 아래 \u24d8를 누르면 게임 설명이 열립니다."});
+Object.assign(I18N.zh,{infoPlaceholder:"例）发牌：[down][down] + 公共牌 [up][up][up][up][up]\n目的：…\n流程：…\n常见错误：…", glyphDown:"暗牌", glyphUp:"明牌", glyphJoker:"百搭牌", infoFreeLabel:"游戏说明（自由填写，留空则不显示ⓘ）"});
+Object.assign(I18N.zh,{infoHeading:"游戏说明（可为此卡片编辑）", inkHint:"点按颜色进行选择", customColor:"自由颜色", tabOrderDesc:"当前模式：游戏顺序 — 拖动或用箭头排序，ON/OFF切换是否参与", tabAddDesc:"当前模式：添加卡片 — 点+添加（每张卡只能添加一次）", playOn:"ON", playOff:"OFF", alreadyInSet:"已添加，不能重复添加"});
+Object.assign(I18N.zh,{guideCards:"点按卡片左下角的\u24d8可查看游戏说明。"});
 Object.assign(I18N.ja,{paywallSub:"Creatorで編集機能、Table Proでシャッフル等の卓上機能が使えます。どちらも買い切りです。"});
 Object.assign(I18N.en,{paywallSub:"Creator unlocks editing; Table Pro adds table features such as Shuffle. Both are one-time purchases."});
 Object.assign(I18N.es,{paywallSub:"Creator desbloquea la edición; Table Pro añade funciones como Shuffle. Ambos son compras únicas."});
@@ -2767,7 +2876,6 @@ function buildSlot(){
     '<div class="rule"></div>' +
     '<div class="fullname"></div>' +
     '<div class="styleline"></div>' +
-    '<div class="noteline" style="display:none"></div>' +
     '<button class="infobtn" type="button" aria-label="i">i</button>' +
     '<div class="splitmark" style="display:none">SPLIT POT</div>' +
     '</div>';
@@ -2776,7 +2884,6 @@ function buildSlot(){
   wrap._abbr = wrap.querySelector(".abbr");
   wrap._name = wrap.querySelector(".fullname");
   wrap._style = wrap.querySelector(".styleline");
-  wrap._note = wrap.querySelector(".noteline");
   wrap._info = wrap.querySelector(".infobtn");
   wrap._split = wrap.querySelector(".splitmark");
   wrap._info.addEventListener("pointerdown", e => e.stopPropagation());
@@ -2808,7 +2915,6 @@ function fitSize(text, baseSize, maxWidth, font, spacingEm){
   return Math.min(baseSize, 100 * maxWidth / w);
 }
 function updateSlot(wrap, card, isCurrent){
-  const showNote = !!(card.noteShow && card.note);
   const styleText = styleLineText(card);
   /* One line each for abbreviation and full name: shrink by measured
      width instead of wrapping. Ellipsis (CSS) only at the floor size. */
@@ -2820,8 +2926,8 @@ function updateSlot(wrap, card, isCurrent){
      re-measuring every line of all three plates was pure waste. */
   const hole0 = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
   const showStamp0 = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
-  const key0 = [card.id, card.abbr, card.name, cardStyles(card).join(","), card.limitStyle, lang(), S.theme, S.textScale,
-               showNote ? card.note : "", card.ink, hole0,
+  const key0 = [card.id, card.abbr, card.name, cardStyles(card).join(","), card.limitStyle, lang(), S.theme,
+               card.ink, hole0, (cardById(card.id) || {}).infoText || "",
                card.split ? 1 : 0,
                Math.round(cardW), Math.round(cardH), showStamp0 ? 1 : 0].join("|");
   if (wrap._key === key0) return;
@@ -2829,22 +2935,12 @@ function updateSlot(wrap, card, isCurrent){
      height budget, no stack shifting for the hole icons or the
      split-pot badge — those marks live in fixed corners clear of
      the rows, so every card's lines land in the same place. */
-  const abbrSize = fitSize(card.abbr, cardH * 0.34 * (S.textScale || 1), cardW * 0.86,
+  const abbrSize = fitSize(card.abbr, cardH * 0.34, cardW * 0.86,
     "900 {s}px 'MGC Display', 'Hiragino Mincho ProN', serif", 0.06);
   const nameSize = Math.max(10.5, fitSize(card.name, cardH * 0.105, cardW * 0.74,
     "italic 600 {s}px 'MGC Serif', 'Hiragino Mincho ProN', serif", 0.06));
   const styleSize = Math.max(11, fitSize(styleText, Math.max(13, cardH * 0.068),
     cardW * 0.76, "700 {s}px 'MGC Display', serif", 0.20));
-  let noteSize = Math.max(12, cardH * 0.062);
-  /* Note wraps to at most two centred lines when long; beside the
-     split-pot badge it narrows so the two never touch. */
-  const noteWidth = card.split ? 0.44 : 0.84;
-  const noteLines = showNote
-    ? Math.min(2, Math.max(1, Math.ceil(
-        textWidth100(card.note, "italic 600 {s}px 'MGC Serif', serif", 0.05) * noteSize / 100
-        / (cardW * noteWidth))))
-    : 0;
-  if (noteLines > 1) noteSize = Math.max(10.5, cardH * 0.052);
   const hole = hole0;
   const showStamp = showStamp0;
   wrap._key = key0;
@@ -2861,23 +2957,12 @@ function updateSlot(wrap, card, isCurrent){
      bottom-right corner, clear of the style row above it. */
   wrap._split.style.display = card.split ? "" : "none";
   if (card.split) wrap._split.style.fontSize = Math.max(12, cardH * 0.058) + "px";
-  /* Note line: fixed row under the style line, wrapping to at most
-     two lines; narrowed beside the SPLIT POT badge (above). */
-  setText(wrap._note, showNote ? card.note : "");
-  wrap._note.style.fontSize = noteSize + "px";
-  wrap._note.style.width = (noteWidth * 100) + "%";
-  /* Beside the split-pot badge the note box shifts left of it. */
-  wrap._note.style.left = card.split ? "30%" : "50%";
-  wrap._note.style.whiteSpace = "normal";
-  wrap._note.style.display = showNote ? "-webkit-box" : "none";
-  wrap._note.style.webkitBoxOrient = "vertical";
-  wrap._note.style.webkitLineClamp = "2";
   /* Explanation button (replaces the old starting-hand mini cards):
      only the centre plate is tappable; peeks are inert. */
   wrap._cardId = card.id;
-  wrap._info.style.display = card.id === "__empty" ? "none" : "";
+  wrap._info.style.display = (card.id === "__empty" || !hasCardInfo(cardById(card.id) || card)) ? "none" : "";
   wrap._info.tabIndex = isCurrent ? 0 : -1;
-  const infoSize = Math.max(36, Math.min(48, cardH * 0.17));
+  const infoSize = Math.max(38, Math.min(46, cardH * 0.16));
   wrap._info.style.width = infoSize + "px";
   wrap._info.style.height = infoSize + "px";
   wrap._info.style.fontSize = Math.round(infoSize * 0.52) + "px";
@@ -2909,14 +2994,14 @@ function renderCarousel(){
     if (!n) {
       wrap.style.display = slot === 0 ? "" : "none";
       if (slot === 0) updateSlot(wrap,
-        {id:"__empty", abbr:"\u2014", name:t("emptySetCard"), gameStyle:"", limitStyle:"", noteShow:false, note:"", ink:"#333333", holeCards:0, split:false}, false);
+        {id:"__empty", abbr:"\u2014", name:t("emptySetCard"), gameStyle:"", limitStyle:"", ink:"#333333", holeCards:0, split:false}, false);
       continue;
     }
     if (n === 1 && slot !== 0) { wrap.style.display = "none"; continue; }
     wrap.style.display = "";
     if (shuffleOn && slot === 1 && n > 1) {
       updateSlot(wrap, {id:"__shuffle", abbr:"?", name:"", gameStyles:[], limitStyle:"",
-        noteShow:false, note:"", ink:items[S.index].ink, holeCards:0, split:false}, false);
+        ink:items[S.index].ink, holeCards:0, split:false}, false);
     } else {
       updateSlot(wrap, items[((S.index + slot) % n + n) % n], slot === 0);
     }
@@ -2941,7 +3026,7 @@ function renderMeta(){
   const set = currentSet();
   const items = setItems();
   clampIndex();
-  setText($("setNameBtn"), set.name);
+  setText($("setNameLabel"), set.name);
   const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
   setText($("nextName"), shuffleOn && items.length > 1 ? "Next: ?"
     : next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
@@ -3616,57 +3701,64 @@ const LOW_TABLES = {
   "badugi27": [["2-3-4-5 / 7-5-4-3-2","1"],["2-3-4-6 / 7-6-4-3-2","2"]],
   "badugiA5": [["A-2-3-4 / A-2-3-4-5","1"],["A-2-3-5 / A-2-3-4-6","2"]]
 };
-function dealDiagram(card){
+/* Explanation is one free-text field (v48). Card glyphs are stored
+   as [down] / [up] / [joker] tokens and rendered as small engraved
+   card marks -- never emoji. Default games ship a composed text in
+   all six languages; custom cards use the user's own text, and an
+   empty text hides the info button entirely. */
+function glyphHTML(kind){
+  return '<span class="mini-card ' + kind + '" aria-hidden="true"></span>';
+}
+function renderInfoText(text){
+  return esc(text)
+    .replace(/\[down\]/g, glyphHTML("down"))
+    .replace(/\[up\]/g, glyphHTML("up"))
+    .replace(/\[joker\]/g, glyphHTML("joker"))
+    .replace(/\n/g, "<br>");
+}
+function defaultInfoText(card){
+  const info = GAME_INFO[card.id];
+  if (!info) return "";
+  const loc = info[lang()] || info.en;
   const styles = cardStyles(card);
   const hole = Math.max(0, Math.min(10, card.holeCards || 0));
-  let groups = [];
-  if (styles.indexOf("stud") >= 0 && hole <= 3) {
-    groups = [["down",2],["up",1]];
-  } else if (styles.indexOf("flop") >= 0) {
-    groups = [["down",hole],["board",5]];
-  } else {
-    groups = [["down",hole]];
+  let deal = "";
+  if (hole) {
+    let glyphs;
+    if (styles.indexOf("stud") >= 0 && hole <= 3) glyphs = "[down][down][up]";
+    else if (styles.indexOf("flop") >= 0) glyphs = "[down]".repeat(hole) + " ＋ " + "[up]".repeat(5);
+    else glyphs = "[down]".repeat(hole);
+    deal = t("infoDeal") + "：" + glyphs + "（" + t("infoStart") + " " +
+      t("holeCardsCount",{n:hole}) + "）\n\n";
   }
-  return '<div class="deal-row">' + groups.map(([kind,n]) =>
-    '<div class="deal-group"><div class="deal-cards">' +
-    Array.from({length:n},() => '<span class="dealcard ' + kind + '"></span>').join("") +
-    '</div><div class="deal-label">' + esc(t(kind === "down" ? "infoDown" : kind === "up" ? "infoUp" : "infoBoard")) +
-    " ×" + n + "</div></div>").join("") + "</div>";
+  let text = deal +
+    t("infoObjective") + "：" + loc.o + "\n\n" +
+    t("infoFlow") + "：" + loc.f + "\n\n" +
+    t("infoMistake") + "：" + loc.m;
+  if (info.low && LOW_TABLES[info.low])
+    text += "\n\n" + t("infoLowTable") + "\n" +
+      LOW_TABLES[info.low].map(r => r[0] + " … #" + r[1]).join("\n");
+  if (card.split)
+    text += "\n\n" + t("infoSplit") + "\n" +
+      [1,2,3,4,5].map(i => i + ". " + t("splitStep" + i)).join("\n");
+  return text;
 }
-function splitGuideHTML(){
-  return '<div class="info-sec"><h3>' + esc(t("infoSplit")) + '</h3><ol class="split-steps">' +
-    [1,2,3,4,5].map(i => "<li>" + esc(t("splitStep" + i)) + "</li>").join("") + "</ol></div>";
+function cardInfoText(raw){
+  if (typeof raw.infoText === "string") return raw.infoText;
+  return defaultInfoText(displayCard(raw));
+}
+function hasCardInfo(raw){
+  return cardInfoText(raw).trim().length > 0;
 }
 function openGameInfo(cardId){
   const raw = cardById(cardId);
   if (!raw) return;
   const card = displayCard(raw);
-  const info = GAME_INFO[card.id];
-  const loc = info ? (info[lang()] || info.en) : null;
-  let html = '<div class="info-title">' + esc(card.abbr) + '</div>' +
+  const text = cardInfoText(raw);
+  $("infoBody").innerHTML =
+    '<div class="info-title">' + esc(card.abbr) + '</div>' +
     '<div class="info-sub">' + esc(card.name) + " · " + esc(styleLineText(card)) + "</div>" +
-    '<div class="info-sec"><h3>' + esc(t("infoDeal")) + " / " + esc(t("infoStart")) +
-    (card.holeCards ? " " + t("holeCardsCount",{n:card.holeCards}) : "") + "</h3>" +
-    dealDiagram(card) + "</div>";
-  if (loc) {
-    html += '<div class="info-sec"><h3>' + esc(t("infoObjective")) + "</h3><p>" + esc(loc.o) + "</p></div>" +
-      '<div class="info-sec"><h3>' + esc(t("infoFlow")) + "</h3><p>" + esc(loc.f) + "</p></div>" +
-      '<div class="info-sec"><h3>' + esc(t("infoMistake")) + "</h3><p>" + esc(loc.m) + "</p></div>";
-    if (info.low && LOW_TABLES[info.low]) {
-      html += '<div class="info-sec"><h3>' + esc(t("infoLowTable")) + '</h3><table class="low-table">' +
-        LOW_TABLES[info.low].map(r => "<tr><td>" + esc(r[0]) + "</td><td>#" + esc(r[1]) + "</td></tr>").join("") +
-        "</table></div>";
-    }
-  } else {
-    html += '<div class="info-sec"><p>' + esc(t("infoCustomNote")) + "</p></div>";
-  }
-  if (card.split) html += splitGuideHTML();
-  $("infoBody").innerHTML = html;
-  openSheet("infoSheet");
-}
-function openSplitGuide(){
-  $("infoBody").innerHTML = '<div class="info-title">' + esc(t("splitGuideHeading")) + "</div>" +
-    splitGuideHTML();
+    '<div class="info-text">' + renderInfoText(text) + "</div>";
   openSheet("infoSheet");
 }
 /* Shuffle demo for free/Creator: sample animation only. Nothing is
@@ -3741,7 +3833,6 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", () =
       /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
     setTimeout(() => scrollFieldIntoView(el), 60);
 });
-$("setNameBtn").addEventListener("click", () => { renderSetList(); renderSetEditor(); openSheet("setsSheet"); });
 $("setsBtn").addEventListener("click", () => { renderSetList(); renderSetEditor(); openSheet("setsSheet"); });
 $("cardsBtn").addEventListener("click", () => { renderCardList(); renderCardEditor(); openSheet("cardsSheet"); });
 $("settingsBtn").addEventListener("click", () => { renderSettings(); openSheet("settingsSheet"); });
@@ -3835,12 +3926,24 @@ function syncSetsLockUI(){
   banner.innerHTML = paidLabel(bannerText("setsLockedNote"));
   banner.classList.toggle("show", !isPaid());
 }
+let setEditorEl = null;
+function placeSetEditor(){
+  const box = $("setEditor") || setEditorEl, list = $("setList");
+  if (box) setEditorEl = box;
+  if (!box || !list) return;
+  const row = editingSetId && isPaid()
+    ? list.querySelector('[data-set-row="' + editingSetId + '"]') : null;
+  if (row) row.after(box);
+  else list.after(box);
+  box.classList.toggle("inline-editor", !!row);
+}
 function renderSetList(){
   syncSetsLockUI();
   const box = $("setList"); box.innerHTML = "";
   visibleSets().forEach(set => {
     const row = document.createElement("div");
     row.className = "row" + (set.id === currentSet().id ? " current" : "");
+    row.dataset.setRow = set.id;
     const names = setVisibleItems(set).map(c => displayCard(c).abbr).join(" · ");
     row.innerHTML = '<div class="grow"><div class="title">' + esc(set.name) + (set.preset ? t("presetMark") : t("customMark")) +
       '</div><div class="desc">' + esc(names || t("noGames")) + "</div></div>";
@@ -3874,7 +3977,7 @@ function renderSetList(){
     dup.addEventListener("click", () => {
       if (!isPaid()) { showPaywall(); return; }
       if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
-      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice() };
+      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice(), off: (set.off || []).slice() };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
       scrollEditorIntoView($("setEditor")); toast(t("duplicatedSet"));
     });
@@ -3895,11 +3998,12 @@ function renderSetList(){
     }
     box.appendChild(row);
   });
+  placeSetEditor();
 }
 $("newSetBtn").addEventListener("click", () => {
   if (!isPaid()) { showPaywall(); return; }
   if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
-  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [] };
+  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [], off: [] };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
   toast(t("createdSet"));
@@ -3916,6 +4020,7 @@ function orderStripHTML(set){
 function renderSetEditor(){
   setNameDirty = false;
   const box = $("setEditor");
+  placeSetEditor();
   if (!isPaid()) { renderSetEditorPreview(box); return; }
   const set = S.sets.find(x => x.id === editingSetId);
   if (!set || set.preset || !setVisible(set)) { box.innerHTML = ""; return; }
@@ -3924,11 +4029,12 @@ function renderSetEditor(){
     '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
     '<input type="text" id="setNameInput" maxlength="32" value="' + esc(set.name) + '">' +
     orderStripHTML(set) +
-    '<div class="editor-tabs">' +
-    '<button type="button" data-settab="order" class="' + (setEditorTab==="order"?"sel":"") + '">' +
+    '<div class="editor-tabs" role="tablist">' +
+    '<button type="button" role="tab" aria-selected="' + (setEditorTab==="order") + '" data-settab="order" class="' + (setEditorTab==="order"?"sel":"") + '">' +
       esc(t("tabOrder")) + " (" + count + ")</button>" +
-    '<button type="button" data-settab="add" class="' + (setEditorTab==="add"?"sel":"") + '">' +
+    '<button type="button" role="tab" aria-selected="' + (setEditorTab==="add") + '" data-settab="add" class="' + (setEditorTab==="add"?"sel":"") + '">' +
       esc(t("tabAdd")) + "</button></div>" +
+    '<p class="editor-mode-note">' + esc(t(setEditorTab === "order" ? "tabOrderDesc" : "tabAddDesc")) + "</p>" +
     '<div id="setTabBody"></div>';
   $("setNameInput").addEventListener("input", e => {
     setNameDirty = e.target.value.trim() !== set.name;
@@ -3969,10 +4075,13 @@ function renderSetAddTab(set){
       const dc = displayCard(raw);
       const styles = cardStyles(raw).map(x => GAME_STYLES[x]).join(" / ");
       return '<div class="row"><div class="grow"><div class="title">' + esc(dc.abbr) +
-        (counts[raw.id] ? ' <span class="added-badge">' + esc(t("addedBadge",{n:counts[raw.id]})) + "</span>" : "") +
+        (counts[raw.id] ? ' <span class="added-badge">' + esc(t("addedBadge")) + "</span>" : "") +
         '</div><div class="desc">' + esc(dc.name) + (styles ? " · " + esc(styles) : "") + "</div></div>" +
         '<button type="button" class="row-info" data-info="' + esc(raw.id) + '" aria-label="i">i</button>' +
-        '<button type="button" class="add-btn" data-add="' + esc(raw.id) + '" aria-label="' + esc(t("add")) + '">＋</button></div>';
+        '<button type="button" class="add-btn" data-add="' + esc(raw.id) + '"' +
+        (counts[raw.id] ? ' disabled aria-disabled="true" title="' + esc(t("alreadyInSet")) + '"' : "") +
+        ' aria-label="' + esc(counts[raw.id] ? t("alreadyInSet") : t("add")) + '">' +
+        (counts[raw.id] ? "✓" : "＋") + "</button></div>";
     }).join("") : '<div class="sub">' + esc(t("noMatch")) + "</div>") + "</div>";
   const search = $("setAddSearch");
   search.addEventListener("input", () => {
@@ -3989,6 +4098,7 @@ function renderSetAddTab(set){
     b.addEventListener("click", () => openGameInfo(b.getAttribute("data-info"))));
   body.querySelectorAll("[data-add]").forEach(b =>
     b.addEventListener("click", () => {
+      if (set.items.indexOf(b.getAttribute("data-add")) >= 0) { toast(t("alreadyInSet")); return; }
       if (set.items.length >= MAX_SET_ITEMS) { toast(t("setItemsLimitReached", {n:MAX_SET_ITEMS})); return; }
       stopShuffle();
       set.items.push(b.getAttribute("data-add"));
@@ -4017,12 +4127,13 @@ function renderSetEditorPreview(box){
         (i+1) + ". " + esc(dc.abbr) + '</div><div class="desc">' + esc(dc.name) + '</div></div>' +
         '<button class="mini-btn" disabled aria-label="' + esc(t("moveUp")) + '">' + ICON_UP + '</button>' +
         '<button class="mini-btn" disabled aria-label="' + esc(t("moveDown")) + '">' + ICON_DOWN + '</button>' +
-        '<button class="mini-btn danger" disabled>' + esc(t("remove")) + '</button></div>';
+        '<span class="play-switch"><input type="checkbox" checked disabled><span class="track"></span><span>ON</span></span></div>';
     }).join("") +
     '</div>' + lockChipHTML() + '</div>';
   bindLockOverlays(box);
 }
 function visibleItemPositions(set){
+  /* Editor positions include OFF items; play lists skip them. */
   const pos = [];
   set.items.forEach((id, i) => { const c = cardById(id); if (c && cardVisible(c)) pos.push(i); });
   return pos;
@@ -4031,14 +4142,16 @@ function renderSetItems(set){
   const box = $("setItems"); box.innerHTML = "";
   visibleItemPositions(set).forEach((i, vi) => {
     const card = displayCard(cardById(set.items[i]));
+    const isOff = (set.off || []).indexOf(set.items[i]) >= 0;
     const row = document.createElement("div");
-    row.className = "row"; row.dataset.idx = i;
+    row.className = "row" + (isOff ? " is-off" : ""); row.dataset.idx = i;
     row.innerHTML = '<span class="handle" title="' + esc(t("dragReorder")) + '">' + ICON_GRIP + '</span>' +
       '<div class="grow"><div class="title">' + (vi+1) + ". " + esc(card ? card.abbr : "?") + '</div>' +
       '<div class="desc">' + esc(card ? card.name : "") + "</div></div>";
     const info = document.createElement("button");
     info.className = "row-info"; info.type = "button"; info.textContent = "i";
     info.setAttribute("aria-label", "i");
+    if (!hasCardInfo(card)) info.style.display = "none";
     info.addEventListener("click", () => openGameInfo(set.items[i]));
     const up = document.createElement("button"); up.className = "mini-btn"; up.innerHTML = ICON_UP;
     up.setAttribute("aria-label", t("moveUp"));
@@ -4046,13 +4159,20 @@ function renderSetItems(set){
     const down = document.createElement("button"); down.className = "mini-btn"; down.innerHTML = ICON_DOWN;
     down.setAttribute("aria-label", t("moveDown"));
     down.addEventListener("click", () => moveItem(set, vi, 1));
-    const del = document.createElement("button"); del.className = "mini-btn danger"; del.textContent = t("remove");
-    del.addEventListener("click", () => {
-      const removed = cardById(set.items[i]);
-      stopShuffle(); set.items.splice(i, 1); save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
-      toast(t("removedGame", {abbr: removed ? removed.abbr : ""}));
+    const sw = document.createElement("label");
+    sw.className = "play-switch";
+    sw.innerHTML = '<input type="checkbox"' + (isOff ? "" : " checked") +
+      ' aria-label="ON/OFF"><span class="track"></span><span>' +
+      esc(t(isOff ? "playOff" : "playOn")) + "</span>";
+    sw.querySelector("input").addEventListener("change", e => {
+      stopShuffle();
+      set.off = set.off || [];
+      const id = set.items[i];
+      if (e.target.checked) set.off = set.off.filter(x => x !== id);
+      else if (set.off.indexOf(id) < 0) set.off.push(id);
+      save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
     });
-    row.append(info, up, down, del);
+    row.append(info, up, down, sw);
     box.appendChild(row);
     attachRowDrag(row, set, vi);
   });
@@ -4117,7 +4237,7 @@ function layoutCardsSheet(){
   const panel = $("cardsSheet").querySelector(".panel");
   const banner = $("cardsLockBanner"), cta = panel.querySelector(".paywall-cta"),
         actions = $("newCardActions"), editor = $("cardEditor"), list = $("cardList");
-  const order = isPaid() ? [banner, cta, actions, editor, list]
+  const order = isPaid() ? [banner, cta, actions, list, editor]
                          : [list, banner, cta, actions, editor];
   order.forEach(el => panel.appendChild(el));
   list.style.marginTop = isPaid() ? "14px" : "0";
@@ -4134,12 +4254,11 @@ function renderCardList(){
   S.cards.filter(cardVisible).forEach(rawCard => {
     const card = displayCard(rawCard);
     const row = document.createElement("div");
-    row.className = "row";
+    row.className = "row"; row.dataset.cardRow = rawCard.id;
     row.innerHTML = '<span style="width:18px;height:18px;border-radius:50%;flex:0 0 auto;background:' +
       esc(card.ink) + '"></span><div class="grow"><div class="title">' + esc(card.abbr) +
       '</div><div class="desc">' + esc(card.name) +
       (styleLineText(card) ? " · " + esc(styleLineText(card)) : "") +
-      (card.noteShow && card.note ? " · " + esc(card.note) : "") +
       (card.holeCards ? " · " + t("holeCardsCount", {n:card.holeCards}) : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.innerHTML = isPaid() ? esc(t("edit")) : paidSuffix(t("edit"));
@@ -4151,16 +4270,29 @@ function renderCardList(){
     const info = document.createElement("button");
     info.className = "row-info"; info.type = "button"; info.textContent = "i";
     info.setAttribute("aria-label", "i");
+    if (!hasCardInfo(card)) info.style.display = "none";
     info.addEventListener("click", () => openGameInfo(card.id));
     row.append(info, edit);
     box.appendChild(row);
   });
+  placeCardEditor();
+}
+let cardEditorEl = null;
+function placeCardEditor(){
+  const box = $("cardEditor") || cardEditorEl, list = $("cardList");
+  if (box) cardEditorEl = box;
+  if (!box || !list) return;
+  const row = editingCardId && isPaid()
+    ? list.querySelector('[data-card-row="' + editingCardId + '"]') : null;
+  if (row) row.after(box);
+  else list.after(box);
+  box.classList.toggle("inline-editor", !!row);
 }
 $("newCardBtn").addEventListener("click", async () => {
   if (!isPaid()) { showPaywall(); return; }
   if (!(await guardUnsaved("cardsSheet"))) return;
   if (S.cards.length >= MAX_CARDS) { toast(t("cardLimitReached", {n:MAX_CARDS})); return; }
-  const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", gameStyles:["flop"], limitStyle:"fixedlimit", noteShow:false, note:"", ink:INKS[0], holeCards:2, split:false };
+  const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", gameStyles:["flop"], limitStyle:"fixedlimit", ink:INKS[0], holeCards:0, split:false };
   S.cards.push(card); save(); editingCardId = card.id;
   renderCardList(); renderCardEditor(); scrollEditorIntoView($("cardEditor"));
 });
@@ -4169,50 +4301,88 @@ function styleOptions(map, current){
     Object.keys(map).map(k =>
       '<option value="' + k + '"' + (k === current ? " selected" : "") + '>' + map[k] + '</option>').join("");
 }
+function chipRow(id, entries, selected, multi){
+  return '<div class="style-chips' + (multi ? "" : " limit-chips") + '" id="' + id + '">' +
+    entries.map(([k,label]) => '<button type="button" class="style-chip' +
+      (selected.indexOf(k) >= 0 ? " sel" : "") + '" data-chip="' + k +
+      '" aria-pressed="' + (selected.indexOf(k) >= 0) + '">' + esc(label) + "</button>").join("") +
+    "</div>";
+}
 function renderCardEditor(){
   const box = $("cardEditor");
   cardEditorDirty = false;
+  placeCardEditor();
   if (!isPaid()) { renderCardEditorPreview(box); return; }
   const card = cardById(editingCardId);
   if (!card) { box.innerHTML = ""; return; }
+  const prefill = cardInfoText(card);
+  ceInfoInitial = prefill;
+  ceLimit = card.limitStyle || "";
   box.innerHTML = "<h3>" + esc(t("cardEditorHeading")) + "</h3>" +
     '<div class="form-grid">' +
     '<div><label>' + esc(t("abbrLabel")) + '</label><input type="text" id="ceAbbr" maxlength="16" value="' + esc(card.abbr) + '"></div>' +
-    '<div><label>Game Style</label><div class="style-chips" id="ceStyles">' +
-    ["flop","draw","stud"].map(k => '<button type="button" class="style-chip' +
-      (cardStyles(card).indexOf(k) >= 0 ? " sel" : "") + '" data-style="' + k + '">' +
-      GAME_STYLES[k] + "</button>").join("") + "</div></div>" +
-    '<div style="grid-column:1/-1"><label>' + esc(t("fullNameLabel")) + '</label><input type="text" id="ceName" maxlength="48" value="' + esc(card.name) + '"></div>' +
-    '<div><label>Limit Style</label><select id="ceLimitStyle">' + styleOptions(LIMIT_STYLES, card.limitStyle) + '</select></div>' +
-    '<div><label>' + esc(t("startingCardsLabel")) + '</label>' +
-    '<input type="number" id="ceHole" min="0" max="10" step="1" value="' + (card.holeCards || 0) + '"></div>' +
+    '<div><label>' + esc(t("fullNameLabel")) + '</label><input type="text" id="ceName" maxlength="48" value="' + esc(card.name) + '"></div>' +
     "</div>" +
+    '<div class="editor-field"><label>Game Style</label>' +
+    chipRow("ceStyles", ["flop","draw","stud"].map(k => [k, GAME_STYLES[k]]), cardStyles(card), true) + "</div>" +
+    '<div class="editor-field"><label>Limit Style</label>' +
+    chipRow("ceLimits", [["", t("noneOption")]].concat(
+      Object.keys(LIMIT_STYLES).map(k => [k, LIMIT_STYLES[k]])), [ceLimit], false) + "</div>" +
     '<label class="check-row"><input type="checkbox" id="ceSplit"' + (card.split ? " checked" : "") +
     '>' + esc(t("splitCheck")) + '</label>' +
-    '<label class="check-row"><input type="checkbox" id="ceNoteShow"' + (card.noteShow ? " checked" : "") +
-    '>' + esc(t("noteShowCheck")) + '</label>' +
-    '<div><label>' + esc(t("noteLabel")) + '</label>' +
-    '<input type="text" id="ceNote" maxlength="60" value="' + esc(card.note || "") + '" placeholder="' + esc(t("notePlaceholder")) + '"></div>' +
-    '<label style="font-size:13px;opacity:.8;display:block;margin-top:12px">' + esc(t("inkLabel")) + '</label>' +
+    '<div class="editor-field"><label>' + esc(t("inkLabel")) + '</label>' +
     '<div class="swatches" id="ceSwatches"></div>' +
+    '<p class="io-note">' + esc(t("inkHint")) + "</p></div>" +
+    '<div class="editor-field"><label>' + esc(t("infoFreeLabel")) + "</label>" +
+    '<div class="glyph-row">' +
+    [["down","glyphDown"],["up","glyphUp"],["joker","glyphJoker"]].map(([k,label]) =>
+      '<button type="button" class="glyph-btn" data-glyph="' + k + '">' +
+      glyphHTML(k) + esc(t(label)) + "</button>").join("") +
+    "</div>" +
+    '<textarea id="ceInfoText" maxlength="2000" rows="7" placeholder="' +
+    esc(t("infoPlaceholder")) + '">' + esc(prefill) + "</textarea></div>" +
     '<div class="actions"><button class="mini-btn primary" id="ceSave">' + esc(t("save")) + '</button>' +
     '<button class="mini-btn danger" id="ceDelete">' + esc(t("deleteCardBtn")) + '</button></div>';
   let ink = card.ink;
   cardEditorInk = ink;
   window.__ceStyles = cardStyles(card).slice();
-  box.querySelectorAll("[data-style]").forEach(b =>
+  box.querySelectorAll("#ceStyles [data-chip]").forEach(b =>
     b.addEventListener("click", () => {
-      const k = b.getAttribute("data-style");
+      const k = b.getAttribute("data-chip");
       const i = window.__ceStyles.indexOf(k);
       if (i >= 0) window.__ceStyles.splice(i, 1); else window.__ceStyles.push(k);
       b.classList.toggle("sel", i < 0);
+      b.setAttribute("aria-pressed", i < 0 ? "true" : "false");
+      refreshCardDirty();
+    }));
+  box.querySelectorAll("#ceLimits [data-chip]").forEach(b =>
+    b.addEventListener("click", () => {
+      ceLimit = b.getAttribute("data-chip");
+      box.querySelectorAll("#ceLimits [data-chip]").forEach(x => {
+        const on = x.getAttribute("data-chip") === ceLimit;
+        x.classList.toggle("sel", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      refreshCardDirty();
+    }));
+  box.querySelectorAll("[data-glyph]").forEach(b =>
+    b.addEventListener("click", () => {
+      const ta = $("ceInfoText");
+      const token = "[" + b.getAttribute("data-glyph") + "]";
+      const start = ta.selectionStart == null ? ta.value.length : ta.selectionStart;
+      const end = ta.selectionEnd == null ? start : ta.selectionEnd;
+      ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + token.length;
       refreshCardDirty();
     }));
   const sw = $("ceSwatches");
   INKS.forEach(color => {
     const b = document.createElement("button");
+    b.type = "button";
     b.className = "swatch" + (color === ink ? " sel" : "");
     b.style.background = color;
+    b.setAttribute("aria-label", color);
     b.addEventListener("click", () => {
       ink = color; cardEditorInk = color; refreshCardDirty();
       sw.querySelectorAll(".swatch").forEach(x => x.classList.remove("sel"));
@@ -4220,14 +4390,18 @@ function renderCardEditor(){
     });
     sw.appendChild(b);
   });
+  const custom = document.createElement("label");
+  custom.className = "custom-color";
   const colorInput = document.createElement("input");
   colorInput.type = "color"; colorInput.value = /^#[0-9a-f]{6}$/i.test(ink) ? ink : "#333333";
-  colorInput.style.cssText = "width:44px;height:34px;border:none;background:none;padding:0";
+  colorInput.setAttribute("aria-label", t("customColor"));
   colorInput.addEventListener("input", () => {
     ink = colorInput.value; cardEditorInk = ink; refreshCardDirty();
     sw.querySelectorAll(".swatch").forEach(x => x.classList.remove("sel"));
   });
-  sw.appendChild(colorInput);
+  custom.appendChild(colorInput);
+  custom.appendChild(document.createTextNode(t("customColor")));
+  sw.appendChild(custom);
   box.oninput = refreshCardDirty;
   box.onchange = refreshCardDirty;
   cardEditorInitial = JSON.stringify(cardEditorValues());
@@ -4236,13 +4410,12 @@ function renderCardEditor(){
   $("ceDelete").addEventListener("click", async () => {
     if (!(await confirmDialog(t("confirmDeleteCard", {abbr:card.abbr}), t("delete")))) return;
     S.cards = S.cards.filter(c => c.id !== card.id);
-    S.sets.forEach(s => { s.items = s.items.filter(id => id !== card.id); });
+    S.sets.forEach(s => { s.items = s.items.filter(id => id !== card.id); s.off = (s.off || []).filter(id => id !== card.id); });
     editingCardId = null; cardEditorDirty = false;
     save(); clampIndex(); renderAll(); renderCardList(); renderCardEditor();
     toast(t("deletedCard"));
   });
 }
-
 
 /* Free view: the card editor stays visible as a locked preview
    using a free game's pristine contents, never a blank area.
@@ -4250,26 +4423,34 @@ function renderCardEditor(){
 function renderCardEditorPreview(box){
   const raw = S.cards.filter(cardVisible)[0];
   const card = raw ? displayCard(raw)
-    : { abbr:"NEW", name:"New Game", gameStyle:"flop", limitStyle:"fixedlimit",
-        noteShow:false, note:"", ink:INKS[0], holeCards:2, split:false };
+    : { abbr:"NEW", name:"New Game", gameStyle:"flop", gameStyles:["flop"], limitStyle:"fixedlimit",
+        ink:INKS[0], holeCards:0, split:false };
+  const builtIn = GAME_INFO[card.id] ? (GAME_INFO[card.id][lang()] || GAME_INFO[card.id].en) : null;
   box.innerHTML = '<div class="locked-preview-wrap"><div class="locked-preview-inner">' +
     "<h3>" + esc(t("cardEditorHeading")) + "</h3>" +
     '<div class="form-grid">' +
     '<div><label>' + esc(t("abbrLabel")) + '</label><input type="text" disabled value="' + esc(card.abbr) + '"></div>' +
-    '<div><label>Game Style</label><div class="style-chips">' +
+    '<div><label>' + esc(t("fullNameLabel")) + '</label><input type="text" disabled value="' + esc(card.name) + '"></div></div>' +
+    '<div class="editor-field"><label>Game Style</label><div class="style-chips">' +
     ["flop","draw","stud"].map(k => '<button type="button" class="style-chip' +
       (cardStyles(card).indexOf(k) >= 0 ? " sel" : "") + '" disabled>' + GAME_STYLES[k] + "</button>").join("") +
     "</div></div>" +
-    '<div style="grid-column:1/-1"><label>' + esc(t("fullNameLabel")) + '</label><input type="text" disabled value="' + esc(card.name) + '"></div>' +
-    '<div><label>Limit Style</label><select disabled>' + styleOptions(LIMIT_STYLES, card.limitStyle) + '</select></div>' +
-    '<div><label>' + esc(t("startingCardsLabel")) + '</label>' +
-    '<input type="number" disabled value="' + (card.holeCards || 0) + '"></div></div>' +
+    '<div class="editor-field"><label>Limit Style</label><div class="style-chips limit-chips">' +
+    [["", t("noneOption")]].concat(Object.keys(LIMIT_STYLES).map(k => [k, LIMIT_STYLES[k]]))
+      .map(([k,label]) => '<button type="button" class="style-chip' +
+        (card.limitStyle === k ? " sel" : "") + '" disabled>' + esc(label) + "</button>").join("") +
+    "</div></div>" +
     '<label class="check-row"><input type="checkbox" disabled' + (card.split ? " checked" : "") + '>' + esc(t("splitCheck")) + '</label>' +
-    '<label class="check-row"><input type="checkbox" disabled' + (card.noteShow ? " checked" : "") + '>' + esc(t("noteShowCheck")) + '</label>' +
-    '<div><label>' + esc(t("noteLabel")) + '</label><input type="text" disabled value="' + esc(card.note || "") + '"></div>' +
-    '<label style="font-size:13px;opacity:.8;display:block;margin-top:12px">' + esc(t("inkLabel")) + '</label>' +
+    '<div class="editor-field"><label>' + esc(t("inkLabel")) + '</label>' +
     '<div class="swatches">' + INKS.map(color =>
-      '<button class="swatch' + (color === card.ink ? " sel" : "") + '" disabled style="background:' + esc(color) + '"></button>').join("") + '</div>' +
+      '<button class="swatch' + (color === card.ink ? " sel" : "") + '" disabled style="background:' + esc(color) + '"></button>').join("") + '</div></div>' +
+    '<div class="editor-field"><label>' + esc(t("infoFreeLabel")) + "</label>" +
+    '<div class="glyph-row">' +
+    [["down","glyphDown"],["up","glyphUp"],["joker","glyphJoker"]].map(([k,label]) =>
+      '<button type="button" class="glyph-btn" disabled>' + glyphHTML(k) + esc(t(label)) + "</button>").join("") +
+    "</div>" +
+    '<textarea disabled rows="5" placeholder="' + esc(t("infoPlaceholder")) + '">' +
+    esc(cardInfoText(raw || card)) + "</textarea></div>" +
     '<div class="actions"><button class="mini-btn primary" disabled>' + esc(t("save")) + '</button>' +
     '<button class="mini-btn danger" disabled>' + esc(t("deleteCardBtn")) + '</button></div>' +
     '</div>' + lockChipHTML() + '</div>';
@@ -4280,8 +4461,6 @@ function renderSettings(){
   renderPaywall();
   document.querySelectorAll("[data-tier]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-tier") === tier()));
-  document.querySelectorAll("[data-textsize]").forEach(b =>
-    b.classList.toggle("sel", parseFloat(b.getAttribute("data-textsize")) === S.textScale));
   document.querySelectorAll("[data-handed]").forEach(b =>
     b.classList.toggle("sel", (b.getAttribute("data-handed") === "left") === !!S.leftHanded));
   [["logoSection","logoLockBanner"],["ioSection","ioLockBanner"]].forEach(([sec, ban]) => {
@@ -4350,20 +4529,13 @@ document.querySelectorAll("[data-tier]").forEach(b =>
     toast(t(next === "pro" ? "protoProOn" : next === "creator" ? "protoCreatorOn" : "protoFreeOn"));
   }));
 function applyPrefs(){
-  document.documentElement.style.setProperty("--textScale", S.textScale || 1);
   document.body.classList.toggle("lefty", !!S.leftHanded);
 }
-document.querySelectorAll("[data-textsize]").forEach(b =>
-  b.addEventListener("click", () => {
-    S.textScale = parseFloat(b.getAttribute("data-textsize")) || 1;
-    save(); applyPrefs(); renderAll(); renderSettings();
-  }));
 document.querySelectorAll("[data-handed]").forEach(b =>
   b.addEventListener("click", () => {
     S.leftHanded = b.getAttribute("data-handed") === "left";
     save(); applyPrefs(); renderSettings();
   }));
-$("splitGuideBtn").addEventListener("click", openSplitGuide);
 
 /* ===== Settings backup / restore (file transfer between devices) =====
    Format: a JSON file {app, version, exportedAt, state}, named
@@ -4377,21 +4549,6 @@ function clearPendingBackup(){
   if (box) box.hidden = true;
   const text = $("backupSummaryText");
   if (text) text.textContent = "";
-}
-function renderBackupSummary(){
-  const box = $("backupSummary");
-  if (!pendingBackup) { box.hidden = true; return; }
-  const state = pendingBackup.state;
-  const d = pendingBackup.exportedAt ? new Date(pendingBackup.exportedAt) : null;
-  const date = d && isFinite(d.getTime())
-    ? d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
-      "-" + String(d.getDate()).padStart(2, "0")
-    : t("backupDateUnknown");
-  $("backupSummaryText").textContent = t("importSummary", {
-    sets: state.sets.length, cards: state.cards.length,
-    logo: t(state.logo ? "backupLogoYes" : "backupLogoNo"), date
-  });
-  box.hidden = false;
 }
 function showBackupError(msg){
   const errBox = $("backupError");
