@@ -1289,6 +1289,35 @@ body.display-locked #counterMinus:active{transform:none}
   body[data-theme="classic"] .glyph-btn{background:linear-gradient(180deg,#fffaf0,#f0e2c2);
     border-color:rgba(120,90,40,.6);color:#4a3a1c}
   .glyph-btn:active{transform:translateY(1px)}
+
+  /* v49 added features */
+  .fav-btn{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer;flex:0 0 auto;opacity:.55}
+  .fav-btn.on{opacity:1;color:#d8ae55;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .weight-btn{min-width:52px}
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .tool-card{min-height:76px;border:1px solid rgba(201,162,79,.55);border-radius:12px;background:rgba(255,255,255,.05);color:inherit;padding:12px;text-align:left;cursor:pointer;font-size:16px;font-weight:800}
+  body[data-theme="classic"] .tool-card{background:linear-gradient(180deg,#fffaf0,#f0e2c2);color:#4a3a1c}
+  .tool-card small{display:block;font-size:12.5px;font-weight:600;opacity:.75;margin-top:5px;line-height:1.45}
+  .dealer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:14px 0}
+  .dealer-choice{min-height:72px;border:1px solid rgba(201,162,79,.6);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;cursor:pointer;padding:10px}
+  .dealer-choice b{display:block;font-size:21px;letter-spacing:.04em}.dealer-choice span{font-size:12px;opacity:.8}
+  .dice-face{font-size:104px;line-height:1;text-align:center;margin:18px 0;text-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .coin-face{width:128px;height:128px;margin:18px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#4a3508;background:radial-gradient(circle at 35% 28%,#ffe9a8,#d8ae55 58%,#8a6524);box-shadow:inset 0 0 0 5px rgba(255,246,214,.65),0 8px 22px rgba(0,0,0,.4)}
+  .bar-row{display:grid;grid-template-columns:92px 1fr 44px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+  .bar-track{height:18px;border-radius:999px;background:rgba(0,0,0,.28);overflow:hidden;border:1px solid rgba(201,162,79,.45)}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#8a6524,#e6c87e)}
+  .chip-scroll{max-height:168px;overflow:auto;border:1px solid rgba(201,162,79,.4);border-radius:10px;padding:8px;margin:8px 0}
+  .pick-chip{margin:3px;padding:8px 11px;border-radius:999px;border:1px solid rgba(201,162,79,.55);background:transparent;color:inherit;cursor:pointer;font-weight:700}
+  .pick-chip.sel{background:linear-gradient(180deg,#e9cf8f,#c9a24f);color:#3d2c0d}
+  .pick-chip.excl{background:#6d1f1a;color:#fff}
+  .share-preview{width:100%;border-radius:12px;border:1px solid rgba(201,162,79,.6);margin:12px 0}
+  .plate[data-finish="red"]{--ink:#8f1d22}.plate[data-finish="gold"]{--ink:#a37c2e}
+  .plate[data-finish="silver"]{--ink:#7d8791}.plate[data-finish="black"]{--ink:#151515}
+  .plate[data-finish="red"] .abbr{color:#a51f26}.plate[data-finish="gold"] .abbr{color:#b78a35;text-shadow:0 1px 0 rgba(255,246,214,.8),0 2px 5px rgba(0,0,0,.25)}
+  .plate[data-finish="silver"] .abbr{color:#8b96a1;text-shadow:0 1px 0 rgba(255,255,255,.85),0 2px 5px rgba(0,0,0,.22)}
+  .plate[data-finish="black"] .abbr{color:#171717}
+  #vetoBtn{display:none}#vetoBtn.show{display:inline-flex}
+  .time-left{margin-left:10px;opacity:.85;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1301,6 +1330,9 @@ body.display-locked #counterMinus:active{transform:none}
     <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード編集</button>
     <button class="tb-btn is-disabled" id="undoBtn" type="button" aria-label="元に戻す" title="元に戻す" data-i18n-aria="undoLabel" data-i18n-title="undoLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
     <button class="tb-btn" id="shuffleBtn" type="button" aria-pressed="false" aria-label="シャッフル" title="シャッフル" data-i18n-aria="shuffleLabel" data-i18n-title="shuffleLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4"/><path d="M3 17h4l2.5-2.5"/><path d="M13.5 9.5 17 6h4"/><path d="m18 3.5 3 2.5-3 2.5"/><path d="m18 14.5 3 2.5-3 2.5"/></svg></button>
+    <button class="tb-btn" id="vetoBtn" type="button" data-i18n="vetoLabel">拒否</button>
+    <button class="tb-btn" id="dealerBtn" type="button" aria-pressed="false" data-i18n="dealerShort">DC</button>
+    <button class="tb-btn" id="toolsBtn" type="button" data-i18n="toolsShort">道具</button>
     <div class="spacer"></div>
     <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
     <button class="tb-btn off" id="voiceBtn" type="button" aria-pressed="false" aria-label="音声アナウンス" title="音声アナウンス"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
@@ -1309,7 +1341,7 @@ body.display-locked #counterMinus:active{transform:none}
   </div>
   <button class="nav-arrow" id="prevBtn" type="button" aria-label="前のゲーム" data-i18n-aria="prevGame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
   <button class="nav-arrow" id="nextBtn" type="button" aria-label="次のゲーム" data-i18n-aria="nextGame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
-  <div id="gameMeta"><span class="next" id="nextName"></span></div>
+  <div id="gameMeta"><span class="next" id="nextName"></span><span class="time-left" id="timeLeft"></span></div>
   <div id="counter" role="button" tabindex="0" aria-label="ハンド数カウント（タップで+1）" data-i18n-aria="counterLabel">
     <button id="counterMinus" type="button" aria-label="ハンド数を1減らす" title="ハンド −1" data-i18n-aria="counterMinusLabel" data-i18n-title="handMinus">−</button>
     <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
@@ -1330,6 +1362,8 @@ body.display-locked #counterMinus:active{transform:none}
     <div id="setList"></div>
     <div class="actions">
       <button class="mini-btn primary" id="newSetBtn" data-i18n="newSet">＋ 新規セット</button>
+      <button class="mini-btn" id="autoSetBtn" data-i18n="autoTitle">セット自動作成</button>
+      <button class="mini-btn" id="balanceBtn" data-i18n="balanceTitle">バランス診断</button>
     </div>
     <div id="setEditor"></div>
   </div></div>
@@ -1342,6 +1376,16 @@ body.display-locked #counterMinus:active{transform:none}
     <div id="cardEditor"></div>
     <div id="cardList" style="margin-top:14px"></div>
   </div></div>
+  <div class="sheet" id="dealerSheet"><div class="panel">
+    <button class="close-x" type="button" data-close="dealerSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>DEALER'S CHOICE</h2><div class="sub" data-i18n="dealerNote">次のゲームを選んでください</div>
+    <div id="dealerBody"></div>
+  </div></div>
+  <div class="sheet" id="toolsSheet"><div class="panel">
+    <button class="close-x" type="button" data-close="toolsSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>TOOLS</h2><div class="sub" data-i18n="toolsNote">卓上ツールと記録</div>
+    <div id="toolsBody"></div>
+  </div></div>
   <div class="sheet" id="settingsSheet"><div class="panel">
     <button class="close-x" type="button" data-close="settingsSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2>SETTINGS</h2><div class="sub" data-i18n="settingsSub">表示とカウントの設定</div>
@@ -1352,7 +1396,7 @@ body.display-locked #counterMinus:active{transform:none}
     <div class="paywall-box" id="paywallBox">
       <div class="paywall-head">
         <div class="paywall-title"><span data-i18n="paywallTitle">有料機能のご案内</span></div>
-        <div class="paywall-price"><span id="paywallPrice">Creator ¥800 / Table Pro ¥1,600</span><small data-i18n="paywallOnce">買い切り</small></div>
+        <div class="paywall-price"><span id="paywallPrice">¥980</span><small data-i18n="paywallOnce">買い切り</small></div>
       </div>
       <p class="paywall-sub" data-i18n="paywallSub">一度の購入で、以下すべてが使えるようになります。</p>
       <ul class="paywall-features">
@@ -1360,10 +1404,13 @@ body.display-locked #counterMinus:active{transform:none}
         <li data-i18n="featCards">追加カード設定（カードの作成・編集）</li>
         <li data-i18n="featLogo">店・クラブのロゴ表示</li>
         <li data-i18n="featIo">設定バックアップ（ファイルで端末間移行・ロゴ含む）</li>
-        <li data-i18n="paywallPro">Table Pro（上位版）：シャッフルプレイ（デモは無料で試せます）</li>
+        <li data-i18n="featShuffle">シャッフルプレイ（デモは無料で試せます）</li>
+        <li data-i18n="featMore">ディーラーズチョイス・拒否権・お気に入り・重み付け・時間切替</li>
+        <li data-i18n="featCreate">セット自動作成・バランス診断・特殊色</li>
+        <li data-i18n="featShare">プレイ記録／セットボード画像・サイコロ／コイン</li>
       </ul>
       <div class="paywall-actions">
-        <button class="mini-btn" id="buyBtn" type="button">Creator ¥800</button>
+        <button class="mini-btn" id="buyBtn" type="button">¥980 で購入</button>
         <button class="mini-btn" id="restoreBtn" type="button" data-i18n="restoreBtn">購入を復元</button>
       </div>
       <p class="paywall-note" data-i18n="paywallPriceNote">表示価格は目安です。正式な価格はストアの購入画面でご確認ください。</p>
@@ -1373,8 +1420,7 @@ body.display-locked #counterMinus:active{transform:none}
       <div class="proto-note" data-i18n="protoNote">Web版プロトタイプ専用の切り替えです。製品版では除去されます。</div>
       <div class="actions" style="margin-top:0">
         <button class="mini-btn" data-tier="free" data-i18n="protoFree">無料</button>
-        <button class="mini-btn" data-tier="creator">Creator</button>
-        <button class="mini-btn" data-tier="pro">Table Pro</button>
+        <button class="mini-btn" data-tier="paid" data-i18n="protoPaid">有料</button>
       </div>
     </div>
     <h3 data-i18n="language">言語</h3>
@@ -1449,6 +1495,9 @@ body.display-locked #counterMinus:active{transform:none}
     <p class="sub" style="margin-top:8px" data-i18n="pixelShiftNote">焼き付き対策として、表示位置を数分ごとに数ピクセル自動でずらします。</p>
     <h3 data-i18n="targetHandsHeading">1ゲームのハンド数目安（0で無効）</h3>
     <input type="number" id="targetHandsInput" min="0" max="99" step="1">
+    <h3 data-i18n="timeTitle">時間ベース切替（分、0で無効）</h3>
+    <input type="number" id="timeSwitchInput" min="0" max="180" step="1">
+    <p class="sub" data-i18n="timeNote">設定した時間が過ぎると次のゲームへ自動で切り替えます。</p>
     <div class="lock-banner" id="ioLockBanner"></div>
     <div class="paywall-cta"><button class="paywall-cta-btn" type="button"></button><span class="paywall-cta-note" data-i18n="paywallPriceNote"></span></div>
     <div class="lockable" id="ioSection">
@@ -1527,7 +1576,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 48;
+const APP_VERSION = 49;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1653,9 +1702,8 @@ function isPresetSetId(id){ return PRESET_SET_IDS.indexOf(id) >= 0; }
    made from them) and the game cards themselves are kept. */
 const REMOVED_PRESET_SET_IDS = ["set-torse","set-8game"];
 function isRemovedPresetSetId(id){ return REMOVED_PRESET_SET_IDS.indexOf(id) >= 0; }
-function tier(){ return ["free","creator","pro"].indexOf(S.tier) >= 0 ? S.tier : (S.paid === false ? "free" : "creator"); }
+function tier(){ if (S.tier === "free" || S.tier === "paid") return S.tier; return (S.tier === "creator" || S.tier === "pro" || S.paid !== false) ? "paid" : "free"; }
 function isPaid(){ return tier() !== "free"; }
-function isPro(){ return tier() === "pro"; }
 const DEFAULT_IDS = new Set(DEFAULT_CARDS.map(c => c.id));
 function cardVisible(card){ return isPaid() || FREE_CARD_IDS.indexOf(card.id) >= 0; }
 /* A free game edited while paid shows its pristine default while free,
@@ -1745,8 +1793,8 @@ function defaultState(){
     sets: presetSets(),
     currentSetId: "set-horse",
     index: 0, handCount: 1,
-    targetHands: 0, language: detectLanguage(),
-    paid: true, tier: "creator", leftHanded: false,
+    targetHands: 0, timeSwitchMin: 0, record: null, language: detectLanguage(),
+    paid: true, tier: "paid", leftHanded: false,
     displayMode: "normal", autoDimMin: 5, wakeOn: true, theme: "modern",
     voiceOn: false, voiceGender: "female", guideSeen: false,
     logo: null // {src:dataURL(256px), shape:"circle"|"square", ver:n}
@@ -1771,7 +1819,7 @@ function normalizeState(s){
   const state = Object.assign(defaultState(), keepOnly(Object.assign({}, s),
     ["cards","sets","currentSetId","index","handCount","targetHands",
      "language","paid","tier","leftHanded","displayMode","autoDimMin","wakeOn",
-     "theme","voiceOn","voiceGender","logo","guideSeen"]));
+     "theme","voiceOn","voiceGender","logo","guideSeen","timeSwitchMin","record"]));
   state.cards = state.cards.filter(c => c && typeof c === "object" && typeof c.id === "string" && c.id);
   const seenCardIds = new Set();
   state.cards = state.cards.filter(c => !seenCardIds.has(c.id) && seenCardIds.add(c.id));
@@ -1821,10 +1869,10 @@ function normalizeState(s){
     }
   });
   if (typeof state.paid !== "boolean") state.paid = true;
-  /* Entitlement tiers (v47): old paid:true migrates to Creator,
-     paid:false to free. paid stays as a synced legacy flag. */
-  if (["free","creator","pro"].indexOf(s.tier) < 0)
-    state.tier = s.paid === false ? "free" : "creator";
+  /* Entitlement (v49): single paid tier. Legacy creator/pro and
+     paid:true migrate to paid; free stays free. paid stays as a
+     synced legacy flag. */
+  state.tier = (s.tier === "free" || (s.tier !== "creator" && s.tier !== "pro" && s.tier !== "paid" && s.paid === false)) ? "free" : "paid";
   state.paid = state.tier !== "free";
   if (typeof state.leftHanded !== "boolean") state.leftHanded = false;
   /* Saved/imported data from before the guide existed counts as
@@ -1832,7 +1880,7 @@ function normalizeState(s){
      genuinely fresh state (defaultState, never normalised) shows it. */
   if (typeof s.guideSeen !== "boolean") state.guideSeen = true;
   state.sets.forEach(set => {
-    keepOnly(set, ["id","name","preset","items","createdPaid","off"]);
+    keepOnly(set, ["id","name","preset","items","createdPaid","off","fav","weights"]);
     if (typeof set.name !== "string" || !set.name)
       set.name = {ja:"セット",en:"Set",es:"Conjunto",pt:"Conjunto",ko:"세트",zh:"组合"}[state.language] || "セット";
     set.items = set.items.filter(id => typeof id === "string").slice(0, MAX_SET_ITEMS);
@@ -1864,6 +1912,26 @@ function normalizeState(s){
   state.index = Math.max(0, Math.round(state.index));
   if (typeof state.targetHands !== "number" || !isFinite(state.targetHands)) state.targetHands = 0;
   state.targetHands = Math.max(0, Math.min(99, Math.round(state.targetHands)));
+  if (typeof state.timeSwitchMin !== "number" || !isFinite(state.timeSwitchMin)) state.timeSwitchMin = 0;
+  state.timeSwitchMin = Math.max(0, Math.min(180, Math.round(state.timeSwitchMin)));
+  if (!state.record || typeof state.record !== "object" || !Array.isArray(state.record.entries)) state.record = null;
+  else {
+    state.record.active = state.record.active === true;
+    state.record.startedAt = typeof state.record.startedAt === "number" ? state.record.startedAt : null;
+    state.record.endedAt = typeof state.record.endedAt === "number" ? state.record.endedAt : null;
+    state.record.entries = state.record.entries.filter(e => e && typeof e.abbr === "string").slice(0, 500).map(e => ({
+      cardId: typeof e.cardId === "string" ? e.cardId : "", abbr: e.abbr.slice(0,16),
+      name: typeof e.name === "string" ? e.name.slice(0,48) : "",
+      hands: Math.max(0, Math.min(9999, Math.round(e.hands || 0))),
+      at: typeof e.at === "number" ? e.at : null }));
+  }
+  state.sets.forEach(set => {
+    set.fav = set.fav === true;
+    const w = {};
+    if (set.weights && typeof set.weights === "object")
+      Object.keys(set.weights).forEach(id => { const v = Math.round(set.weights[id]); if (v >= 2 && v <= 3) w[id] = v; });
+    set.weights = w;
+  });
   if (["ja","en","es","pt","ko","zh"].indexOf(state.language) < 0) state.language = "ja";
   if (["normal","night"].indexOf(state.displayMode) < 0) state.displayMode = "normal";
   if (["modern","classic","felt"].indexOf(state.theme) < 0) state.theme = "modern";
@@ -1881,7 +1949,7 @@ function normalizeState(s){
      known games take their correct defaults, custom cards start blank. */
   state.cards.forEach(card => {
     keepOnly(card, ["id","abbr","name","gameStyle","gameStyles","limitStyle",
-      "ink","holeCards","split","customized","structure","info","infoText"]);
+      "ink","holeCards","split","customized","structure","info","infoText","fav","finish"]);
     const dc = DEFAULT_CARDS.find(d => d.id === card.id);
     ["abbr","name","ink"].forEach(k => {
       if (typeof card[k] !== "string") card[k] = dc ? dc[k] : "";
@@ -1931,6 +1999,8 @@ function normalizeState(s){
     if (dc && (card.id === "razz" || card.id === "stud" || card.id === "stud8") && card.holeCards === 7)
       card.holeCards = 2;
     if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
+    card.fav = card.fav === true;
+    if (["red","gold","silver","black"].indexOf(card.finish) < 0) delete card.finish;
     if (typeof card.infoText !== "string") {
       /* migrate the short-lived structured fields to free text */
       if (card.info && typeof card.info === "object")
@@ -2134,13 +2204,13 @@ document.addEventListener("keydown", e => {
    being edited) with unsaved changes asks save / discard / cancel
    instead of silently dropping the edits. */
 let cardEditorDirty = false, cardEditorInitial = "", cardEditorInk = null;
-let ceLimit = "", ceInfoInitial = null;
+let ceLimit = "", ceInfoInitial = null, ceFinish = "";
 let setNameDirty = false;
 function cardEditorValues(){
   if (!$("ceAbbr")) return null;
   return { abbr:$("ceAbbr").value, name:$("ceName").value,
     gameStyles:(window.__ceStyles||[]).slice().sort().join(","), limitStyle:ceLimit,
-    split:$("ceSplit").checked, ink:cardEditorInk,
+    split:$("ceSplit").checked, ink:cardEditorInk, finish:ceFinish,
     infoText:$("ceInfoText").value };
 }
 function refreshCardDirty(){
@@ -2164,6 +2234,7 @@ function saveCardEditor(){
   if (ceInfoInitial == null || infoNow.trim() !== ceInfoInitial.trim())
     card.infoText = infoNow.slice(0, 2000);
   card.ink = cardEditorInk;
+  if (ceFinish) card.finish = ceFinish; else delete card.finish;
   card.customized = true;
   cardEditorDirty = false;
   save(); editingCardId = null;
@@ -2616,11 +2687,10 @@ Object.assign(I18N.ja, {
   splitStep5:"両方勝てばスクープ（総取り）。",
   tabOrder:"ゲーム順", tabAdd:"カード追加", searchPlaceholder:"略称・正式名称で検索",
   filterAll:"すべて", filterCustom:"カスタム", addedBadge:"追加済み", noMatch:"該当するカードがありません",
-  demoTitle:"シャッフル デモ", demoNote:"Table Pro（¥1,600）の機能です。デモでは保存・共有はされず、閉じると元の画面に戻ります。",
-  demoAgain:"もう一度", demoClose:"閉じる", proOnly:"Table Pro",
-  protoCreatorOn:"Creator状態にしました（プロトタイプ）", protoProOn:"Table Pro状態にしました（プロトタイプ）",
-  paywallCreator:"Creator ¥800：セット／カード編集・ロゴ・バックアップ等",
-  paywallPro:"Table Pro ¥1,600：Creator全機能＋シャッフル等"
+  demoTitle:"シャッフル デモ", demoNote:"有料機能です（{price}・買い切りで全機能解放）。デモでは保存・共有はされず、閉じると元の画面に戻ります。",
+  demoAgain:"もう一度", demoClose:"閉じる", paidOnly:"有料",
+  protoPaid:"有料", protoPaidOn:"有料状態にしました（プロトタイプ）",
+  featShuffle:"シャッフルプレイ（デモは無料で試せます）"
 });
 Object.assign(I18N.en, {
   undoLabel:"Undo", shuffleLabel:"Shuffle", shuffleOnToast:"Shuffle on (Next is hidden)", shuffleOffToast:"Shuffle off",
@@ -2635,11 +2705,10 @@ Object.assign(I18N.en, {
   splitStep5:"Winning both sides is a scoop (whole pot).",
   tabOrder:"Game Order", tabAdd:"Add Cards", searchPlaceholder:"Search abbreviation or name",
   filterAll:"All", filterCustom:"Custom", addedBadge:"Added", noMatch:"No matching cards",
-  demoTitle:"Shuffle Demo", demoNote:"A Table Pro (¥1,600) feature. The demo saves and shares nothing; closing returns to your screen.",
-  demoAgain:"Again", demoClose:"Close", proOnly:"Table Pro",
-  protoCreatorOn:"Creator state (prototype)", protoProOn:"Table Pro state (prototype)",
-  paywallCreator:"Creator ¥800: set/card editing, logo, backup and more",
-  paywallPro:"Table Pro ¥1,600: all Creator features plus Shuffle and more"
+  demoTitle:"Shuffle Demo", demoNote:"A paid feature ({price}, one-time purchase unlocks everything). The demo saves and shares nothing; closing returns to your screen.",
+  demoAgain:"Again", demoClose:"Close", paidOnly:"Paid",
+  protoPaid:"Paid", protoPaidOn:"Paid state (prototype)",
+  featShuffle:"Shuffle play (free demo available)"
 });
 Object.assign(I18N.es, {
   undoLabel:"Deshacer", shuffleLabel:"Aleatorio", shuffleOnToast:"Aleatorio activado (siguiente oculto)", shuffleOffToast:"Aleatorio desactivado",
@@ -2654,11 +2723,10 @@ Object.assign(I18N.es, {
   splitStep5:"Ganar ambos lados es llevarse todo el bote.",
   tabOrder:"Orden", tabAdd:"Añadir cartas", searchPlaceholder:"Buscar abreviatura o nombre",
   filterAll:"Todo", filterCustom:"Personalizadas", addedBadge:"Añadida", noMatch:"Sin resultados",
-  demoTitle:"Demo aleatorio", demoNote:"Función Table Pro (¥1,600). La demo no guarda ni comparte nada; al cerrar vuelves a tu pantalla.",
-  demoAgain:"Otra vez", demoClose:"Cerrar", proOnly:"Table Pro",
-  protoCreatorOn:"Estado Creator (prototipo)", protoProOn:"Estado Table Pro (prototipo)",
-  paywallCreator:"Creator ¥800: edición de conjuntos/cartas, logo, copia y más",
-  paywallPro:"Table Pro ¥1,600: todo Creator más aleatorio y más"
+  demoTitle:"Demo aleatorio", demoNote:"Función de pago ({price}, compra única que desbloquea todo). La demo no guarda ni comparte nada; al cerrar vuelves a tu pantalla.",
+  demoAgain:"Otra vez", demoClose:"Cerrar", paidOnly:"Pago",
+  protoPaid:"Pago", protoPaidOn:"Estado de pago (prototipo)",
+  featShuffle:"Juego aleatorio (demo gratuita disponible)"
 });
 Object.assign(I18N.pt, {
   undoLabel:"Desfazer", shuffleLabel:"Aleatório", shuffleOnToast:"Aleatório ligado (próximo oculto)", shuffleOffToast:"Aleatório desligado",
@@ -2673,11 +2741,10 @@ Object.assign(I18N.pt, {
   splitStep5:"Vencer os dois lados é levar o pote inteiro.",
   tabOrder:"Ordem", tabAdd:"Adicionar cartas", searchPlaceholder:"Buscar sigla ou nome",
   filterAll:"Tudo", filterCustom:"Personalizadas", addedBadge:"Adicionada", noMatch:"Nenhum resultado",
-  demoTitle:"Demo aleatório", demoNote:"Recurso Table Pro (¥1,600). A demo não salva nem compartilha nada; fechar volta à sua tela.",
-  demoAgain:"De novo", demoClose:"Fechar", proOnly:"Table Pro",
-  protoCreatorOn:"Estado Creator (protótipo)", protoProOn:"Estado Table Pro (protótipo)",
-  paywallCreator:"Creator ¥800: edição de conjuntos/cartas, logo, backup e mais",
-  paywallPro:"Table Pro ¥1,600: tudo do Creator mais aleatório e mais"
+  demoTitle:"Demo aleatório", demoNote:"Recurso pago ({price}, compra única que libera tudo). A demo não salva nem compartilha nada; fechar volta à sua tela.",
+  demoAgain:"De novo", demoClose:"Fechar", paidOnly:"Pago",
+  protoPaid:"Pago", protoPaidOn:"Estado pago (protótipo)",
+  featShuffle:"Jogo aleatório (demo gratuita disponível)"
 });
 Object.assign(I18N.ko, {
   undoLabel:"되돌리기", shuffleLabel:"셔플", shuffleOnToast:"셔플 시작 (다음 게임은 숨겨집니다)", shuffleOffToast:"셔플 종료",
@@ -2692,11 +2759,10 @@ Object.assign(I18N.ko, {
   splitStep5:"양쪽 모두 이기면 스쿱 (전부 획득).",
   tabOrder:"게임 순서", tabAdd:"카드 추가", searchPlaceholder:"약칭·정식 명칭 검색",
   filterAll:"전체", filterCustom:"커스텀", addedBadge:"추가됨", noMatch:"해당 카드가 없습니다",
-  demoTitle:"셔플 데모", demoNote:"Table Pro (¥1,600) 기능입니다. 데모는 저장·공유되지 않으며 닫으면 원래 화면으로 돌아갑니다.",
-  demoAgain:"다시", demoClose:"닫기", proOnly:"Table Pro",
-  protoCreatorOn:"Creator 상태 (프로토타입)", protoProOn:"Table Pro 상태 (프로토타입)",
-  paywallCreator:"Creator ¥800: 세트/카드 편집·로고·백업 등",
-  paywallPro:"Table Pro ¥1,600: Creator 전 기능 + 셔플 등"
+  demoTitle:"셔플 데모", demoNote:"유료 기능입니다 ({price}, 1회 구매로 전 기능 해제). 데모는 저장·공유되지 않으며 닫으면 원래 화면으로 돌아갑니다.",
+  demoAgain:"다시", demoClose:"닫기", paidOnly:"유료",
+  protoPaid:"유료", protoPaidOn:"유료 상태 (프로토타입)",
+  featShuffle:"셔플 플레이 (무료 데모 가능)"
 });
 Object.assign(I18N.zh, {
   undoLabel:"撤销", shuffleLabel:"随机", shuffleOnToast:"随机开始（下一局已隐藏）", shuffleOffToast:"随机结束",
@@ -2711,11 +2777,10 @@ Object.assign(I18N.zh, {
   splitStep5:"两边都赢即全得（scoop）。",
   tabOrder:"游戏顺序", tabAdd:"添加卡片", searchPlaceholder:"搜索缩写或正式名称",
   filterAll:"全部", filterCustom:"自定义", addedBadge:"已添加", noMatch:"没有符合的卡片",
-  demoTitle:"随机演示", demoNote:"Table Pro（¥1,600）功能。演示不会保存或分享，关闭后返回原画面。",
-  demoAgain:"再来一次", demoClose:"关闭", proOnly:"Table Pro",
-  protoCreatorOn:"Creator 状态（原型）", protoProOn:"Table Pro 状态（原型）",
-  paywallCreator:"Creator ¥800：组合/卡片编辑、标志、备份等",
-  paywallPro:"Table Pro ¥1,600：Creator 全部功能＋随机等"
+  demoTitle:"随机演示", demoNote:"付费功能（{price}，一次购买解锁全部功能）。演示不会保存或分享，关闭后返回原画面。",
+  demoAgain:"再来一次", demoClose:"关闭", paidOnly:"付费",
+  protoPaid:"付费", protoPaidOn:"付费状态（原型）",
+  featShuffle:"随机玩法（可免费演示）"
 });
 Object.assign(I18N.ja,{infoPlaceholder:"例）配布：[down][down] ＋ ボード[up][up][up][up][up]\n目的：…\n進行：…\nよくある間違い：…", glyphDown:"裏向き", glyphUp:"表向き", glyphJoker:"ジョーカー", infoFreeLabel:"ゲーム説明（自由に書けます。空にするとⓘは出ません）"});
 Object.assign(I18N.ja,{infoHeading:"ゲーム説明（このカード用に編集できます）", inkHint:"色をタップして選ぶ", customColor:"自由な色", tabOrderDesc:"現在のモード：ゲーム順 — ドラッグ／↑↓で並び替え、ON/OFFでプレイ対象を切り替え", tabAddDesc:"現在のモード：カード追加 — ＋でセットの最後に追加（同じカードは1枚まで）", playOn:"ON", playOff:"OFF", alreadyInSet:"追加済みのため追加できません"});
@@ -2735,12 +2800,20 @@ Object.assign(I18N.ko,{guideCards:"카드 왼쪽 아래 \u24d8를 누르면 게�
 Object.assign(I18N.zh,{infoPlaceholder:"例）发牌：[down][down] + 公共牌 [up][up][up][up][up]\n目的：…\n流程：…\n常见错误：…", glyphDown:"暗牌", glyphUp:"明牌", glyphJoker:"百搭牌", infoFreeLabel:"游戏说明（自由填写，留空则不显示ⓘ）"});
 Object.assign(I18N.zh,{infoHeading:"游戏说明（可为此卡片编辑）", inkHint:"点按颜色进行选择", customColor:"自由颜色", tabOrderDesc:"当前模式：游戏顺序 — 拖动或用箭头排序，ON/OFF切换是否参与", tabAddDesc:"当前模式：添加卡片 — 点+添加（每张卡只能添加一次）", playOn:"ON", playOff:"OFF", alreadyInSet:"已添加，不能重复添加"});
 Object.assign(I18N.zh,{guideCards:"点按卡片左下角的\u24d8可查看游戏说明。"});
-Object.assign(I18N.ja,{paywallSub:"Creatorで編集機能、Table Proでシャッフル等の卓上機能が使えます。どちらも買い切りです。"});
-Object.assign(I18N.en,{paywallSub:"Creator unlocks editing; Table Pro adds table features such as Shuffle. Both are one-time purchases."});
-Object.assign(I18N.es,{paywallSub:"Creator desbloquea la edición; Table Pro añade funciones como Shuffle. Ambos son compras únicas."});
-Object.assign(I18N.pt,{paywallSub:"Creator libera a edição; Table Pro adiciona funções como Shuffle. Ambos são compras únicas."});
-Object.assign(I18N.ko,{paywallSub:"Creator는 편집 기능, Table Pro는 셔플 등 테이블 기능을 엽니다. 둘 다 일회성 구매입니다."});
-Object.assign(I18N.zh,{paywallSub:"Creator解锁编辑功能，Table Pro增加洗牌等桌面功能。均为一次性购买。"});
+
+/* v49 added-feature wording (6 languages) */
+Object.assign(I18N.ja, {"vetoLabel": "拒否", "dealerShort": "DC", "toolsShort": "道具", "dealerNote": "次のゲームを選んでください", "toolsNote": "卓上ツールと記録", "featMore": "ディーラーズチョイス・拒否権・お気に入り・重み付け・時間切替", "featCreate": "セット自動作成・バランス診断・特殊色", "featShare": "プレイ記録／セットボード画像・サイコロ／コイン", "timeTitle": "時間ベース切替（分、0で無効）", "timeNote": "設定した時間が過ぎると次のゲームへ自動で切り替えます。", "dealerTitle": "ディーラーズチョイス", "dealerDesc": "Next Gameのときに画面から次のゲームを選べます", "dealerOn": "ディーラーズチョイスをオンにしました", "dealerOff": "ディーラーズチョイスをオフにしました", "vetoDesc": "シャッフル結果を1回だけ引き直せます", "vetoUsed": "拒否権を使いました", "favLabel": "お気に入り", "weightLabel": "重み", "finishLabel": "特殊色／仕上げ", "finishNone": "なし", "finishRed": "赤", "finishGold": "金", "finishSilver": "銀", "finishBlack": "黒", "diceTitle": "サイコロ／コイン", "diceDesc": "席決め・ボタン決めに", "roll": "サイコロを振る", "flip": "コインを投げる", "heads": "表", "tails": "裏", "recordTitle": "プレイ記録", "recordDesc": "セッション開始／終了で区切り、画像で共有", "recordStart": "セッション開始", "recordEnd": "セッション終了", "recordActive": "記録中：{n}ゲーム", "recordNone": "記録はまだありません", "recordStarted": "プレイ記録を開始しました", "recordEnded": "プレイ記録を終了しました", "shareImage": "画像を共有", "downloadImage": "画像を保存", "boardTitle": "セットボード画像", "boardDesc": "現在のセット構成を画像で共有", "balanceTitle": "バランス診断", "balanceDesc": "種類・スプリット・リミットの偏りを見る", "autoTitle": "セット自動作成", "autoDesc": "種類数を指定して自動で組む", "autoCount": "種類数", "autoTendency": "傾向", "autoGenerate": "生成する", "autoReroll": "引き直す", "autoSave": "このセットを保存", "autoMust": "必ず入れる", "autoExclude": "入れない", "autoSaved": "自動作成セットを保存しました", "tendBalanced": "バランス型", "tendHilo": "ハイロー多め", "tendDraw": "ドロー多め", "tendBeginner": "初心者向け", "tendChaos": "カオス", "demoNote": "デモ表示です。{price}買い切りで全機能が使えます。保存・共有はできません。", "sampleLabel": "サンプル", "balanceStyle": "種類", "balanceSplit": "スプリット", "balanceLimit": "リミット", "balanceWarnStyle": "種類が偏っています", "balanceWarnSplit": "スプリット比率を確認してください", "balanceOk": "大きな偏りはありません", "balanceSuggest": "入替候補", "timeSet": "{n}分ごとに自動切替します", "timeOff": "時間ベース切替をオフにしました", "toolsBack": "道具一覧へ", "currentSetLabel": "現在のセット", "handsUnit": "{n}ハンド", "sessionLabel": "セッション", "gamesUnit": "{n}ゲーム"});
+Object.assign(I18N.en, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Tools", "dealerNote": "Choose the next game", "toolsNote": "Table tools and records", "featMore": "Dealer's Choice, veto, favorites, weights, timed switching", "featCreate": "Auto set builder, balance check, special finishes", "featShare": "Play record / set board images, dice / coin", "timeTitle": "Timed switching (minutes, 0 = off)", "timeNote": "Automatically moves to the next game after the set time.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Pick the next game on screen at Next Game", "dealerOn": "Dealer's Choice on", "dealerOff": "Dealer's Choice off", "vetoDesc": "Redraw a shuffle result once", "vetoUsed": "Veto used", "favLabel": "Favorite", "weightLabel": "Weight", "finishLabel": "Special color / finish", "finishNone": "None", "finishRed": "Red", "finishGold": "Gold", "finishSilver": "Silver", "finishBlack": "Black", "diceTitle": "Dice / Coin", "diceDesc": "For seats and the button", "roll": "Roll dice", "flip": "Flip coin", "heads": "Heads", "tails": "Tails", "recordTitle": "Play record", "recordDesc": "Start/end a session and share an image", "recordStart": "Start session", "recordEnd": "End session", "recordActive": "Recording: {n} games", "recordNone": "No record yet", "recordStarted": "Play record started", "recordEnded": "Play record ended", "shareImage": "Share image", "downloadImage": "Save image", "boardTitle": "Set board image", "boardDesc": "Share the current set as an image", "balanceTitle": "Balance check", "balanceDesc": "See style, split and limit balance", "autoTitle": "Auto set builder", "autoDesc": "Build a set by number of games", "autoCount": "Games", "autoTendency": "Tendency", "autoGenerate": "Generate", "autoReroll": "Reroll", "autoSave": "Save this set", "autoMust": "Must include", "autoExclude": "Exclude", "autoSaved": "Auto-built set saved", "tendBalanced": "Balanced", "tendHilo": "More hi-lo", "tendDraw": "More draw", "tendBeginner": "Beginner", "tendChaos": "Chaos", "demoNote": "Demo. One purchase ({price}) unlocks everything. Saving/sharing is disabled.", "sampleLabel": "Sample", "balanceStyle": "Style", "balanceSplit": "Split", "balanceLimit": "Limit", "balanceWarnStyle": "Styles are skewed", "balanceWarnSplit": "Check the split-pot ratio", "balanceOk": "No major imbalance", "balanceSuggest": "Swap candidate", "timeSet": "Switch every {n} minutes", "timeOff": "Timed switching off", "toolsBack": "Back to tools", "currentSetLabel": "Current set", "handsUnit": "{n} hands", "sessionLabel": "Session", "gamesUnit": "{n} games"});
+Object.assign(I18N.es, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Útiles", "dealerNote": "Elige el siguiente juego", "toolsNote": "Útiles y registros", "featMore": "Dealer's Choice, veto, favoritos, pesos y cambio por tiempo", "featCreate": "Creador automático, equilibrio y acabados especiales", "featShare": "Registro / imagen del conjunto, dados / moneda", "timeTitle": "Cambio por tiempo (min, 0 = no)", "timeNote": "Cambia al siguiente juego tras el tiempo fijado.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Elige el siguiente juego en pantalla", "dealerOn": "Dealer's Choice activado", "dealerOff": "Dealer's Choice desactivado", "vetoDesc": "Repite una vez el resultado", "vetoUsed": "Veto usado", "favLabel": "Favorito", "weightLabel": "Peso", "finishLabel": "Color especial", "finishNone": "Ninguno", "finishRed": "Rojo", "finishGold": "Oro", "finishSilver": "Plata", "finishBlack": "Negro", "diceTitle": "Dados / Moneda", "diceDesc": "Para asientos y botón", "roll": "Tirar dados", "flip": "Lanzar moneda", "heads": "Cara", "tails": "Cruz", "recordTitle": "Registro", "recordDesc": "Sesión e imagen para compartir", "recordStart": "Iniciar sesión", "recordEnd": "Terminar sesión", "recordActive": "Grabando: {n} juegos", "recordNone": "Sin registro", "recordStarted": "Registro iniciado", "recordEnded": "Registro terminado", "shareImage": "Compartir imagen", "downloadImage": "Guardar imagen", "boardTitle": "Imagen del conjunto", "boardDesc": "Comparte el conjunto actual", "balanceTitle": "Equilibrio", "balanceDesc": "Tipos, split y límites", "autoTitle": "Creador automático", "autoDesc": "Crea por número de juegos", "autoCount": "Juegos", "autoTendency": "Tendencia", "autoGenerate": "Generar", "autoReroll": "Repetir", "autoSave": "Guardar conjunto", "autoMust": "Incluir", "autoExclude": "Excluir", "autoSaved": "Conjunto guardado", "tendBalanced": "Equilibrado", "tendHilo": "Más hi-lo", "tendDraw": "Más draw", "tendBeginner": "Principiante", "tendChaos": "Caos", "demoNote": "Demo. Una compra ({price}) lo desbloquea todo. Sin guardar/compartir.", "sampleLabel": "Ejemplo", "balanceStyle": "Tipo", "balanceSplit": "Split", "balanceLimit": "Límite", "balanceWarnStyle": "Tipos desequilibrados", "balanceWarnSplit": "Revisa el split", "balanceOk": "Sin gran desequilibrio", "balanceSuggest": "Cambio sugerido", "timeSet": "Cambio cada {n} min", "timeOff": "Cambio por tiempo desactivado", "toolsBack": "Volver", "currentSetLabel": "Conjunto actual", "handsUnit": "{n} manos", "sessionLabel": "Sesión", "gamesUnit": "{n} juegos"});
+Object.assign(I18N.pt, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Ferram.", "dealerNote": "Escolha o próximo jogo", "toolsNote": "Ferramentas e registros", "featMore": "Dealer's Choice, veto, favoritos, pesos e troca por tempo", "featCreate": "Criador automático, equilíbrio e acabamentos", "featShare": "Registro / imagem do conjunto, dados / moeda", "timeTitle": "Troca por tempo (min, 0 = não)", "timeNote": "Troca para o próximo jogo após o tempo.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Escolha o próximo jogo na tela", "dealerOn": "Dealer's Choice ligado", "dealerOff": "Dealer's Choice desligado", "vetoDesc": "Refaz o sorteio uma vez", "vetoUsed": "Veto usado", "favLabel": "Favorito", "weightLabel": "Peso", "finishLabel": "Cor especial", "finishNone": "Nenhuma", "finishRed": "Vermelho", "finishGold": "Ouro", "finishSilver": "Prata", "finishBlack": "Preto", "diceTitle": "Dados / Moeda", "diceDesc": "Para lugares e botão", "roll": "Rolar dados", "flip": "Jogar moeda", "heads": "Cara", "tails": "Coroa", "recordTitle": "Registro", "recordDesc": "Sessão e imagem para compartilhar", "recordStart": "Iniciar sessão", "recordEnd": "Encerrar sessão", "recordActive": "Gravando: {n} jogos", "recordNone": "Sem registro", "recordStarted": "Registro iniciado", "recordEnded": "Registro encerrado", "shareImage": "Compartilhar imagem", "downloadImage": "Salvar imagem", "boardTitle": "Imagem do conjunto", "boardDesc": "Compartilhe o conjunto atual", "balanceTitle": "Equilíbrio", "balanceDesc": "Tipos, split e limites", "autoTitle": "Criador automático", "autoDesc": "Crie pelo número de jogos", "autoCount": "Jogos", "autoTendency": "Tendência", "autoGenerate": "Gerar", "autoReroll": "Refazer", "autoSave": "Salvar conjunto", "autoMust": "Incluir", "autoExclude": "Excluir", "autoSaved": "Conjunto salvo", "tendBalanced": "Equilibrado", "tendHilo": "Mais hi-lo", "tendDraw": "Mais draw", "tendBeginner": "Iniciante", "tendChaos": "Caos", "demoNote": "Demo. Uma compra ({price}) libera tudo. Sem salvar/compartilhar.", "sampleLabel": "Exemplo", "balanceStyle": "Tipo", "balanceSplit": "Split", "balanceLimit": "Limite", "balanceWarnStyle": "Tipos desequilibrados", "balanceWarnSplit": "Confira o split", "balanceOk": "Sem grande desequilíbrio", "balanceSuggest": "Troca sugerida", "timeSet": "Troca a cada {n} min", "timeOff": "Troca por tempo desligada", "toolsBack": "Voltar", "currentSetLabel": "Conjunto atual", "handsUnit": "{n} mãos", "sessionLabel": "Sessão", "gamesUnit": "{n} jogos"});
+Object.assign(I18N.ko, {"vetoLabel": "거부", "dealerShort": "DC", "toolsShort": "도구", "dealerNote": "다음 게임을 선택하세요", "toolsNote": "테이블 도구와 기록", "featMore": "딜러즈 초이스·거부권·즐겨찾기·가중치·시간 전환", "featCreate": "세트 자동 생성·밸런스 진단·특수 색상", "featShare": "플레이 기록/세트 보드 이미지·주사위/동전", "timeTitle": "시간 기반 전환(분, 0=끔)", "timeNote": "설정한 시간이 지나면 다음 게임으로 자동 전환합니다.", "dealerTitle": "딜러즈 초이스", "dealerDesc": "Next Game 때 화면에서 다음 게임 선택", "dealerOn": "딜러즈 초이스 켬", "dealerOff": "딜러즈 초이스 끔", "vetoDesc": "셔플 결과를 한 번 다시 뽑기", "vetoUsed": "거부권을 사용했습니다", "favLabel": "즐겨찾기", "weightLabel": "가중치", "finishLabel": "특수 색상/마감", "finishNone": "없음", "finishRed": "빨강", "finishGold": "금", "finishSilver": "은", "finishBlack": "검정", "diceTitle": "주사위/동전", "diceDesc": "자리·버튼 결정용", "roll": "주사위 굴리기", "flip": "동전 던지기", "heads": "앞면", "tails": "뒷면", "recordTitle": "플레이 기록", "recordDesc": "세션 시작/종료와 이미지 공유", "recordStart": "세션 시작", "recordEnd": "세션 종료", "recordActive": "기록 중: {n}게임", "recordNone": "기록이 없습니다", "recordStarted": "플레이 기록 시작", "recordEnded": "플레이 기록 종료", "shareImage": "이미지 공유", "downloadImage": "이미지 저장", "boardTitle": "세트 보드 이미지", "boardDesc": "현재 세트 구성을 이미지로 공유", "balanceTitle": "밸런스 진단", "balanceDesc": "종류·스플릿·리밋 균형", "autoTitle": "세트 자동 생성", "autoDesc": "종류 수를 지정해 자동 구성", "autoCount": "종류 수", "autoTendency": "경향", "autoGenerate": "생성", "autoReroll": "다시 뽑기", "autoSave": "이 세트 저장", "autoMust": "반드시 포함", "autoExclude": "제외", "autoSaved": "자동 생성 세트 저장됨", "tendBalanced": "밸런스형", "tendHilo": "하이로 많음", "tendDraw": "드로우 많음", "tendBeginner": "초보자용", "tendChaos": "카오스", "demoNote": "데모입니다. {price} 1회 구매로 전부 해제됩니다. 저장·공유 불가.", "sampleLabel": "샘플", "balanceStyle": "종류", "balanceSplit": "스플릿", "balanceLimit": "리밋", "balanceWarnStyle": "종류가 치우쳤습니다", "balanceWarnSplit": "스플릿 비율을 확인하세요", "balanceOk": "큰 치우침이 없습니다", "balanceSuggest": "교체 후보", "timeSet": "{n}분마다 자동 전환", "timeOff": "시간 기반 전환 끔", "toolsBack": "도구 목록으로", "currentSetLabel": "현재 세트", "handsUnit": "{n}핸드", "sessionLabel": "세션", "gamesUnit": "{n}게임"});
+Object.assign(I18N.zh, {"vetoLabel": "否决", "dealerShort": "DC", "toolsShort": "工具", "dealerNote": "请选择下一局游戏", "toolsNote": "牌桌工具与记录", "featMore": "庄家选择、否决权、收藏、权重、定时切换", "featCreate": "自动组套、平衡诊断、特殊颜色", "featShare": "游戏记录/组合图、骰子/硬币", "timeTitle": "定时切换（分钟，0为关闭）", "timeNote": "到达设定时间后自动切换到下一局。", "dealerTitle": "庄家选择", "dealerDesc": "Next Game时在屏幕上选择下一局", "dealerOn": "庄家选择已开启", "dealerOff": "庄家选择已关闭", "vetoDesc": "可重抽一次洗牌结果", "vetoUsed": "已使用否决权", "favLabel": "收藏", "weightLabel": "权重", "finishLabel": "特殊颜色", "finishNone": "无", "finishRed": "红", "finishGold": "金", "finishSilver": "银", "finishBlack": "黑", "diceTitle": "骰子/硬币", "diceDesc": "用于选座与按钮", "roll": "掷骰子", "flip": "抛硬币", "heads": "正面", "tails": "反面", "recordTitle": "游戏记录", "recordDesc": "以会话开始/结束划分并分享图片", "recordStart": "开始会话", "recordEnd": "结束会话", "recordActive": "记录中：{n}局", "recordNone": "暂无记录", "recordStarted": "游戏记录已开始", "recordEnded": "游戏记录已结束", "shareImage": "分享图片", "downloadImage": "保存图片", "boardTitle": "组合图", "boardDesc": "以图片分享当前组合", "balanceTitle": "平衡诊断", "balanceDesc": "查看类型、分池与限注平衡", "autoTitle": "自动组套", "autoDesc": "指定种类数自动组套", "autoCount": "种类数", "autoTendency": "倾向", "autoGenerate": "生成", "autoReroll": "重抽", "autoSave": "保存此组合", "autoMust": "必须包含", "autoExclude": "排除", "autoSaved": "自动组合已保存", "tendBalanced": "平衡型", "tendHilo": "高低牌较多", "tendDraw": "换牌较多", "tendBeginner": "新手向", "tendChaos": "混乱", "demoNote": "演示。一次购买（{price}）解锁全部功能，不能保存/分享。", "sampleLabel": "示例", "balanceStyle": "类型", "balanceSplit": "分池", "balanceLimit": "限注", "balanceWarnStyle": "类型偏斜", "balanceWarnSplit": "请检查分池比例", "balanceOk": "无明显偏斜", "balanceSuggest": "替换候选", "timeSet": "每{n}分钟自动切换", "timeOff": "定时切换已关闭", "toolsBack": "返回工具", "currentSetLabel": "当前组合", "handsUnit": "{n}手", "sessionLabel": "会话", "gamesUnit": "{n}局"});
+Object.assign(I18N.ja,{backupSummaryText:"セット{sets}件・カード{cards}件（{date}）"});
+Object.assign(I18N.en,{backupSummaryText:"{sets} sets, {cards} cards ({date})"});
+Object.assign(I18N.es,{backupSummaryText:"{sets} conjuntos, {cards} cartas ({date})"});
+Object.assign(I18N.pt,{backupSummaryText:"{sets} conjuntos, {cards} cartas ({date})"});
+Object.assign(I18N.ko,{backupSummaryText:"세트 {sets}개, 카드 {cards}장 ({date})"});
+Object.assign(I18N.zh,{backupSummaryText:"{sets}个组合、{cards}张卡片（{date}）"});
 const LANGS = ["ja","en","es","pt","ko","zh"];
 function lang(){ return LANGS.indexOf(S.language) >= 0 ? S.language : "ja"; }
 function t(key, vars){
@@ -2780,7 +2853,13 @@ function applyLanguage(){
     const lab = b.querySelector(".shape-label");
     if (key && lab) lab.textContent = shapeLabel(key);
   });
-  document.querySelectorAll("[data-lang]").forEach(b =>
+  $("timeSwitchInput").addEventListener("change", e => {
+  if (!isPaid()) { showPaywall(); e.target.value = 0; return; }
+  S.timeSwitchMin = Math.max(0, Math.min(180, parseInt(e.target.value, 10) || 0));
+  save(); resetTimeSwitch(); renderAll();
+  toast(S.timeSwitchMin ? t("timeSet", {n:S.timeSwitchMin}) : t("timeOff"));
+});
+document.querySelectorAll("[data-lang]").forEach(b =>
     b.classList.toggle("sel", b.getAttribute("data-lang") === lang()));
   renderWakeText();
   if (typeof renderVoiceBtn === "function") renderVoiceBtn();
@@ -2927,7 +3006,7 @@ function updateSlot(wrap, card, isCurrent){
   const hole0 = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
   const showStamp0 = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
   const key0 = [card.id, card.abbr, card.name, cardStyles(card).join(","), card.limitStyle, lang(), S.theme,
-               card.ink, hole0, (cardById(card.id) || {}).infoText || "",
+               card.ink, card.finish || "", hole0, (cardById(card.id) || {}).infoText || "",
                card.split ? 1 : 0,
                Math.round(cardW), Math.round(cardH), showStamp0 ? 1 : 0].join("|");
   if (wrap._key === key0) return;
@@ -2944,6 +3023,7 @@ function updateSlot(wrap, card, isCurrent){
   const hole = hole0;
   const showStamp = showStamp0;
   wrap._key = key0;
+  wrap._plate.dataset.finish = card.finish || "";
   wrap._plate.style.color = card.ink;
   wrap._plate.style.setProperty("--ink", card.ink);
   setText(wrap._abbr, card.abbr);
@@ -3030,7 +3110,7 @@ function renderMeta(){
   const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
   setText($("nextName"), shuffleOn && items.length > 1 ? "Next: ?"
     : next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
-  renderUndoBtn(); renderShuffleBtn();
+  renderUndoBtn(); renderShuffleBtn(); renderFeatureBtns();
   setText($("handNum"), String(S.handCount));
   const minusBtn = $("counterMinus");
   minusBtn.classList.toggle("is-disabled", S.handCount <= 1);
@@ -3339,7 +3419,7 @@ function doUndo(){
   const snap = undoStack.pop();
   const set = S.sets.find(x => x.id === snap.setId);
   if (set && setVisible(set)) S.currentSetId = snap.setId;
-  shuffleOn = !!snap.shuffleOn && isPro();
+  shuffleOn = !!snap.shuffleOn && isPaid();
   shuffleBag = (snap.bag || []).slice();
   shuffleSeq = (snap.seq || []).slice();
   S.index = snap.index;
@@ -3359,23 +3439,45 @@ function shuffledIndices(n, avoidFirst){
   if (n > 1 && arr[0] === avoidFirst) [arr[0], arr[1]] = [arr[1], arr[0]];
   return arr;
 }
+function weightedBag(n, avoidFirst){
+  const set = currentSet(), items = setItems(), bag = [];
+  for (let i = 0; i < n; i++) {
+    const w = Math.max(1, Math.min(3, (set.weights || {})[items[i].id] || 1));
+    for (let k = 0; k < w; k++) bag.push(i);
+  }
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  /* avoid the same game twice in a row where possible */
+  for (let i = 1; i < bag.length; i++) if (bag[i] === bag[i-1]) {
+    const j = bag.findIndex((x, k) => k > i && x !== bag[i]);
+    if (j > i) [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  if (bag.length > 1 && bag[0] === avoidFirst) {
+    const j = bag.findIndex(x => x !== avoidFirst);
+    if (j > 0) [bag[0], bag[j]] = [bag[j], bag[0]];
+  }
+  return bag;
+}
 function startShuffle(){
   const n = setItems().length;
   shuffleOn = true;
   shuffleSeq = [S.index];
-  shuffleBag = shuffledIndices(n, -1).filter(i => i !== S.index);
+  shuffleBag = weightedBag(n, S.index);
+  vetoAvailable = true;
 }
-function stopShuffle(){ shuffleOn = false; shuffleBag = []; shuffleSeq = []; }
+function stopShuffle(){ shuffleOn = false; shuffleBag = []; shuffleSeq = []; vetoAvailable = false; }
 function shuffleNextIndex(){
   const n = setItems().length;
   if (n < 2) return S.index;
-  shuffleBag = shuffleBag.filter(i => i >= 0 && i < n && i !== S.index);
-  if (!shuffleBag.length) {
-    /* New cycle: reshuffle everything, never repeating the game
-       that just finished as the first of the new cycle. */
-    shuffleBag = shuffledIndices(n, S.index);
+  shuffleBag = shuffleBag.filter(i => i >= 0 && i < n);
+  if (!shuffleBag.length) shuffleBag = weightedBag(n, S.index);
+  if (shuffleBag[0] === S.index && shuffleBag.some(i => i !== S.index)) {
+    const j = shuffleBag.findIndex(i => i !== S.index);
+    [shuffleBag[0], shuffleBag[j]] = [shuffleBag[j], shuffleBag[0]];
   }
   const next = shuffleBag.shift();
+  vetoAvailable = true;
   shuffleSeq.push(next);
   return next;
 }
@@ -3394,12 +3496,12 @@ function renderShuffleBtn(){
   b.classList.toggle("on", shuffleOn);
   b.setAttribute("aria-pressed", shuffleOn ? "true" : "false");
   const lock = b.querySelector(".paid-ico");
-  if (!isPro() && !lock) b.insertAdjacentHTML("beforeend", PAID_SVG);
-  if (isPro() && lock) lock.remove();
+  if (!isPaid() && !lock) b.insertAdjacentHTML("beforeend", PAID_SVG);
+  if (isPaid() && lock) lock.remove();
 }
 $("shuffleBtn").addEventListener("click", () => {
   if (displayLocked) return;
-  if (!isPro()) { openShuffleDemo(); return; }
+  if (!isPaid()) { openShuffleDemo(); return; }
   if (setItems().length < 2) return;
   pushUndo();
   if (shuffleOn) { stopShuffle(); toast(t("shuffleOffToast")); }
@@ -3453,7 +3555,11 @@ function commitMove(delta, targetIndex){
   /* No announce here: the phrase is announced at the decision point
      (moveBy / goTo clicks, and the swipe release) so it sounds with
      the gesture, not after the spring settles. */
-  if (S.index !== prevIndex) resetHandCount();
+  if (S.index !== prevIndex) {
+    recordGameChange(prevIndex);
+    resetHandCount();
+    resetTimeSwitch();
+  }
   saveSoon();
 }
 /* Commit the index at the DECISION point (swipe release / arrow /
@@ -3486,6 +3592,7 @@ function commitDeltaAndSpring(delta, velocity){
 }
 function moveBy(delta){
   if (displayLocked) return;
+  if (delta > 0 && dealerOn && isPaid()) { openDealerChoice(); return; }
   const items = setItems();
   if (items.length < 2) { springTo(0, 0); return; }
   announceGameChange(); // index always changes (wraps) with 2+ games
@@ -3498,6 +3605,7 @@ function moveBy(delta){
    set just restarts its own count. */
 function advanceToNextGame(){
   if (displayLocked) return;
+  if (dealerOn && isPaid() && setItems().length > 1) { openDealerChoice(); return; }
   announceGameChange();
   if (setItems().length < 2) { resetHandCount(); renderAll(); saveSoon(); return; }
   commitDeltaAndSpring(1, -step * 3.2);
@@ -3583,6 +3691,7 @@ function endDrag(e){
     /* Announce at the release decision; the AudioContext was
        resumed on pointerdown/touchstart, so this plays even though
        it is the first swipe after launch. */
+    if (delta > 0 && dealerOn && isPaid()) { springTo(0, v); openDealerChoice(); return; }
     announceSwipeGameChange(finished);
     commitDeltaAndSpring(delta, v);
   }
@@ -3761,7 +3870,7 @@ function openGameInfo(cardId){
     '<div class="info-text">' + renderInfoText(text) + "</div>";
   openSheet("infoSheet");
 }
-/* Shuffle demo for free/Creator: sample animation only. Nothing is
+/* Shuffle demo for free users: sample animation only. Nothing is
    saved, generated or shared; closing returns to the prior screen. */
 let demoTimer = null;
 function openShuffleDemo(){
@@ -3771,7 +3880,7 @@ function openShuffleDemo(){
     '<div class="demo-stage"><span class="demo-badge">DEMO</span>' +
     '<h2>' + esc(t("demoTitle")) + '</h2>' +
     '<div class="demo-abbr" id="demoAbbr">?</div><div class="demo-name" id="demoName"></div>' +
-    '<p class="demo-note">' + esc(t("demoNote")) + "</p>" +
+    '<p class="demo-note">' + esc(t("demoNote", {price:priceText()})) + "</p>" +
     '<div class="actions" style="justify-content:center">' +
     '<button class="mini-btn primary" id="demoAgainBtn" type="button">' + esc(t("demoAgain")) + "</button>" +
     '<button class="mini-btn" id="demoCloseBtn" type="button">' + esc(t("demoClose")) + "</button>" +
@@ -3841,9 +3950,7 @@ $("settingsBtn").addEventListener("click", () => { renderSettings(); openSheet("
    official price. In the product, buy/restore call the store IAP
    (App Store / Google Play) and entitlement comes from the store;
    in this prototype the switch in Settings stands in for it. */
-const PRICE_BY_LANG = { ja:"¥800", en:"$4.99", es:"€4,99", pt:"R$24,90", ko:"₩6,500", zh:"¥28" };
-const PRO_PRICE_BY_LANG = { ja:"¥1,600", en:"$9.99", es:"€9,99", pt:"R$49,90", ko:"₩13,000", zh:"¥58" };
-function proPriceText(){ return PRO_PRICE_BY_LANG[lang()] || PRO_PRICE_BY_LANG.en; }
+const PRICE_BY_LANG = { ja:"¥980", en:"$6.99", es:"€6,99", pt:"R$34,90", ko:"₩9,500", zh:"¥38" };
 function priceText(){ return PRICE_BY_LANG[lang()] || PRICE_BY_LANG.en; }
 
 /* Gold padlock = paid feature. Distinct from the display-lock
@@ -3867,7 +3974,7 @@ function bindLockOverlays(root){
     b.addEventListener("click", showPaywall));
 }
 function renderPaywall(){
-  $("paywallPrice").textContent = "Creator " + priceText() + " / Table Pro " + proPriceText();
+  $("paywallPrice").textContent = priceText();
   const buy = $("buyBtn");
   buy.innerHTML = isPaid() ? esc(t("purchasedBtn")) : paidLabel(t("buyBtn", {price:priceText()}));
   buy.disabled = isPaid();
@@ -3977,11 +4084,11 @@ function renderSetList(){
     dup.addEventListener("click", () => {
       if (!isPaid()) { showPaywall(); return; }
       if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
-      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice(), off: (set.off || []).slice() };
+      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice(), off: (set.off || []).slice(), fav: !!set.fav, weights: Object.assign({}, set.weights || {}) };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
       scrollEditorIntoView($("setEditor")); toast(t("duplicatedSet"));
     });
-    row.append(use); if (edit) row.appendChild(edit); row.appendChild(dup);
+    row.append(favButton(set, () => renderSetList())); row.append(use); if (edit) row.appendChild(edit); row.appendChild(dup);
     if (!set.preset && visibleSets().length > 1) {
       const del = document.createElement("button");
       del.className = "mini-btn danger"; del.innerHTML = isPaid() ? esc(t("delete")) : paidSuffix(t("delete"));
@@ -4003,7 +4110,7 @@ function renderSetList(){
 $("newSetBtn").addEventListener("click", () => {
   if (!isPaid()) { showPaywall(); return; }
   if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
-  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [], off: [] };
+  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [], off: [], fav:false, weights:{} };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
   toast(t("createdSet"));
@@ -4172,7 +4279,19 @@ function renderSetItems(set){
       else if (set.off.indexOf(id) < 0) set.off.push(id);
       save(); clampIndex(); renderAll(); renderSetList(); renderSetEditor();
     });
-    row.append(info, up, down, sw);
+    const wb = document.createElement("button");
+    wb.className = "mini-btn weight-btn"; wb.type = "button";
+    const wNow = Math.max(1, Math.min(3, (set.weights || {})[set.items[i]] || 1));
+    wb.textContent = "×" + wNow;
+    wb.setAttribute("aria-label", t("weightLabel") + " ×" + wNow);
+    wb.title = t("weightLabel");
+    wb.addEventListener("click", () => {
+      set.weights = set.weights || {};
+      const nextW = wNow >= 3 ? 1 : wNow + 1;
+      if (nextW === 1) delete set.weights[set.items[i]]; else set.weights[set.items[i]] = nextW;
+      stopShuffle(); save(); renderSetEditor();
+    });
+    row.append(info, wb, up, down, sw);
     box.appendChild(row);
     attachRowDrag(row, set, vi);
   });
@@ -4272,7 +4391,7 @@ function renderCardList(){
     info.setAttribute("aria-label", "i");
     if (!hasCardInfo(card)) info.style.display = "none";
     info.addEventListener("click", () => openGameInfo(card.id));
-    row.append(info, edit);
+    row.append(favButton(rawCard, () => renderCardList()), info, edit);
     box.appendChild(row);
   });
   placeCardEditor();
@@ -4292,7 +4411,7 @@ $("newCardBtn").addEventListener("click", async () => {
   if (!isPaid()) { showPaywall(); return; }
   if (!(await guardUnsaved("cardsSheet"))) return;
   if (S.cards.length >= MAX_CARDS) { toast(t("cardLimitReached", {n:MAX_CARDS})); return; }
-  const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", gameStyles:["flop"], limitStyle:"fixedlimit", ink:INKS[0], holeCards:0, split:false };
+  const card = { id: uid("card"), abbr:"NEW", name:"New Game", gameStyle:"flop", gameStyles:["flop"], limitStyle:"fixedlimit", ink:INKS[0], holeCards:0, split:false, fav:false };
   S.cards.push(card); save(); editingCardId = card.id;
   renderCardList(); renderCardEditor(); scrollEditorIntoView($("cardEditor"));
 });
@@ -4318,6 +4437,7 @@ function renderCardEditor(){
   const prefill = cardInfoText(card);
   ceInfoInitial = prefill;
   ceLimit = card.limitStyle || "";
+  ceFinish = card.finish || "";
   box.innerHTML = "<h3>" + esc(t("cardEditorHeading")) + "</h3>" +
     '<div class="form-grid">' +
     '<div><label>' + esc(t("abbrLabel")) + '</label><input type="text" id="ceAbbr" maxlength="16" value="' + esc(card.abbr) + '"></div>' +
@@ -4333,6 +4453,8 @@ function renderCardEditor(){
     '<div class="editor-field"><label>' + esc(t("inkLabel")) + '</label>' +
     '<div class="swatches" id="ceSwatches"></div>' +
     '<p class="io-note">' + esc(t("inkHint")) + "</p></div>" +
+    '<div class="editor-field"><label>' + esc(t("finishLabel")) + '</label>' +
+    chipRow("ceFinishes", [["","finishNone"],["red","finishRed"],["gold","finishGold"],["silver","finishSilver"],["black","finishBlack"]].map(([k,l]) => [k, t(l)]), [ceFinish], false) + "</div>" +
     '<div class="editor-field"><label>' + esc(t("infoFreeLabel")) + "</label>" +
     '<div class="glyph-row">' +
     [["down","glyphDown"],["up","glyphUp"],["joker","glyphJoker"]].map(([k,label]) =>
@@ -4363,6 +4485,15 @@ function renderCardEditor(){
         x.classList.toggle("sel", on);
         x.setAttribute("aria-pressed", on ? "true" : "false");
       });
+      refreshCardDirty();
+    }));
+  box.querySelectorAll("#ceFinishes [data-chip]").forEach(b =>
+    b.addEventListener("click", () => {
+      ceFinish = b.getAttribute("data-chip");
+      const inkByFinish = {red:"#8f1d22", gold:"#a37c2e", silver:"#7d8791", black:"#151515"};
+      if (inkByFinish[ceFinish]) { ink = inkByFinish[ceFinish]; cardEditorInk = ink; }
+      box.querySelectorAll("#ceFinishes [data-chip]").forEach(x =>
+        x.classList.toggle("sel", x.getAttribute("data-chip") === ceFinish));
       refreshCardDirty();
     }));
   box.querySelectorAll("[data-glyph]").forEach(b =>
@@ -4410,7 +4541,7 @@ function renderCardEditor(){
   $("ceDelete").addEventListener("click", async () => {
     if (!(await confirmDialog(t("confirmDeleteCard", {abbr:card.abbr}), t("delete")))) return;
     S.cards = S.cards.filter(c => c.id !== card.id);
-    S.sets.forEach(s => { s.items = s.items.filter(id => id !== card.id); s.off = (s.off || []).filter(id => id !== card.id); });
+    S.sets.forEach(s => { s.items = s.items.filter(id => id !== card.id); s.off = (s.off || []).filter(id => id !== card.id); if (s.weights) delete s.weights[card.id]; });
     editingCardId = null; cardEditorDirty = false;
     save(); clampIndex(); renderAll(); renderCardList(); renderCardEditor();
     toast(t("deletedCard"));
@@ -4456,6 +4587,386 @@ function renderCardEditorPreview(box){
     '</div>' + lockChipHTML() + '</div>';
   bindLockOverlays(box);
 }
+
+/* ===== v49 added features ===== */
+let dealerOn = false, vetoAvailable = false, timeDeadline = 0, autoDraft = null;
+let autoMust = new Set(), autoExclude = new Set(), autoCount = 8, autoTendency = "balanced";
+function favButton(obj, rerender){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "fav-btn" + (obj.fav ? " on" : "");
+  b.textContent = obj.fav ? "★" : "☆";
+  b.setAttribute("aria-label", t("favLabel"));
+  b.setAttribute("aria-pressed", obj.fav ? "true" : "false");
+  if (!isPaid()) b.insertAdjacentHTML("beforeend", PAID_SVG);
+  b.addEventListener("click", () => {
+    if (!isPaid()) { showPaywall(); return; }
+    obj.fav = !obj.fav; save(); rerender();
+  });
+  return b;
+}
+function renderFeatureBtns(){
+  const d = $("dealerBtn"), v = $("vetoBtn"), tb = $("toolsBtn");
+  if (d) {
+    d.classList.toggle("on", dealerOn && isPaid());
+    d.setAttribute("aria-pressed", dealerOn && isPaid() ? "true" : "false");
+    d.setAttribute("aria-label", t("dealerTitle")); d.title = t("dealerTitle");
+    const lock = d.querySelector(".paid-ico");
+    if (!isPaid() && !lock) d.insertAdjacentHTML("beforeend", PAID_SVG);
+    if (isPaid() && lock) lock.remove();
+  }
+  if (tb) { tb.setAttribute("aria-label", t("toolsShort")); }
+  if (v) {
+    v.classList.toggle("show", !!(shuffleOn && vetoAvailable && isPaid() && !displayLocked));
+    v.textContent = t("vetoLabel");
+  }
+}
+function demoNoteHTML(){ return isPaid() ? "" : '<p class="io-note">DEMO · ' + esc(t("demoNote", {price:priceText()})) + "</p>"; }
+function openDealerChoice(demo){
+  const items = setItems(); if (items.length < 2 && !demo) return;
+  const list = demo ? S.cards.filter(cardVisible).slice(0, 8).map(displayCard) : items;
+  $("dealerBody").innerHTML = demoNoteHTML() + '<div class="dealer-grid">' +
+    list.map((c, i) => '<button type="button" class="dealer-choice" data-dealer="' + i + '"><b>' +
+      esc(c.abbr) + "</b><span>" + esc(c.name) + "</span></button>").join("") + "</div>";
+  $("dealerBody").querySelectorAll("[data-dealer]").forEach(b =>
+    b.addEventListener("click", () => {
+      const i = parseInt(b.getAttribute("data-dealer"), 10);
+      requestCloseSheet("dealerSheet");
+      if (demo || !isPaid()) { showPaywall(); return; }
+      if (i === S.index) { resetHandCount(); renderAll(); saveSoon(); return; }
+      announceGameChange(); goTo(i);
+    }));
+  openSheet("dealerSheet");
+}
+$("dealerBtn").addEventListener("click", () => {
+  if (displayLocked) return;
+  if (!isPaid()) { openDealerChoice(true); return; }
+  dealerOn = !dealerOn;
+  if (dealerOn) stopShuffle();
+  renderAll(); toast(t(dealerOn ? "dealerOn" : "dealerOff"));
+});
+$("vetoBtn").addEventListener("click", () => {
+  if (displayLocked || !shuffleOn || !vetoAvailable || !isPaid()) return;
+  const n = setItems().length; if (n < 2) return;
+  pushUndo();
+  const cur = S.index;
+  let next = shuffleNextIndex();
+  if (next === cur) next = (cur + 1) % n;
+  shuffleBag.push(cur);
+  vetoAvailable = false;
+  announceGameChange();
+  S.index = next; resetHandCount(); resetTimeSwitch();
+  offset = 0; renderAll(); saveSoon(); toast(t("vetoUsed"));
+});
+/* play record */
+function recordEntry(card){
+  return { cardId: card.id, abbr: card.abbr, name: card.name, hands: 0, at: Date.now() };
+}
+function recordGameChange(prevIndex){
+  const r = S.record;
+  if (!r || !r.active || !isPaid()) return;
+  const items = setItems();
+  if (r.entries.length) r.entries[r.entries.length - 1].hands += S.handCount;
+  const card = items[S.index];
+  if (card && r.entries.length < 500) r.entries.push(recordEntry(card));
+}
+function startRecord(){
+  const card = setItems()[S.index];
+  S.record = { active:true, startedAt:Date.now(), endedAt:null,
+    entries: card ? [recordEntry(card)] : [] };
+  save(); toast(t("recordStarted"));
+}
+function endRecord(){
+  const r = S.record; if (!r) return;
+  if (r.entries.length) r.entries[r.entries.length - 1].hands += S.handCount;
+  r.active = false; r.endedAt = Date.now(); save(); toast(t("recordEnded"));
+}
+/* timed switching */
+function resetTimeSwitch(){
+  timeDeadline = (isPaid() && S.timeSwitchMin > 0)
+    ? Date.now() + S.timeSwitchMin * 60000 : 0;
+}
+setInterval(() => {
+  const el = $("timeLeft");
+  if (!isPaid() || !S.timeSwitchMin) { if (el) el.textContent = ""; return; }
+  if (!timeDeadline) resetTimeSwitch();
+  const remain = timeDeadline - Date.now();
+  if (el) el.textContent = remain > 0
+    ? "⏱ " + Math.floor(remain / 60000) + ":" + String(Math.floor(remain / 1000) % 60).padStart(2, "0") : "";
+  if (remain <= 0 && !displayLocked && !document.querySelector(".sheet.open")) {
+    resetTimeSwitch(); advanceToNextGame();
+  } else if (remain <= 0) resetTimeSwitch();
+}, 1000);
+/* canvas images */
+function makeShareCanvas(title, lines, footer){
+  const cv = document.createElement("canvas"); cv.width = 1200; cv.height = 800;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#101613"; x.fillRect(0, 0, 1200, 800);
+  x.strokeStyle = "#c9a24f"; x.lineWidth = 6; x.strokeRect(36, 36, 1128, 728);
+  x.strokeStyle = "rgba(201,162,79,.45)"; x.lineWidth = 2; x.strokeRect(56, 56, 1088, 688);
+  x.fillStyle = "#e6c87e"; x.textAlign = "center";
+  x.font = "900 54px Georgia, serif"; x.fillText("MIX GAME CARD", 600, 128);
+  x.fillStyle = "#f3ead2"; x.font = "700 40px Georgia, serif";
+  x.fillText(String(title).slice(0, 42), 600, 192);
+  x.font = "600 31px Georgia, serif"; x.textAlign = "left";
+  lines.slice(0, 12).forEach((line, i) => x.fillText(String(line).slice(0, 58), 130, 262 + i * 42));
+  if (footer) { x.textAlign = "center"; x.fillStyle = "#c9a24f"; x.font = "600 26px Georgia, serif";
+    x.fillText(String(footer).slice(0, 60), 600, 724); }
+  return cv;
+}
+function canvasBlob(cv){ return new Promise(res => cv.toBlob(res, "image/png")); }
+async function shareCanvas(cv, filename){
+  if (!isPaid()) { showPaywall(); return; }
+  const blob = await canvasBlob(cv); if (!blob) return;
+  const file = new File([blob], filename, {type:"image/png"});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title:"Mix Game Card"}); return; } catch(e) { if (e && e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function boardCanvas(demo){
+  const set = currentSet();
+  const items = demo ? S.cards.filter(cardVisible).slice(0, 8).map(displayCard)
+                     : setVisibleItems(set).map(displayCard);
+  return makeShareCanvas((demo ? t("sampleLabel") + " · " : "") + set.name,
+    items.map((c, i) => (i + 1) + ". " + c.abbr + " — " + c.name),
+    t("gamesUnit", {n:items.length}));
+}
+function recordCanvas(demo){
+  const entries = demo
+    ? [{abbr:"NLH",name:"No Limit Hold'em",hands:12},{abbr:"RAZZ",name:"Razz",hands:8},{abbr:"PLO",name:"Pot Limit Omaha",hands:10}]
+    : ((S.record && S.record.entries) || []);
+  const total = entries.reduce((a, e) => a + (e.hands || 0), 0);
+  return makeShareCanvas(t("recordTitle") + (demo ? " · " + t("sampleLabel") : ""),
+    entries.map((e, i) => (i + 1) + ". " + e.abbr + " — " + e.name + " · " + t("handsUnit", {n:e.hands || 0})),
+    t("gamesUnit", {n:entries.length}) + " · " + t("handsUnit", {n:total}));
+}
+/* balance */
+function balanceData(cards){
+  const styles = {flop:0, draw:0, stud:0}, limits = {};
+  let split = 0;
+  cards.forEach(c => {
+    cardStyles(c).forEach(k => { if (styles[k] != null) styles[k]++; });
+    if (c.split) split++;
+    const lim = c.limitStyle || "none"; limits[lim] = (limits[lim] || 0) + 1;
+  });
+  return { styles, limits, split, total: cards.length };
+}
+function barHTML(label, value, max){
+  const pct = max ? Math.round(value / max * 100) : 0;
+  return '<div class="bar-row"><span>' + esc(label) + '</span><span class="bar-track"><span class="bar-fill" style="display:block;width:' +
+    pct + '%"></span></span><span>' + value + "</span></div>";
+}
+function balanceHTML(demo){
+  const cards = demo ? S.cards.filter(cardVisible).slice(0, 10).map(displayCard)
+                     : setVisibleItems(currentSet()).map(displayCard);
+  const d = balanceData(cards);
+  const maxStyle = Math.max(1, d.styles.flop, d.styles.draw, d.styles.stud);
+  let html = demoNoteHTML() + "<h3>" + esc(t("balanceTitle")) + " · " +
+    esc(demo ? t("sampleLabel") : currentSet().name) + "</h3>" +
+    barHTML("Flop", d.styles.flop, maxStyle) + barHTML("Draw", d.styles.draw, maxStyle) +
+    barHTML("Stud", d.styles.stud, maxStyle) +
+    barHTML(t("balanceSplit"), d.split, Math.max(1, d.total));
+  Object.keys(d.limits).forEach(k => {
+    html += barHTML(k === "none" ? t("noneOption") : (LIMIT_STYLES[k] || k), d.limits[k], Math.max(1, d.total));
+  });
+  const skewed = d.total > 2 && maxStyle / Math.max(1, d.styles.flop + d.styles.draw + d.styles.stud) > 0.6;
+  const splitRatio = d.total ? d.split / d.total : 0;
+  html += '<p class="sub">' + esc(skewed ? t("balanceWarnStyle")
+    : (splitRatio === 0 || splitRatio > 0.7) && d.total > 3 ? t("balanceWarnSplit") : t("balanceOk")) + "</p>";
+  if (!demo) {
+    const inSet = new Set(setVisibleItems(currentSet()).map(c => c.id));
+    const weak = ["flop","draw","stud"].sort((a, b) => d.styles[a] - d.styles[b])[0];
+    const cand = S.cards.filter(c => !inSet.has(c.id) && cardStyles(c).indexOf(weak) >= 0)[0];
+    if (cand) html += '<p class="sub">' + esc(t("balanceSuggest")) + ": " + esc(displayCard(cand).abbr) +
+      " — " + esc(displayCard(cand).name) + "</p>";
+  }
+  return html;
+}
+/* auto set builder */
+function autoBuild(){
+  const pool = S.cards.filter(c => !autoExclude.has(c.id));
+  const chosen = [];
+  autoMust.forEach(id => { const c = cardById(id); if (c && chosen.length < autoCount) chosen.push(c); });
+  const styleW = { balanced:{flop:1,draw:1,stud:1}, hilo:{flop:1,draw:.8,stud:1.2},
+    draw:{flop:.6,draw:1.8,stud:.7}, beginner:{flop:1.5,draw:.7,stud:.8}, chaos:{flop:1,draw:1,stud:1} }[autoTendency];
+  while (chosen.length < Math.min(autoCount, pool.length)) {
+    let best = null, bestScore = -1e9;
+    pool.filter(c => chosen.indexOf(c) < 0).forEach(c => {
+      const d = balanceData(chosen.map(displayCard));
+      let score = Math.random() * (autoTendency === "chaos" ? 3 : 0.7);
+      cardStyles(c).forEach(k => { score += (styleW[k] || 1) * 2 - (d.styles[k] || 0) * 0.9; });
+      const splitRatio = chosen.length ? d.split / chosen.length : 0;
+      if (autoTendency === "hilo") score += c.split ? 1.6 : -0.4;
+      else score += c.split ? (splitRatio < 0.35 ? 0.7 : -0.7) : 0.2;
+      if (autoTendency === "beginner" && ["nlhe","lhe","plo","stud","razz"].indexOf(c.id) >= 0) score += 1.2;
+      const fam = displayCard(c).abbr.replace(/[^A-Z]/g, "").slice(0, 3);
+      if (chosen.some(x => displayCard(x).abbr.replace(/[^A-Z]/g, "").slice(0, 3) === fam)) score -= 0.8;
+      if (score > bestScore) { bestScore = score; best = c; }
+    });
+    if (!best) break;
+    chosen.push(best);
+  }
+  autoDraft = chosen.map(c => c.id);
+  return autoDraft;
+}
+function autoHTML(){
+  const cards = S.cards;
+  const chip = (c, mode) => {
+    const on = mode === "must" ? autoMust.has(c.id) : autoExclude.has(c.id);
+    return '<button type="button" class="pick-chip' + (on ? (mode === "must" ? " sel" : " excl") : "") +
+      '" data-auto-' + mode + '="' + esc(c.id) + '">' + esc(displayCard(c).abbr) + "</button>";
+  };
+  let html = demoNoteHTML() + "<h3>" + esc(t("autoTitle")) + "</h3>" +
+    '<label>' + esc(t("autoCount")) + '</label><input type="number" id="autoCountInput" min="2" max="30" value="' + autoCount + '">' +
+    '<label>' + esc(t("autoTendency")) + '</label><div class="filter-row">' +
+    [["balanced","tendBalanced"],["hilo","tendHilo"],["draw","tendDraw"],["beginner","tendBeginner"],["chaos","tendChaos"]]
+      .map(([k,l]) => '<button type="button" class="filter-chip' + (autoTendency === k ? " sel" : "") +
+        '" data-auto-tend="' + k + '">' + esc(t(l)) + "</button>").join("") + "</div>" +
+    "<label>" + esc(t("autoMust")) + '</label><div class="chip-scroll">' + cards.map(c => chip(c, "must")).join("") + "</div>" +
+    "<label>" + esc(t("autoExclude")) + '</label><div class="chip-scroll">' + cards.map(c => chip(c, "exclude")).join("") + "</div>" +
+    '<div class="actions"><button class="mini-btn primary" id="autoGenerateBtn">' + esc(t(autoDraft ? "autoReroll" : "autoGenerate")) + "</button></div>";
+  if (autoDraft) {
+    html += '<div class="order-strip">' + autoDraft.map((id, i) =>
+      '<span class="order-chip"><b>' + (i + 1) + "</b>" + esc(displayCard(cardById(id)).abbr) + "</span>")
+      .join('<span class="order-sep">›</span>') + "</div>" +
+      '<div class="actions"><button class="mini-btn primary" id="autoSaveBtn">' +
+      esc(isPaid() ? t("autoSave") : t("autoSave") + " 🔒") + "</button></div>";
+  }
+  return html;
+}
+function bindAuto(){
+  const body = $("toolsBody");
+  const input = $("autoCountInput");
+  if (input) input.addEventListener("change", () => {
+    autoCount = Math.max(2, Math.min(30, parseInt(input.value, 10) || 8));
+  });
+  body.querySelectorAll("[data-auto-tend]").forEach(b => b.addEventListener("click", () => {
+    autoTendency = b.getAttribute("data-auto-tend"); renderTools("auto");
+  }));
+  body.querySelectorAll("[data-auto-must]").forEach(b => b.addEventListener("click", () => {
+    const id = b.getAttribute("data-auto-must");
+    autoMust.has(id) ? autoMust.delete(id) : (autoMust.add(id), autoExclude.delete(id));
+    renderTools("auto");
+  }));
+  body.querySelectorAll("[data-auto-exclude]").forEach(b => b.addEventListener("click", () => {
+    const id = b.getAttribute("data-auto-exclude");
+    autoExclude.has(id) ? autoExclude.delete(id) : (autoExclude.add(id), autoMust.delete(id));
+    renderTools("auto");
+  }));
+  const gen = $("autoGenerateBtn");
+  if (gen) gen.addEventListener("click", () => { autoBuild(); renderTools("auto"); });
+  const saveBtn = $("autoSaveBtn");
+  if (saveBtn) saveBtn.addEventListener("click", () => {
+    if (!isPaid()) { showPaywall(); return; }
+    if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
+    const set = { id: uid("set"), name: t("autoTitle"), preset:false, createdPaid:true,
+      items: autoDraft.slice(), off: [], fav:false, weights:{} };
+    S.sets.push(set); save(); autoDraft = null;
+    requestCloseSheet("toolsSheet"); editingSetId = set.id;
+    renderSetList(); renderSetEditor(); openSheet("setsSheet"); toast(t("autoSaved"));
+  });
+}
+/* tools sheet */
+function toolCard(view, titleKey, descKey){
+  return '<button type="button" class="tool-card" data-tool="' + view + '">' +
+    esc(t(titleKey)) + (isPaid() ? "" : " 🔒") + "<small>" + esc(t(descKey)) + "</small></button>";
+}
+function renderTools(view){
+  const body = $("toolsBody"); if (!body) return;
+  view = view || "menu";
+  if (view === "menu") {
+    body.innerHTML = demoNoteHTML() + '<div class="tool-grid">' +
+      toolCard("dealer", "dealerTitle", "dealerDesc") +
+      toolCard("dice", "diceTitle", "diceDesc") +
+      toolCard("record", "recordTitle", "recordDesc") +
+      toolCard("board", "boardTitle", "boardDesc") +
+      toolCard("balance", "balanceTitle", "balanceDesc") +
+      toolCard("auto", "autoTitle", "autoDesc") + "</div>" +
+      "<h3>" + esc(t("timeTitle")) + "</h3>" +
+      '<input type="number" id="toolsTimeInput" min="0" max="180" value="' + (S.timeSwitchMin || 0) + '"' +
+      (isPaid() ? "" : " disabled") + '><p class="sub">' + esc(t("timeNote")) + "</p>" +
+      (isPaid() ? "" : '<div class="actions"><button class="mini-btn primary" id="toolsPaywallBtn">' +
+        esc(t("lockOverlay", {price:priceText()})) + "</button></div>");
+    body.querySelectorAll("[data-tool]").forEach(b =>
+      b.addEventListener("click", () => renderTools(b.getAttribute("data-tool"))));
+    const ti = $("toolsTimeInput");
+    if (ti) ti.addEventListener("change", () => {
+      S.timeSwitchMin = Math.max(0, Math.min(180, parseInt(ti.value, 10) || 0));
+      save(); resetTimeSwitch(); renderAll();
+      toast(S.timeSwitchMin ? t("timeSet", {n:S.timeSwitchMin}) : t("timeOff"));
+    });
+    const pb = $("toolsPaywallBtn");
+    if (pb) pb.addEventListener("click", showPaywall);
+    return;
+  }
+  const back = '<div class="actions" style="margin-top:0"><button class="mini-btn" id="toolsBackBtn">‹ ' +
+    esc(t("toolsBack")) + "</button></div>";
+  if (view === "dealer") {
+    body.innerHTML = back + demoNoteHTML() + "<h3>" + esc(t("dealerTitle")) + "</h3><p class=\"sub\">" +
+      esc(t("dealerDesc")) + '</p><div class="actions"><button class="mini-btn primary" id="dealerToggleBtn">' +
+      esc(dealerOn ? t("dealerOff") : t("dealerOn")) + "</button></div>";
+    $("dealerToggleBtn").addEventListener("click", () => {
+      if (!isPaid()) { openDealerChoice(true); return; }
+      dealerOn = !dealerOn; if (dealerOn) stopShuffle();
+      renderAll(); renderTools("dealer"); toast(t(dealerOn ? "dealerOn" : "dealerOff"));
+    });
+  } else if (view === "dice") {
+    body.innerHTML = back + demoNoteHTML() + "<h3>" + esc(t("diceTitle")) + "</h3>" +
+      '<div class="dice-face" id="diceFace">⚄</div><div class="coin-face" id="coinFace">' + esc(t("heads")) + "</div>" +
+      '<div class="actions"><button class="mini-btn primary" id="rollBtn">' + esc(t("roll")) + "</button>" +
+      '<button class="mini-btn" id="flipBtn">' + esc(t("flip")) + "</button></div>";
+    $("rollBtn").addEventListener("click", () => {
+      const faces = ["⚀","⚁","⚂","⚃","⚄","⚅"]; let n = 0;
+      const iv = setInterval(() => { $("diceFace").textContent = faces[Math.floor(Math.random() * 6)];
+        if (++n > 8) clearInterval(iv); }, 70);
+    });
+    $("flipBtn").addEventListener("click", () => {
+      let n = 0;
+      const iv = setInterval(() => { $("coinFace").textContent = Math.random() < 0.5 ? t("heads") : t("tails");
+        if (++n > 8) clearInterval(iv); }, 80);
+    });
+  } else if (view === "record") {
+    const r = S.record;
+    body.innerHTML = back + demoNoteHTML() + "<h3>" + esc(t("recordTitle")) + "</h3>" +
+      '<p class="sub">' + esc(r && r.active ? t("recordActive", {n:r.entries.length})
+        : r && r.entries.length ? t("gamesUnit", {n:r.entries.length}) : t("recordNone")) + "</p>" +
+      '<div class="actions">' +
+      (r && r.active
+        ? '<button class="mini-btn primary" id="recordEndBtn">' + esc(t("recordEnd")) + "</button>"
+        : '<button class="mini-btn primary" id="recordStartBtn">' + esc(t("recordStart")) + "</button>") +
+      '<button class="mini-btn" id="recordShareBtn">' + esc(t("shareImage")) + (isPaid() ? "" : " 🔒") + "</button></div>" +
+      '<img class="share-preview" id="recordPreview" alt="">';
+    $("recordPreview").src = recordCanvas(!isPaid()).toDataURL("image/png");
+    const st = $("recordStartBtn"), en = $("recordEndBtn");
+    if (st) st.addEventListener("click", () => { if (!isPaid()) { showPaywall(); return; } startRecord(); renderTools("record"); });
+    if (en) en.addEventListener("click", () => { endRecord(); renderTools("record"); });
+    $("recordShareBtn").addEventListener("click", () => shareCanvas(recordCanvas(false), "mix-game-card-record.png"));
+  } else if (view === "board") {
+    body.innerHTML = back + demoNoteHTML() + "<h3>" + esc(t("boardTitle")) + "</h3>" +
+      '<img class="share-preview" id="boardPreview" alt="">' +
+      '<div class="actions"><button class="mini-btn primary" id="boardShareBtn">' +
+      esc(t("shareImage")) + (isPaid() ? "" : " 🔒") + "</button></div>";
+    $("boardPreview").src = boardCanvas(!isPaid()).toDataURL("image/png");
+    $("boardShareBtn").addEventListener("click", () => shareCanvas(boardCanvas(false), "mix-game-card-set.png"));
+  } else if (view === "balance") {
+    body.innerHTML = back + balanceHTML(!isPaid());
+  } else if (view === "auto") {
+    body.innerHTML = back + autoHTML(); bindAuto();
+  }
+  const bb = $("toolsBackBtn");
+  if (bb) bb.addEventListener("click", () => renderTools("menu"));
+}
+$("toolsBtn").addEventListener("click", () => {
+  if (displayLocked) return;
+  renderTools("menu"); openSheet("toolsSheet");
+});
+$("autoSetBtn").addEventListener("click", () => { renderTools("auto"); openSheet("toolsSheet"); });
+$("balanceBtn").addEventListener("click", () => { renderTools("balance"); openSheet("toolsSheet"); });
+resetTimeSwitch();
+
 /* ===== Settings ===== */
 function renderSettings(){
   renderPaywall();
@@ -4495,6 +5006,8 @@ function renderSettings(){
   document.querySelectorAll("[data-wake]").forEach(b =>
     b.classList.toggle("sel", (b.getAttribute("data-wake") === "on") === S.wakeOn));
   $("targetHandsInput").value = S.targetHands;
+  $("timeSwitchInput").value = S.timeSwitchMin || 0;
+  $("timeSwitchInput").disabled = !isPaid();
   renderLogoSettings();
   $("wakeNote").textContent = t(!wakeSupported ? "wakeNoteUnsupported" : S.wakeOn ? "wakeNoteOn" : "wakeNoteDisabled");
   document.querySelectorAll("[data-lang]").forEach(b =>
@@ -4517,7 +5030,7 @@ document.querySelectorAll("[data-tier]").forEach(b =>
     if (next === tier()) return;
     const prevGame = currentGameKey();
     S.tier = next; S.paid = next !== "free";
-    if (!isPro()) stopShuffle();
+    if (!isPaid()) { stopShuffle(); dealerOn = false; }
     editingCardId = null;
     editingSetId = null;
     clampIndex();
@@ -4526,7 +5039,7 @@ document.querySelectorAll("[data-tier]").forEach(b =>
     offset = 0;
     applyLanguage(); renderAll(); renderSetList(); renderSetEditor();
     renderCardList(); renderCardEditor(); renderSettings(); ensurePeekPainted();
-    toast(t(next === "pro" ? "protoProOn" : next === "creator" ? "protoCreatorOn" : "protoFreeOn"));
+    toast(t(next === "paid" ? "protoPaidOn" : "protoFreeOn"));
   }));
 function applyPrefs(){
   document.body.classList.toggle("lefty", !!S.leftHanded);
@@ -4549,6 +5062,16 @@ function clearPendingBackup(){
   if (box) box.hidden = true;
   const text = $("backupSummaryText");
   if (text) text.textContent = "";
+}
+function renderBackupSummary(){
+  const box = $("backupSummary"), text = $("backupSummaryText");
+  if (!box || !text) return;
+  if (!pendingBackup) { box.hidden = true; text.textContent = ""; return; }
+  const st = pendingBackup.state;
+  box.hidden = false;
+  text.textContent = t("backupSummaryText", {
+    sets: (st.sets || []).length, cards: (st.cards || []).length,
+    date: pendingBackup.exportedAt || "" });
 }
 function showBackupError(msg){
   const errBox = $("backupError");
