@@ -1442,12 +1442,49 @@ body.display-locked #counterMinus:active{transform:none}
      peek-card carousel, not a text ticker. The overlay covers the
      tabs and top bar too, so the result cannot be read early and
      no control underneath can be touched mid-draw; a tap skips. */
-  #rouletteOverlay{position:absolute;inset:0;z-index:75;display:none;cursor:pointer;
-    background:radial-gradient(95% 80% at 50% 46%,rgba(3,6,5,.38),rgba(3,6,5,.78) 82%);
+  /* v57: opaque curtain — the carousel underneath must not ghost
+     through the reel. Theme-tinted dark backdrop + vignette; only
+     the reel, the centre marker and the label are visible. */
+  #rouletteOverlay{position:absolute;inset:0;z-index:85;display:none;cursor:pointer;
+    background:radial-gradient(120% 95% at 50% 42%,#1c2620 0%,#0d1310 52%,#040606 100%);
     opacity:0;transition:opacity .22s ease;-webkit-tap-highlight-color:transparent}
+  body[data-theme="classic"] #rouletteOverlay{
+    background:radial-gradient(120% 95% at 50% 42%,#14503a 0%,#0b3527 52%,#04170f 100%)}
+  body[data-theme="felt"] #rouletteOverlay{
+    background:radial-gradient(120% 95% at 50% 42%,#0e4632 0%,#072c20 52%,#02120c 100%)}
+  #rouletteOverlay::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(72% 62% at 50% 46%,transparent 55%,rgba(0,0,0,.55) 100%),
+      linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 78%,rgba(0,0,0,.5))}
   #rouletteOverlay.show{display:block}
   #rouletteOverlay.in{opacity:1}
-  .roulette-label{position:absolute;left:0;right:0;top:max(52px,7vh);
+  /* centre marker: brass pointer above the window + hairline frame */
+  .roulette-pointer{position:absolute;left:50%;z-index:4;width:26px;height:17px;
+    transform:translate(-50%,0);transform-origin:50% 0;pointer-events:none;
+    background:linear-gradient(180deg,#f0d896,#c9a24f 55%,#8a6524);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.65))}
+  .roulette-pointer.tick{animation:roulettePointerTick .16s ease-out}
+  @keyframes roulettePointerTick{
+    0%{transform:translate(-50%,0) rotate(0deg)}
+    35%{transform:translate(-50%,1px) rotate(-9deg)}
+    100%{transform:translate(-50%,0) rotate(0deg)}}
+  .roulette-frame{position:absolute;left:50%;z-index:3;pointer-events:none;
+    transform:translateX(-50%);border:1.5px solid rgba(232,200,119,.5);
+    border-radius:16px;box-shadow:0 0 0 1px rgba(0,0,0,.35),
+      0 0 26px rgba(217,185,106,.14),inset 0 0 26px rgba(217,185,106,.07)}
+  #rouletteOverlay.landed .roulette-frame{animation:rouletteFramePulse .8s ease-out}
+  @keyframes rouletteFramePulse{
+    0%{border-color:rgba(255,236,180,.95);
+       box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 64px rgba(232,200,119,.65),
+         inset 0 0 44px rgba(232,200,119,.28)}
+    100%{border-color:rgba(232,200,119,.5);
+       box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 26px rgba(217,185,106,.14),
+         inset 0 0 26px rgba(217,185,106,.07)}}
+  #rouletteOverlay.landed .roulette-card.centre .plate{
+    animation:rouletteLandPop .55s cubic-bezier(.2,1.6,.35,1)}
+  @keyframes rouletteLandPop{
+    0%{transform:scale(1.028)}55%{transform:scale(.996)}100%{transform:scale(1)}}
+  .roulette-label{position:absolute;left:0;right:0;top:max(16px,3vh);
     display:flex;align-items:center;gap:14px;justify-content:center;
     font-family:"MGC Display",serif;font-weight:700;font-size:15px;
     letter-spacing:.42em;text-indent:.42em;color:#e8c877;
@@ -1455,9 +1492,12 @@ body.display-locked #counterMinus:active{transform:none}
   .roulette-label::before,.roulette-label::after{content:"";height:1px;flex:0 1 110px;
     background:linear-gradient(90deg,transparent,rgba(232,200,119,.85))}
   .roulette-label::after{background:linear-gradient(90deg,rgba(232,200,119,.85),transparent)}
-  .roulette-strip{position:absolute;left:50%;display:flex;width:max-content;will-change:transform}
-  .roulette-card{flex:0 0 auto;position:relative;opacity:.92}
+  .roulette-strip{position:absolute;left:50%;z-index:2;display:flex;width:max-content;will-change:transform;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+  .roulette-card{flex:0 0 auto;position:relative;opacity:.5;transition:opacity .18s ease}
   .roulette-card.centre{opacity:1;z-index:2}
+  .roulette-label,.roulette-skip{z-index:5}
   #rouletteOverlay.landed .roulette-card.centre .plate{
     box-shadow:0 28px 52px rgba(0,0,0,.65),0 0 46px rgba(217,185,106,.5),
       inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 6px rgba(120,90,40,.25)}
@@ -1505,6 +1545,8 @@ body.display-locked #counterMinus:active{transform:none}
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="rouletteOverlay" role="status" aria-live="polite" aria-hidden="true">
     <div class="roulette-label" id="rouletteLabel">SHUFFLE</div>
+    <div class="roulette-frame" id="rouletteFrame"></div>
+    <div class="roulette-pointer" id="roulettePointer"></div>
     <div class="roulette-strip" id="rouletteStrip"></div>
     <div class="roulette-skip" id="rouletteSkip"></div>
   </div>
@@ -1732,7 +1774,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 56;
+const APP_VERSION = 57;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -3710,7 +3752,88 @@ $("shuffleBtn").addEventListener("click", () => {
    read early); a tap skips straight to the landing. Display lock
    never starts it, and reduced-motion skips it entirely. Voice
    stays the fixed "Game change" phrase announced at the decision
-   point — the roulette adds no sound of its own. */
+   point. v57: opaque curtain (no carousel ghosting), brass centre
+   pointer, pawl ticks + landing thock synthesised in WebAudio.
+   Sound follows the voice switch (S.voiceOn, off at launch), so
+   mute means mute; ticks fire as each plate crosses the centre. */
+
+/* ===== Roulette sound (v57, WebAudio synth, no files) =====
+   Follows S.voiceOn — the app's only sound switch, off at every
+   launch. Called from tap-started spins, so the context is created
+   / resumed inside the gesture for iOS Safari. */
+let rouletteNoiseBuf = null;
+function rouletteAudio(){
+  if (!S.voiceOn) return null;
+  const ctx = ensureAudio();
+  if (!ctx) return null;
+  if (ctx.state !== "running") { try { ctx.resume(); } catch(e){} }
+  return ctx;
+}
+function rouletteNoise(ctx){
+  if (rouletteNoiseBuf && rouletteNoiseBuf.sampleRate === ctx.sampleRate)
+    return rouletteNoiseBuf;
+  const len = Math.floor(ctx.sampleRate * 0.12);
+  rouletteNoiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = rouletteNoiseBuf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return rouletteNoiseBuf;
+}
+/* Pawl click as a plate passes the centre pointer. strength 0..1
+   (slower near the stop = a heavier, clearer click). */
+function rouletteTick(strength){
+  const ctx = rouletteAudio(); if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = rouletteNoise(ctx);
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass";
+    hp.frequency.value = 1700;
+    const g = ctx.createGain();
+    const peak = 0.05 + 0.13 * strength;
+    g.gain.setValueAtTime(peak, t0);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.045);
+    src.connect(hp); hp.connect(g); g.connect(audioGain);
+    src.start(t0); src.stop(t0 + 0.06);
+    const osc = ctx.createOscillator(); osc.type = "triangle";
+    osc.frequency.setValueAtTime(2100 + 500 * strength, t0);
+    osc.frequency.exponentialRampToValueAtTime(950, t0 + 0.03);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(peak * 0.35, t0);
+    og.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.04);
+    osc.connect(og); og.connect(audioGain);
+    osc.start(t0); osc.stop(t0 + 0.05);
+  } catch(e){}
+}
+/* Landing: a weighted thock plus a faint brass shimmer tail. */
+function rouletteLandSound(){
+  const ctx = rouletteAudio(); if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator(); osc.type = "sine";
+    osc.frequency.setValueAtTime(150, t0);
+    osc.frequency.exponentialRampToValueAtTime(52, t0 + 0.22);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.5, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
+    osc.connect(g); g.connect(audioGain);
+    osc.start(t0); osc.stop(t0 + 0.38);
+    const src = ctx.createBufferSource(); src.buffer = rouletteNoise(ctx);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.value = 900;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.22, t0);
+    ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+    src.connect(lp); lp.connect(ng); ng.connect(audioGain);
+    src.start(t0); src.stop(t0 + 0.11);
+    [1568, 2093].forEach((f, i) => {
+      const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.028 - i * 0.01, t0 + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.7);
+      o.connect(og); og.connect(audioGain);
+      o.start(t0 + 0.02); o.stop(t0 + 0.75);
+    });
+  } catch(e){}
+}
 let rouletteActive = false;
 let rouletteRaf = null, rouletteTimers = [], pendingRoulette = null;
 function buildRouletteSequence(items, resultIndex, steps){
@@ -3749,7 +3872,7 @@ function playRoulette(items, resultIndex, onLand){
   }
   cancelRoulette();
   const ov = $("rouletteOverlay"), strip = $("rouletteStrip");
-  const seq = buildRouletteSequence(items, resultIndex, 18);
+  const seq = buildRouletteSequence(items, resultIndex, 22);
   /* Neighbour cards flank the run so the reel starts and lands
      with peek cards on both sides, exactly like the carousel. */
   const before = seq[0] === resultIndex ? (resultIndex + 1) % items.length
@@ -3759,7 +3882,21 @@ function playRoulette(items, resultIndex, onLand){
   strip.innerHTML = "";
   strip.style.gap = Math.max(0, step - cardW) + "px";
   strip.style.marginLeft = (-cardW / 2) + "px";
-  strip.style.top = ((stageH - safeB) / 2 - cardH * plateTopFactor) + "px";
+  const stripTop = (stageH - safeB) / 2 - cardH * plateTopFactor;
+  strip.style.top = stripTop + "px";
+  /* Centre marker aligned to the plate window (plate sits inside
+     the slot wrap; frame it, pointer just above its top edge). */
+  const plateEl = () => strip.children[1] &&
+    strip.children[1].querySelector(".plate");
+  requestAnimationFrame(() => {
+    const pl = plateEl(); if (!pl) return;
+    const r = pl.getBoundingClientRect(), ovr = ov.getBoundingClientRect();
+    const frame = $("rouletteFrame"), ptr = $("roulettePointer");
+    frame.style.width = (r.width + 14) + "px";
+    frame.style.height = (r.height + 14) + "px";
+    frame.style.top = (r.top - ovr.top - 7) + "px";
+    ptr.style.top = Math.max(4, r.top - ovr.top - 30) + "px";
+  });
   rows.forEach(i => {
     const wrap = buildSlot();
     wrap.classList.add("roulette-card");
@@ -3778,32 +3915,65 @@ function playRoulette(items, resultIndex, onLand){
   ov.setAttribute("aria-hidden", "false");
   rouletteActive = true;
   const travel = (seq.length - 1) * step;
-  const duration = 2100, started = performance.now();
+  const duration = 2700, started = performance.now();
+  rouletteAudio(); // create/resume inside the starting tap (iOS)
   requestAnimationFrame(() => ov.classList.add("in"));
-  const paint = pos => {
+  let lastCentre = 1, lastTickAt = 0;
+  const paint = (pos, withTick) => {
     strip.style.transform = "translate3d(" + (-(step + pos)) + "px,0,0)";
     const centre = Math.min(rows.length - 1, Math.round(pos / step) + 1);
-    Array.prototype.forEach.call(strip.children, (el, i) => {
-      el.classList.toggle("centre", i === centre);
-      el.classList.toggle("peek", i !== centre);
-    });
+    if (centre !== lastCentre) {
+      Array.prototype.forEach.call(strip.children, (el, i) => {
+        el.classList.toggle("centre", i === centre);
+        el.classList.toggle("peek", i !== centre);
+      });
+      if (withTick && centre > lastCentre) {
+        const nowMs = performance.now();
+        const gap = nowMs - lastTickAt; lastTickAt = nowMs;
+        /* Fast passes click lightly; the slow final plates land
+           with a heavier pawl sound. */
+        rouletteTick(Math.max(0, Math.min(1, (gap - 60) / 420)));
+        const ptr = $("roulettePointer");
+        ptr.classList.remove("tick"); void ptr.offsetWidth;
+        ptr.classList.add("tick");
+      }
+      lastCentre = centre;
+    }
   };
-  paint(0);
+  paint(0, false);
+  Array.prototype.forEach.call(strip.children, (el, i) => {
+    el.classList.toggle("centre", i === 1);
+    el.classList.toggle("peek", i !== 1);
+  });
   const land = () => {
+    if (ov.dataset.state !== "spinning") return;
     rouletteRaf = null;
-    paint(travel);
+    paint(travel, false);
+    rouletteLandSound();
     ov.classList.add("landed");
     ov.dataset.state = "landed";
     if (onLand) onLand();
     rouletteTimers.push(setTimeout(() => {
       ov.classList.remove("in");
       rouletteTimers.push(setTimeout(cancelRoulette, 240));
-    }, 700));
+    }, 850));
   };
+  /* Roulette pacing: a normalised logistic — the reel gathers
+     speed, runs fast, then brakes in stages so the last plate
+     creeps into the window. A few px of overshoot past centre
+     settles back in the final moments, like a wheel rocking
+     against its pawl. Total spin 2.7s + landing hold. */
+  const logistic = x => 1 / (1 + Math.exp(-x));
+  const lo = logistic(-7 * 0.36), hi = logistic(7 * 0.64);
+  const ease = p => (logistic(7 * (p - 0.36)) - lo) / (hi - lo);
   const frame = now => {
     const p = Math.min(1, (now - started) / duration);
-    const eased = 1 - Math.pow(1 - p, 5);   // fast reel, long settle
-    paint(travel * eased);
+    let pos = travel * ease(p);
+    if (p > 0.9) {
+      const q = (p - 0.9) / 0.1;            // 0..1 settle phase
+      pos += Math.min(16, step * 0.035) * Math.sin(q * Math.PI) * (1 - q * 0.35);
+    }
+    paint(Math.min(pos, travel + Math.min(16, step * 0.035)), true);
     if (p < 1) { rouletteRaf = requestAnimationFrame(frame); return; }
     land();
   };
