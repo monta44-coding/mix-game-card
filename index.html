@@ -1338,16 +1338,32 @@ body.display-locked #counterMinus:active{transform:none}
      Each theme's special shadow now mirrors the normal plate's
      geometry exactly (same offsets, same cast shadow), recoloured
      for the special face, plus a defined rim where the normal
-     plate has none (classic). */
+     plate has none (classic).
+     v56 (owner device check): still read as smaller than its
+     neighbours. Pixel measurement showed the painted face already
+     ends on exactly the same coordinates as a normal plate; what
+     shrank it was perception — the dark red/gold gradient falloff
+     plus dark inset shading made the bottom and right edges melt
+     into the dark table, while the bright cream neighbours read
+     at full size (irradiation). So the special face now carries
+     a bright rim on its exact outer boundary, a brighter face
+     with less falloff, brighter edge layers, and no dark inset
+     shading eating the edges; depth still comes from the edge
+     stack and cast shadow. */
   body[data-theme] .plate[data-special="1"]{background:
-    radial-gradient(120% 90% at 50% 0%, rgba(255,226,180,.18), rgba(0,0,0,0) 55%),
+    radial-gradient(120% 90% at 50% 0%, rgba(255,226,180,.22), rgba(0,0,0,0) 55%),
     repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,0) 1px 3px),
-    linear-gradient(165deg,#8c1f26 0%,#67141b 55%,#470d12 100%);
-    border:1px solid rgba(232,200,119,.55);color:#f7efdb;
-    box-shadow:0 2px 0 #7c272d,0 4px 0 #5f181e,0 6px 0 #451016,
+    linear-gradient(165deg,#98242c 0%,#77171f 55%,#5d1219 100%);
+    border:2px solid rgba(232,200,119,.9);color:#f7efdb;
+    box-shadow:0 2px 0 #93333a,0 4px 0 #732228,0 6px 0 #55161c,
       0 28px 46px rgba(0,0,0,.62),0 10px 20px rgba(0,0,0,.5),
-      inset 0 1px 0 rgba(255,240,205,.45),inset 0 -3px 8px rgba(0,0,0,.5),
-      inset 2px 0 5px rgba(255,220,180,.08),inset -2px 0 5px rgba(0,0,0,.28)}
+      inset 0 1px 0 rgba(255,240,205,.5),inset 0 -3px 8px rgba(0,0,0,.3),
+      inset 2px 0 5px rgba(255,220,180,.10)}
+  /* the shared light overlay darkens the bottom 28% of every
+     plate; on the dark special face that ate the bottom edge */
+  body[data-theme] .plate[data-special="1"]::after{
+    background:linear-gradient(180deg,rgba(255,250,235,.10),rgba(255,250,235,0) 26%,
+      rgba(0,0,0,0) 84%,rgba(0,0,0,.07) 100%)}
   body[data-theme] .plate[data-special="1"] .frame{border-color:rgba(217,185,106,.8)}
   body[data-theme] .plate[data-special="1"] .frame::after{border-color:rgba(217,185,106,.5)}
   body[data-theme] .plate[data-special="1"] .abbr{background:none;
@@ -1367,13 +1383,13 @@ body.display-locked #counterMinus:active{transform:none}
     linear-gradient(112deg,rgba(255,240,196,0) 38%,rgba(255,240,196,.38) 47%,
       rgba(255,240,196,0) 57%),
     repeating-linear-gradient(0deg,rgba(96,68,22,.06) 0 1px,rgba(0,0,0,0) 1px 3px),
-    linear-gradient(160deg,#ecd28c 0%,#d3ab57 42%,#b98c3c 72%,#9c742e 100%);
-    border-color:rgba(84,60,20,.75);color:#2e2210;
+    linear-gradient(160deg,#f0d894 0%,#dcb968 42%,#c49a48 72%,#ab8038 100%);
+    border:2px solid rgba(255,240,196,.9);color:#2e2210;
     box-shadow:0 2px 0 rgba(0,0,0,.85),0 4px 0 #6d501c,
       0 26px 48px rgba(0,0,0,.78),0 8px 18px rgba(0,0,0,.6),
-      inset 0 1px 0 rgba(255,248,224,.95),inset 0 -1px 0 rgba(70,48,14,.85),
-      inset 1px 0 0 rgba(255,248,224,.35),inset -1px 0 0 rgba(70,48,14,.5),
-      inset 0 -3px 7px rgba(84,60,20,.5)}
+      inset 0 1px 0 rgba(255,248,224,.95),inset 0 -1px 0 rgba(70,48,14,.6),
+      inset 1px 0 0 rgba(255,248,224,.35),
+      inset 0 -3px 7px rgba(84,60,20,.3)}
   body[data-theme="modern"] .plate[data-special="1"] .frame{border-color:rgba(74,54,20,.68)}
   body[data-theme="modern"] .plate[data-special="1"] .frame::after{border-color:rgba(74,54,20,.48)}
   body[data-theme="modern"] .plate[data-special="1"] .abbr{background:none;
@@ -1391,17 +1407,17 @@ body.display-locked #counterMinus:active{transform:none}
     background:rgba(255,246,214,.28)}
   /* v54: felt special plate keeps the brown wooden outer rail */
   body[data-theme="felt"] .plate[data-special="1"]{
-    border:2px solid rgba(217,185,106,.8);
+    border:2px solid rgba(232,200,119,.9);
     box-shadow:0 0 0 5px #3a2413,0 0 0 7px #5a3a1e,0 0 0 9px #241708,
       0 30px 52px rgba(0,0,0,.72),0 10px 22px rgba(0,0,0,.55),
-      inset 0 1px 0 rgba(255,240,205,.35),inset 0 3px 14px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,240,205,.35),inset 0 3px 14px rgba(0,0,0,.32),
       inset 0 -3px 10px rgba(255,226,150,.10),
-      inset 3px 0 10px rgba(0,0,0,.35),inset -3px 0 10px rgba(0,0,0,.35)}
+      inset 3px 0 10px rgba(0,0,0,.16),inset -3px 0 10px rgba(0,0,0,.16)}
   /* roulette landing glow must not strip the edge stack / felt rail */
   body[data-theme="classic"] #rouletteOverlay.landed .roulette-card.centre .plate[data-special="1"]{
-    box-shadow:0 2px 0 #7c272d,0 4px 0 #5f181e,0 6px 0 #451016,
+    box-shadow:0 2px 0 #93333a,0 4px 0 #732228,0 6px 0 #55161c,
       0 28px 46px rgba(0,0,0,.62),0 0 46px rgba(217,185,106,.5),
-      inset 0 1px 0 rgba(255,240,205,.45),inset 0 -3px 8px rgba(0,0,0,.5)}
+      inset 0 1px 0 rgba(255,240,205,.5),inset 0 -3px 8px rgba(0,0,0,.3)}
   body[data-theme="modern"] #rouletteOverlay.landed .roulette-card.centre .plate[data-special="1"]{
     box-shadow:0 2px 0 rgba(0,0,0,.85),0 4px 0 #6d501c,
       0 28px 52px rgba(0,0,0,.7),0 0 46px rgba(217,185,106,.55),
@@ -1716,7 +1732,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 55;
+const APP_VERSION = 56;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
