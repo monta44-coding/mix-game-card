@@ -1598,64 +1598,82 @@ body.display-locked #counterMinus:active{transform:none}
     color:#3d2c0d;border-color:#7d5f22}
   body.large-ui[data-theme] .tab{min-height:calc(44px*var(--ui));
     padding:calc(8px*var(--ui)) calc(20px*var(--ui))}
-  /* v60: felt plate lettering as gold-thread embroidery (owner:
-     "make the felt lettering more embroidered"). Satin-stitch
-     sheen comes from fine diagonal thread bands clipped to the
-     glyphs over a vertical gold gradient; a hairline darker
-     stroke gives the stitched edge, and drop-shadows (not
-     text-shadow, which would fill the transparent glyphs) seat
-     the thread on the felt with a raised shadow below and a
-     faint top light. No external font or image. The abbreviation
-     stays large and high-contrast for table reading; the smaller
-     lines use finer bands and thinner strokes. */
+  /* v62: felt plate lettering redone as satin-stitch embroidery
+     (owner device check on v60: "not embroidery at all, it only
+     looks like wood"). Checked against photos of real embroidered
+     letter patches (gold varsity letters on felt, 3D puff script):
+     - stitches run ACROSS each stroke, so on the big vertical
+       stems of the abbreviation the thread ribs are horizontal;
+       they are fine (~2.2px), even and dense, with a soft
+       highlight on each thread and a shallow groove between
+     - the thread colour is a fairly even mustard gold, matte,
+       with NO metallic vertical gradient and no long diagonal
+       bands (those two were what read as wood grain in v60)
+     - the edge is the thread turning over: slightly darker than
+       the fill, soft rather than knife-sharp, and the letter
+       sits raised on the cloth with a diffuse shadow below
+     A single background gradient cannot turn the stitch
+     direction per stroke the way real digitising does (vertical
+     stitches on horizontal bars); the horizontal ribs are chosen
+     for the dominant vertical stems and accepted on the bars.
+     A hair of blur on the abbreviation rounds the serifs the way
+     thread does; the smaller lines stay sharp for reading. */
   body[data-theme="felt"] .plate .abbr{
     background:
-      repeating-linear-gradient(112deg,rgba(255,246,214,.20) 0 2px,
-        rgba(255,246,214,0) 3px 5px,rgba(96,68,22,.13) 6px 7px,
-        rgba(96,68,22,0) 8px 10px),
-      linear-gradient(180deg,#fdf3d3 0%,#eed28c 34%,#c9a24f 52%,
-        #f4e2a8 68%,#d9b96a 100%);
+      radial-gradient(circle at 1px 1px,rgba(90,60,10,.10) .55px,
+        rgba(90,60,10,0) .8px),
+      repeating-linear-gradient(0deg,rgba(255,248,220,.18) 0px,
+        rgba(255,248,220,.18) .75px,rgba(255,248,220,0) 1.28px,
+        rgba(133,90,10,.16) 1.98px,rgba(133,90,10,.16) 2.2px),
+      linear-gradient(180deg,#f2d06b 0%,#e6bc52 52%,#dcae45 100%);
+    background-size:3px 3px,auto,auto;
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    -webkit-text-stroke:1px rgba(101,72,20,.45);
-    filter:drop-shadow(0 2px 1px rgba(0,0,0,.55))
-      drop-shadow(0 4px 5px rgba(0,0,0,.45))
-      drop-shadow(0 -1px 0 rgba(255,244,205,.18))}
+    -webkit-text-stroke:1.6px rgba(133,90,10,.40);
+    filter:blur(.3px) drop-shadow(0 2px 2px rgba(0,0,0,.42))
+      drop-shadow(0 4px 8px rgba(0,0,0,.32))}
   body[data-theme="felt"] .plate .fullname{
     background:
-      repeating-linear-gradient(112deg,rgba(255,255,255,.32) 0 1px,
-        rgba(255,255,255,0) 1px 3px,rgba(120,90,40,.16) 3px 4px,
-        rgba(120,90,40,0) 4px 5px),
-      linear-gradient(180deg,#fffaf0 0%,#f3e6c4 55%,#e6d3a3 100%);
+      radial-gradient(circle at 1px 1px,rgba(90,60,10,.08) .55px,
+        rgba(90,60,10,0) .8px),
+      repeating-linear-gradient(0deg,rgba(255,255,252,.20) 0px,
+        rgba(255,255,252,.20) .78px,rgba(255,255,252,0) 1.33px,
+        rgba(140,110,55,.12) 2.07px,rgba(140,110,55,.12) 2.3px),
+      linear-gradient(180deg,#fff7e6 0%,#f5e8c8 55%,#ecd9ac 100%);
+    background-size:3px 3px,auto,auto;
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    -webkit-text-stroke:.4px rgba(101,72,20,.35);text-shadow:none;
-    filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))
-      drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+    -webkit-text-stroke:.4px rgba(122,90,35,.34);text-shadow:none;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))
+      drop-shadow(0 3px 5px rgba(0,0,0,.30))}
   body[data-theme="felt"] .plate .styleline{
     background:
-      repeating-linear-gradient(112deg,rgba(255,246,214,.45) 0 1px,
-        rgba(255,246,214,0) 1px 3px,rgba(96,68,22,.28) 3px 4px,
-        rgba(96,68,22,0) 4px 5px),
-      linear-gradient(180deg,#fbeec4 0%,#f2d98f 55%,#d9b96a 100%);
+      radial-gradient(circle at 1px 1px,rgba(90,60,10,.10) .55px,
+        rgba(90,60,10,0) .8px),
+      repeating-linear-gradient(0deg,rgba(255,248,220,.18) 0px,
+        rgba(255,248,220,.18) .78px,rgba(255,248,220,0) 1.33px,
+        rgba(133,90,10,.16) 2.07px,rgba(133,90,10,.16) 2.3px),
+      linear-gradient(180deg,#f4d67e 0%,#e9c25c 55%,#dfb34c 100%);
+    background-size:3px 3px,auto,auto;
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    -webkit-text-stroke:.4px rgba(101,72,20,.4);text-shadow:none;
-    filter:drop-shadow(0 1px 1px rgba(0,0,0,.65))
-      drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+    -webkit-text-stroke:.4px rgba(133,90,10,.40);text-shadow:none;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.50))
+      drop-shadow(0 3px 5px rgba(0,0,0,.30))}
   /* Felt special plate (red face, brown rail kept): the same
-     thread, brightened ivory-gold so it holds contrast on red.
-     These outrank the generic special-plate solid-ink rules,
-     which would otherwise paint over the clipped thread. */
+     thread a shade brighter so it holds contrast on red. These
+     outrank the generic special-plate solid-ink rules, which
+     would otherwise paint over the clipped thread. */
   body[data-theme="felt"] .plate[data-special="1"] .abbr{
     background:
-      repeating-linear-gradient(112deg,rgba(255,255,255,.18) 0 2px,
-        rgba(255,255,255,0) 3px 5px,rgba(122,84,24,.12) 6px 7px,
-        rgba(122,84,24,0) 8px 10px),
-      linear-gradient(180deg,#fffaf0 0%,#f7e7bb 38%,#e8c877 58%,
-        #fbeec4 74%,#e2c078 100%);
+      radial-gradient(circle at 1px 1px,rgba(90,60,10,.10) .55px,
+        rgba(90,60,10,0) .8px),
+      repeating-linear-gradient(0deg,rgba(255,250,232,.20) 0px,
+        rgba(255,250,232,.20) .75px,rgba(255,250,232,0) 1.28px,
+        rgba(140,95,25,.15) 1.98px,rgba(140,95,25,.15) 2.2px),
+      linear-gradient(180deg,#f6d67c 0%,#eec25e 52%,#e3b34c 100%);
+    background-size:3px 3px,auto,auto;
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    -webkit-text-stroke:1px rgba(90,30,20,.5);
-    filter:drop-shadow(0 2px 1px rgba(0,0,0,.5))
-      drop-shadow(0 4px 5px rgba(0,0,0,.4))
-      drop-shadow(0 -1px 0 rgba(255,244,205,.22))}
+    -webkit-text-stroke:1.6px rgba(105,55,15,.42);
+    filter:blur(.3px) drop-shadow(0 2px 2px rgba(0,0,0,.42))
+      drop-shadow(0 4px 8px rgba(0,0,0,.32))}
   body[data-theme="felt"] .plate[data-special="1"] .fullname,
   body[data-theme="felt"] .plate[data-special="1"] .styleline{
     color:transparent}
@@ -1946,7 +1964,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 61;
+const APP_VERSION = 62;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
