@@ -1691,8 +1691,8 @@ body.display-locked #counterMinus:active{transform:none}
   <div id="topbar">
     <span id="logoCrest"><img alt=""></span>
     <span id="setNameLabel" aria-label="現在のセット">HORSE</span>
-    <button class="tb-btn" id="setsBtn" data-i18n="setsEdit">セット編集</button>
-    <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード編集</button>
+    <button class="tb-btn" id="setsBtn" data-i18n="setsEdit">セット</button>
+    <button class="tb-btn" id="cardsBtn" data-i18n="cards">プレート</button>
     <button class="tb-btn is-disabled" id="undoBtn" type="button" aria-label="元に戻す" title="元に戻す" data-i18n-aria="undoLabel" data-i18n-title="undoLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
     <button class="tb-btn" id="vetoBtn" type="button" data-i18n="vetoLabel">拒否</button>
     <button class="tb-btn" id="toolsBtn" type="button" data-i18n="toolsShort">道具</button>
@@ -1739,7 +1739,7 @@ body.display-locked #counterMinus:active{transform:none}
   </div></div>
   <div class="sheet" id="cardsSheet"><div class="panel">
     <button class="close-x" type="button" data-close="cardsSheet" aria-label="閉じる" data-i18n-aria="closeLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h2>GAME CARDS</h2><div class="sub" data-i18n="cardsSub">カードの新規作成・編集</div>
+    <h2>PLATES</h2><div class="sub" data-i18n="cardsSub">カードの新規作成・編集</div>
     <div class="lock-banner" id="cardsLockBanner"></div>
     <div class="paywall-cta"><button class="paywall-cta-btn" type="button"></button><span class="paywall-cta-note" data-i18n="paywallPriceNote"></span></div>
     <div class="actions" id="newCardActions" style="margin-top:0"><button class="mini-btn primary" id="newCardBtn" data-i18n="newCard">＋ 新規カード</button></div>
@@ -1946,7 +1946,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 60;
+const APP_VERSION = 61;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -2754,13 +2754,13 @@ const I18N = {
     themeHeading:"デザイン", themeModern:"モダン・ラグジュアリー", themeClassic:"クラシック・プレート", themeFelt:"フェルト＆カジノ", themeChanged:"デザインを変更しました", ioLockedNote:"設定のバックアップ／復元は有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。",
     voiceHeading:"音声アナウンス", voiceOnBtn:"オン", voiceOffBtn:"オフ", voiceFemale:"女性の声", voiceMale:"男性の声", voiceNote:"ゲーム切替とハンド進行を音声で知らせます。", voiceOnToast:"音声アナウンスをオンにしました", voiceOffToast:"音声アナウンスをオフにしました", voiceFemaleToast:"女性の声にしました", voiceMaleToast:"男性の声にしました", voiceStartNote:"起動時は常にオフです。メイン画面のスピーカーボタンでオンにすると音声が有効になり、サンプルが流れます。",
     paywallTitle:"有料機能のご案内", paywallOnce:"買い切り", paywallSub:"一度の購入で、以下すべてが使えるようになります。", featSets:"セット編集・カスタムセット作成（順番変更・複製も）", featCards:"追加カード設定（カードの作成・編集）", featLogo:"店・クラブのロゴ表示", featIo:"設定バックアップ（ファイルで端末間移行・ロゴ含む）", buyBtn:"{price} で購入", purchasedBtn:"✓ 購入済み", restoreBtn:"購入を復元", paywallPriceNote:"表示価格は目安です。正式な価格はストアの購入画面でご確認ください。", protoBuyNote:"プロトタイプでは下の切り替えで「課金済」にしてください（製品版ではストア課金になります）", protoRestoreNote:"プロトタイプでは復元できません（製品版ではストアから復元します）", lockOverlay:"{price} で解放", bannerCta:"タップで購入案内（{price}・買い切り）", ioSampleNote:"サンプル表示です。購入するとバックアップファイルを作成・取り込みできます", protoTitle:"プロトタイプ：課金状態", protoNote:"Web版プロトタイプ専用の切り替えです。製品版では除去されます。", protoFree:"無課金", protoPaid:"課金済", protoFreeOn:"無課金表示に切り替えました", protoPaidOn:"課金済表示に切り替えました", lockedNote:"有料機能です。課金すると使えます（プロトタイプでは上の切り替えで解放）。", cardsLockedNote:"カードの追加・編集は有料機能です。無課金では無料ゲームの表示のみできます。", setsLockedNote:"セットの作成・編集は有料機能です。無課金ではセットの選択のみできます。", lockedToast:"有料機能です", saveFailed:"保存に失敗しました。空き容量を確認してください", dataRecovered:"保存データが読み取れなかったため初期化しました（元データは退避済み）", displayLocked:"表示ロック中（解除ボタン2回タップで解除）", lockBtnLabel:"表示ロック", unlockBtn:"解除", unlockConfirmBtn:"もう一度タップで解除", displayUnlocked:"表示ロックを解除しました", unlockHint:"解除ボタンをもう一度タップ",
-    setSwitch:"セット切替", setsEdit:"セット編集",
-    cards:"カード編集", settings:"設定",
+    setSwitch:"セット切替", setsEdit:"セット",
+    cards:"プレート", settings:"設定",
     prevGame:"前のゲーム", nextGame:"次のゲーム",
     counterLabel:"ハンド数カウント（タップで+1）", counterMinusLabel:"ハンド数を1減らす",
     wakeInit:"常時点灯", wakeOn:"常時点灯中", wakeWait:"常時点灯 待機", wakeUnsupported:"常時点灯 非対応",
     setsSub:"セットの選択・作成・編集", newSet:"＋ 新規セット",
-    cardsSub:"カードの新規作成・編集", newCard:"＋ 新規カード",
+    cardsSub:"プレートの新規作成・編集", newCard:"＋ 新規プレート",
     settingsSub:"表示とカウントの設定", language:"言語",
     logoHeading:"店・クラブのロゴ", logoAlt:"ロゴ", logoNone:"ロゴ未設定",
     logoShapeHint:"形は下で選択", logoPick:"写真フォルダから選ぶ",
@@ -2782,7 +2782,7 @@ const I18N = {
     savedSetName:"セット名を保存しました", addedGame:"{abbr} を追加しました",
     dragReorder:"ドラッグで並び替え", remove:"外す", removedGame:"{abbr} を外しました",
     noGamesYet:"まだゲームがありません。下から追加してください。",
-    holeCardsCount:"{n}枚", noneOption:"指定なし", cardEditorHeading:"カード編集",
+    holeCardsCount:"{n}枚", noneOption:"指定なし", cardEditorHeading:"プレート編集",
     abbrLabel:"略称", fullNameLabel:"正式名称",
     splitCheck:"スプリットポット（SPLIT POT表示）",
     inkLabel:"カードの色（カラーパレット）", save:"保存", deleteCardBtn:"このカードを削除", saved:"保存しました",
@@ -2809,14 +2809,14 @@ const I18N = {
     themeHeading:"Design", themeModern:"Modern Luxury", themeClassic:"Classic Plate", themeFelt:"Felt & Casino", themeChanged:"Design changed", ioLockedNote:"Settings backup / restore is a paid feature. Purchase to unlock (in the prototype, use the switch above).",
     voiceHeading:"Voice Announcements", voiceOnBtn:"On", voiceOffBtn:"Off", voiceFemale:"Female voice", voiceMale:"Male voice", voiceNote:"Announces game changes and hand progress out loud.", voiceOnToast:"Voice announcements on", voiceOffToast:"Voice announcements off", voiceFemaleToast:"Female voice selected", voiceMaleToast:"Male voice selected", voiceStartNote:"Always off at startup. Turn it on with the speaker button on the main screen; that enables sound and plays a sample.",
     paywallTitle:"Premium features", paywallOnce:"one-time", paywallSub:"One purchase unlocks everything below.", featSets:"Set editing & custom sets (reorder and duplicate too)", featCards:"Additional card settings (create & edit cards)", featLogo:"Shop / club logo display", featIo:"Settings backup (file transfer between devices, logo included)", buyBtn:"Buy for {price}", purchasedBtn:"✓ Purchased", restoreBtn:"Restore purchase", paywallPriceNote:"Shown price is a guide. The store purchase screen shows the official price.", protoBuyNote:"In the prototype, use the switch below to set Purchased (store billing in the product)", protoRestoreNote:"Restore is unavailable in the prototype (store restore in the product)", lockOverlay:"Unlock for {price}", bannerCta:"Tap for purchase info ({price}, one-time)", ioSampleNote:"Sample only. Purchase to create and import backup files", protoTitle:"Prototype: purchase state", protoNote:"Prototype-only switch for the web version. Removed in the product.", protoFree:"Free", protoPaid:"Purchased", protoFreeOn:"Switched to free view", protoPaidOn:"Switched to purchased view", lockedNote:"Paid feature. Purchase to unlock (use the prototype switch above).", cardsLockedNote:"Adding/editing cards is a paid feature. Free view shows the free games only.", setsLockedNote:"Creating/editing sets is a paid feature. Free view can only select sets.", lockedToast:"Paid feature", saveFailed:"Could not save. Check available storage", dataRecovered:"Saved data was unreadable and has been reset (original kept aside)", displayLocked:"Display locked (tap Unlock twice to unlock)", lockBtnLabel:"Lock display", unlockBtn:"Unlock", unlockConfirmBtn:"Tap again to unlock", displayUnlocked:"Display unlocked", unlockHint:"Tap Unlock again",
-    setSwitch:"Switch set", setsEdit:"Edit Sets",
-    cards:"Edit Cards", settings:"Settings",
+    setSwitch:"Switch set", setsEdit:"Sets",
+    cards:"Plates", settings:"Settings",
     prevGame:"Previous game", nextGame:"Next game",
     counterLabel:"Hand counter (tap for +1)", counterMinusLabel:"Decrease hand count by 1",
     wakeInit:"Keep awake", wakeOn:"Screen awake", wakeWait:"Keep awake: standby",
     wakeUnsupported:"Keep awake unsupported",
     setsSub:"Select, create and edit sets", newSet:"＋ New Set",
-    cardsSub:"Create and edit game cards", newCard:"＋ New Card",
+    cardsSub:"Create and edit plates", newCard:"＋ New Plate",
     settingsSub:"Display and counter settings", language:"Language",
     logoHeading:"Shop / Club Logo", logoAlt:"Logo", logoNone:"No logo set",
     logoShapeHint:"Choose a shape below", logoPick:"Choose from Photos",
@@ -2838,7 +2838,7 @@ const I18N = {
     savedSetName:"Set name saved", addedGame:"{abbr} added",
     dragReorder:"Drag to reorder", remove:"Remove", removedGame:"{abbr} removed",
     noGamesYet:"No games yet. Add some below.",
-    holeCardsCount:"{n} cards", noneOption:"None", cardEditorHeading:"Edit Card",
+    holeCardsCount:"{n} cards", noneOption:"None", cardEditorHeading:"Edit Plate",
     abbrLabel:"Abbreviation", fullNameLabel:"Full name",
     splitCheck:"Split pot (show SPLIT POT)",
     inkLabel:"Card color (palette)", save:"Save", deleteCardBtn:"Delete This Card", saved:"Saved",
@@ -2865,14 +2865,14 @@ const I18N = {
     themeHeading:"Diseño", themeModern:"Lujo moderno", themeClassic:"Placa clásica", themeFelt:"Fieltro y casino", themeChanged:"Diseño cambiado", ioLockedNote:"La copia de seguridad / restauración de ajustes es una función de pago. Compra para desbloquearla (en el prototipo, usa el interruptor de arriba).",
     voiceHeading:"Anuncios de voz", voiceOnBtn:"Activado", voiceOffBtn:"Desactivado", voiceFemale:"Voz femenina", voiceMale:"Voz masculina", voiceNote:"Anuncia en voz alta los cambios de juego y el avance de manos.", voiceOnToast:"Anuncios de voz activados", voiceOffToast:"Anuncios de voz desactivados", voiceFemaleToast:"Voz femenina seleccionada", voiceMaleToast:"Voz masculina seleccionada", voiceStartNote:"Siempre desactivado al iniciar. Actívalo con el botón de altavoz de la pantalla principal; eso habilita el sonido y reproduce una muestra.",
     paywallTitle:"Funciones premium", paywallOnce:"pago único", paywallSub:"Una compra desbloquea todo lo siguiente.", featSets:"Editar conjuntos y crear conjuntos personalizados (también reordenar y duplicar)", featCards:"Ajustes adicionales de cartas (crear y editar cartas)", featLogo:"Mostrar el logotipo de la tienda / club", featIo:"Copia de seguridad de ajustes (archivo entre dispositivos, logo incluido)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"El precio mostrado es orientativo. El precio oficial aparece en la tienda.", protoBuyNote:"En el prototipo, usa el interruptor de abajo (pago de la tienda en el producto)", protoRestoreNote:"Restaurar no está disponible en el prototipo (restauración de la tienda en el producto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toca para ver la compra ({price}, pago único)", ioSampleNote:"Solo un ejemplo. Compra para crear e importar archivos de copia de seguridad", protoTitle:"Prototipo: estado de compra", protoNote:"Interruptor solo para el prototipo web. Se eliminará en el producto.", protoFree:"Gratis", protoPaid:"Comprado", protoFreeOn:"Vista gratuita activada", protoPaidOn:"Vista comprada activada", lockedNote:"Función de pago. Compra para desbloquear (usa el interruptor del prototipo).", cardsLockedNote:"Añadir/editar cartas es de pago. La vista gratuita muestra solo los juegos gratuitos.", setsLockedNote:"Crear/editar conjuntos es de pago. En la vista gratuita solo puedes seleccionar conjuntos.", lockedToast:"Función de pago", saveFailed:"No se pudo guardar. Revisa el espacio disponible", dataRecovered:"Los datos guardados no se pudieron leer y se restablecieron (original guardado)", displayLocked:"Pantalla bloqueada (toca Desbloquear dos veces)", lockBtnLabel:"Bloquear pantalla", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toca otra vez para desbloquear", displayUnlocked:"Pantalla desbloqueada", unlockHint:"Toca Desbloquear otra vez",
-    setSwitch:"Cambiar conjunto", setsEdit:"Editar conjuntos",
-    cards:"Editar tarjetas", settings:"Ajustes",
+    setSwitch:"Cambiar conjunto", setsEdit:"Conjuntos",
+    cards:"Placas", settings:"Ajustes",
     prevGame:"Juego anterior", nextGame:"Juego siguiente",
     counterLabel:"Contador de manos (toca para +1)", counterMinusLabel:"Restar 1 mano",
     wakeInit:"Pantalla activa", wakeOn:"Pantalla siempre activa", wakeWait:"Pantalla activa: en espera",
     wakeUnsupported:"Pantalla activa no compatible",
     setsSub:"Selecciona, crea y edita conjuntos", newSet:"＋ Nuevo conjunto",
-    cardsSub:"Crea y edita tarjetas de juego", newCard:"＋ Nueva tarjeta",
+    cardsSub:"Crea y edita placas", newCard:"＋ Nueva placa",
     settingsSub:"Ajustes de pantalla y contador", language:"Idioma",
     logoHeading:"Logo del local / club", logoAlt:"Logo", logoNone:"Sin logo",
     logoShapeHint:"Elige una forma abajo", logoPick:"Elegir de Fotos",
@@ -2894,7 +2894,7 @@ const I18N = {
     savedSetName:"Nombre del conjunto guardado", addedGame:"{abbr} añadido",
     dragReorder:"Arrastrar para reordenar", remove:"Quitar", removedGame:"{abbr} quitado",
     noGamesYet:"Aún no hay juegos. Añade algunos abajo.",
-    holeCardsCount:"{n} cartas", noneOption:"Ninguno", cardEditorHeading:"Editar tarjeta",
+    holeCardsCount:"{n} cartas", noneOption:"Ninguno", cardEditorHeading:"Editar placa",
     abbrLabel:"Abreviatura", fullNameLabel:"Nombre completo",
     splitCheck:"Bote dividido (mostrar SPLIT POT)",
     inkLabel:"Color de la carta (paleta)", save:"Guardar", deleteCardBtn:"Eliminar esta tarjeta", saved:"Guardado",
@@ -2921,14 +2921,14 @@ const I18N = {
     themeHeading:"Design", themeModern:"Luxo moderno", themeClassic:"Placa clássica", themeFelt:"Feltro e cassino", themeChanged:"Design alterado", ioLockedNote:"Backup / restauração de configurações é uma função paga. Compre para desbloquear (no protótipo, use o seletor acima).",
     voiceHeading:"Anúncios por voz", voiceOnBtn:"Ligado", voiceOffBtn:"Desligado", voiceFemale:"Voz feminina", voiceMale:"Voz masculina", voiceNote:"Anuncia em voz alta as mudanças de jogo e o avanço das mãos.", voiceOnToast:"Anúncios por voz ligados", voiceOffToast:"Anúncios por voz desligados", voiceFemaleToast:"Voz feminina selecionada", voiceMaleToast:"Voz masculina selecionada", voiceStartNote:"Sempre desligado ao iniciar. Ligue com o botão de alto-falante na tela principal; isso habilita o som e reproduz uma amostra.",
     paywallTitle:"Recursos premium", paywallOnce:"pagamento único", paywallSub:"Uma compra desbloqueia tudo abaixo.", featSets:"Editar conjuntos e criar conjuntos personalizados (reordenar e duplicar também)", featCards:"Configurações adicionais de cartas (criar e editar cartas)", featLogo:"Exibir o logotipo da loja / clube", featIo:"Backup de configurações (arquivo entre dispositivos, logotipo incluído)", buyBtn:"Comprar por {price}", purchasedBtn:"✓ Comprado", restoreBtn:"Restaurar compra", paywallPriceNote:"O preço exibido é uma referência. O preço oficial aparece na loja.", protoBuyNote:"No protótipo, use o seletor abaixo (pagamento da loja no produto)", protoRestoreNote:"Restaurar indisponível no protótipo (restauração da loja no produto)", lockOverlay:"Desbloquear por {price}", bannerCta:"Toque para ver a compra ({price}, pagamento único)", ioSampleNote:"Apenas exemplo. Compre para criar e importar arquivos de backup", protoTitle:"Protótipo: estado da compra", protoNote:"Seletor apenas do protótipo web. Será removido no produto.", protoFree:"Grátis", protoPaid:"Comprado", protoFreeOn:"Modo gratuito ativado", protoPaidOn:"Modo pago ativado", lockedNote:"Recurso pago. Compre para desbloquear (use o seletor do protótipo).", cardsLockedNote:"Adicionar/editar cartas é recurso pago. O modo gratuito mostra só os jogos grátis.", setsLockedNote:"Criar/editar conjuntos é recurso pago. No modo gratuito, só é possível selecionar conjuntos.", lockedToast:"Recurso pago", saveFailed:"Não foi possível salvar. Verifique o espaço disponível", dataRecovered:"Os dados salvos estavam ilegíveis e foram repostos (original salvo)", displayLocked:"Tela bloqueada (toque em Desbloquear duas vezes)", lockBtnLabel:"Bloquear tela", unlockBtn:"Desbloquear", unlockConfirmBtn:"Toque novamente para desbloquear", displayUnlocked:"Tela desbloqueada", unlockHint:"Toque em Desbloquear novamente",
-    setSwitch:"Trocar conjunto", setsEdit:"Editar conjuntos",
-    cards:"Editar cartas", settings:"Configurações",
+    setSwitch:"Trocar conjunto", setsEdit:"Conjuntos",
+    cards:"Placas", settings:"Configurações",
     prevGame:"Jogo anterior", nextGame:"Jogo seguinte",
     counterLabel:"Contador de mãos (toque para +1)", counterMinusLabel:"Diminuir 1 mão",
     wakeInit:"Tela ativa", wakeOn:"Tela sempre ativa", wakeWait:"Tela ativa: em espera",
     wakeUnsupported:"Tela ativa não suportado",
     setsSub:"Selecione, crie e edite conjuntos", newSet:"＋ Novo conjunto",
-    cardsSub:"Crie e edite cartas de jogo", newCard:"＋ Novo carta",
+    cardsSub:"Crie e edite placas", newCard:"＋ Nova placa",
     settingsSub:"Configurações de tela e contador", language:"Idioma",
     logoHeading:"Logotipo da sala / clube", logoAlt:"Logotipo", logoNone:"Sem logotipo",
     logoShapeHint:"Escolha uma forma abaixo", logoPick:"Escolher das Fotos",
@@ -2950,7 +2950,7 @@ const I18N = {
     savedSetName:"Nome do conjunto salvo", addedGame:"{abbr} adicionado",
     dragReorder:"Arrastar para reordenar", remove:"Remover", removedGame:"{abbr} removido",
     noGamesYet:"Ainda não há jogos. Adicione alguns abaixo.",
-    holeCardsCount:"{n} cartas", noneOption:"Nenhum", cardEditorHeading:"Editar carta",
+    holeCardsCount:"{n} cartas", noneOption:"Nenhum", cardEditorHeading:"Editar placa",
     abbrLabel:"Abreviatura", fullNameLabel:"Nome completo",
     splitCheck:"Pote dividido (mostrar SPLIT POT)",
     inkLabel:"Cor da carta (paleta)", save:"Salvar", deleteCardBtn:"Excluir este carta", saved:"Salvo",
@@ -2977,14 +2977,14 @@ const I18N = {
     themeHeading:"디자인", themeModern:"모던 럭셔리", themeClassic:"클래식 플레이트", themeFelt:"펠트 & 카지노", themeChanged:"디자인을 변경했습니다", ioLockedNote:"설정 백업 / 복원은 유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환으로 해제).",
     voiceHeading:"음성 안내", voiceOnBtn:"켜기", voiceOffBtn:"끄기", voiceFemale:"여성 음성", voiceMale:"남성 음성", voiceNote:"게임 전환과 핸드 진행을 음성으로 알려줍니다.", voiceOnToast:"음성 안내를 켰습니다", voiceOffToast:"음성 안내를 껐습니다", voiceFemaleToast:"여성 음성으로 바꿨습니다", voiceMaleToast:"남성 음성으로 바꿨습니다", voiceStartNote:"시작할 때는 항상 꺼져 있습니다. 메인 화면의 스피커 버튼으로 켜면 소리가 활성화되고 샘플이 재생됩니다.",
     paywallTitle:"유료 기능 안내", paywallOnce:"1회 구매", paywallSub:"한 번 구매하면 아래 기능을 모두 사용할 수 있습니다.", featSets:"세트 편집·커스텀 세트 만들기(순서 변경·복제도)", featCards:"추가 카드 설정(카드 만들기·편집)", featLogo:"가게·클럽 로고 표시", featIo:"설정 백업(파일로 기기 간 이동·로고 포함)", buyBtn:"{price}에 구매", purchasedBtn:"✓ 구매 완료", restoreBtn:"구매 복원", paywallPriceNote:"표시 가격은 참고용입니다. 정식 가격은 스토어 구매 화면에서 확인하세요.", protoBuyNote:"프로토타입에서는 아래 전환으로 결제 완료로 바꿔 주세요(제품판에서는 스토어 결제)", protoRestoreNote:"프로토타입에서는 복원할 수 없습니다(제품판에서는 스토어에서 복원)", lockOverlay:"{price}에 해제", bannerCta:"탭하면 구매 안내({price}, 1회 구매)", ioSampleNote:"샘플 표시입니다. 구매하면 백업 파일을 만들고 가져올 수 있습니다", protoTitle:"프로토타입: 결제 상태", protoNote:"웹 프로토타입 전용 전환입니다. 제품판에서는 제거됩니다.", protoFree:"무료", protoPaid:"결제 완료", protoFreeOn:"무료 보기로 전환했습니다", protoPaidOn:"결제 완료 보기로 전환했습니다", lockedNote:"유료 기능입니다. 결제하면 사용할 수 있습니다(프로토타입에서는 위 전환 사용).", cardsLockedNote:"카드 추가·편집은 유료 기능입니다. 무료 보기에서는 무료 게임만 표시됩니다.", setsLockedNote:"세트 생성·편집은 유료 기능입니다. 무료 보기에서는 세트 선택만 가능합니다.", lockedToast:"유료 기능입니다", saveFailed:"저장에 실패했습니다. 저장 공간을 확인하세요", dataRecovered:"저장 데이터를 읽을 수 없어 초기화했습니다(원본은 보관됨)", displayLocked:"표시 잠금 중(해제 버튼 두 번 탭)", lockBtnLabel:"표시 잠금", unlockBtn:"해제", unlockConfirmBtn:"다시 탭하여 해제", displayUnlocked:"표시 잠금을 해제했습니다", unlockHint:"해제 버튼을 다시 탭하세요",
-    setSwitch:"세트 전환", setsEdit:"세트 편집",
-    cards:"카드 편집", settings:"설정",
+    setSwitch:"세트 전환", setsEdit:"세트",
+    cards:"플레이트", settings:"설정",
     prevGame:"이전 게임", nextGame:"다음 게임",
     counterLabel:"핸드 카운터 (탭하면 +1)", counterMinusLabel:"핸드 수 1 줄이기",
     wakeInit:"화면 켜짐 유지", wakeOn:"화면 항상 켜짐", wakeWait:"화면 켜짐 유지 대기",
     wakeUnsupported:"화면 켜짐 유지 미지원",
     setsSub:"세트 선택·생성·편집", newSet:"＋ 새 세트",
-    cardsSub:"게임 카드 생성·편집", newCard:"＋ 새 카드",
+    cardsSub:"플레이트 생성·편집", newCard:"＋ 새 플레이트",
     settingsSub:"화면 및 카운터 설정", language:"언어",
     logoHeading:"매장 / 클럽 로고", logoAlt:"로고", logoNone:"로고 없음",
     logoShapeHint:"아래에서 모양 선택", logoPick:"사진에서 선택",
@@ -3006,7 +3006,7 @@ const I18N = {
     savedSetName:"세트 이름을 저장했습니다", addedGame:"{abbr} 추가했습니다",
     dragReorder:"드래그하여 순서 변경", remove:"빼기", removedGame:"{abbr} 뺐습니다",
     noGamesYet:"아직 게임이 없습니다. 아래에서 추가하세요.",
-    holeCardsCount:"{n}장", noneOption:"지정 없음", cardEditorHeading:"카드 편집",
+    holeCardsCount:"{n}장", noneOption:"지정 없음", cardEditorHeading:"플레이트 편집",
     abbrLabel:"약칭", fullNameLabel:"정식 명칭",
     splitCheck:"스플릿 팟 (SPLIT POT 표시)",
     inkLabel:"카드 색상 (팔레트)", save:"저장", deleteCardBtn:"이 카드 삭제", saved:"저장했습니다",
@@ -3033,14 +3033,14 @@ const I18N = {
     themeHeading:"设计", themeModern:"现代奢华", themeClassic:"经典铭牌", themeFelt:"台呢赌场风", themeChanged:"已更改设计", ioLockedNote:"设置备份 / 恢复是付费功能。付费后可用（原型中可用上方开关解锁）。",
     voiceHeading:"语音播报", voiceOnBtn:"开", voiceOffBtn:"关", voiceFemale:"女声", voiceMale:"男声", voiceNote:"用语音播报游戏切换和手数进度。", voiceOnToast:"已开启语音播报", voiceOffToast:"已关闭语音播报", voiceFemaleToast:"已切换为女声", voiceMaleToast:"已切换为男声", voiceStartNote:"启动时始终关闭。用主画面上的扬声器按钮开启，即可启用声音并播放示例。",
     paywallTitle:"付费功能介绍", paywallOnce:"一次购买", paywallSub:"一次购买即可使用以下全部功能。", featSets:"编辑组合与创建自定义组合（也可排序、复制）", featCards:"追加卡片设置（创建与编辑卡片）", featLogo:"显示店家 / 俱乐部标志", featIo:"设置备份（文件迁移，含标志）", buyBtn:"{price} 购买", purchasedBtn:"✓ 已购买", restoreBtn:"恢复购买", paywallPriceNote:"所示价格仅供参考，正式价格以商店购买页面为准。", protoBuyNote:"原型中请用下方开关切换为已付费（正式版为商店付费）", protoRestoreNote:"原型中无法恢复（正式版从商店恢复）", lockOverlay:"{price} 解锁", bannerCta:"点按查看购买介绍（{price}，一次购买）", ioSampleNote:"仅为示例，购买后可创建和导入备份文件", protoTitle:"原型：付费状态", protoNote:"仅限网页原型的切换，正式版将移除。", protoFree:"免费", protoPaid:"已付费", protoFreeOn:"已切换为免费视图", protoPaidOn:"已切换为付费视图", lockedNote:"付费功能。付费后可用（原型中可用上方开关解锁）。", cardsLockedNote:"添加/编辑卡片为付费功能。免费视图仅显示免费游戏。", setsLockedNote:"创建/编辑组合为付费功能。免费视图仅可选择组合。", lockedToast:"付费功能", saveFailed:"保存失败，请检查可用空间", dataRecovered:"保存数据无法读取，已重置（原数据已保留）", displayLocked:"显示已锁定（点按两次解锁）", lockBtnLabel:"锁定显示", unlockBtn:"解锁", unlockConfirmBtn:"再点按一次解锁", displayUnlocked:"显示已解锁", unlockHint:"再点按一次解锁",
-    setSwitch:"切换组合", setsEdit:"编辑组合",
-    cards:"编辑卡片", settings:"设置",
+    setSwitch:"切换组合", setsEdit:"组合",
+    cards:"铭牌", settings:"设置",
     prevGame:"上一局游戏", nextGame:"下一局游戏",
     counterLabel:"手数计数（点按 +1）", counterMinusLabel:"手数减 1",
     wakeInit:"保持亮屏", wakeOn:"屏幕常亮中", wakeWait:"保持亮屏待机",
     wakeUnsupported:"不支持保持亮屏",
     setsSub:"选择、创建和编辑组合", newSet:"＋ 新建组合",
-    cardsSub:"创建和编辑游戏卡片", newCard:"＋ 新建卡片",
+    cardsSub:"创建和编辑铭牌", newCard:"＋ 新建铭牌",
     settingsSub:"显示与计数设置", language:"语言",
     logoHeading:"店家 / 俱乐部标志", logoAlt:"标志", logoNone:"未设置标志",
     logoShapeHint:"在下方选择形状", logoPick:"从照片中选择",
@@ -3062,7 +3062,7 @@ const I18N = {
     savedSetName:"已保存组合名称", addedGame:"已添加 {abbr}",
     dragReorder:"拖动调整顺序", remove:"移除", removedGame:"已移除 {abbr}",
     noGamesYet:"还没有游戏。请在下方添加。",
-    holeCardsCount:"{n}张", noneOption:"不指定", cardEditorHeading:"编辑卡片",
+    holeCardsCount:"{n}张", noneOption:"不指定", cardEditorHeading:"编辑铭牌",
     abbrLabel:"缩写", fullNameLabel:"正式名称",
     splitCheck:"分池（显示 SPLIT POT）",
     inkLabel:"卡片颜色（调色板）", save:"保存", deleteCardBtn:"删除此卡片", saved:"已保存",
