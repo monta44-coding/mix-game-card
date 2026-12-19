@@ -1343,6 +1343,10 @@ body.display-locked #counterMinus:active{transform:none}
   body[data-theme="classic"] .plate[data-special="1"] .corner{color:#4a525c}
   body[data-theme="classic"] .plate[data-special="1"] .splitmark{color:#333a42;border-color:rgba(51,58,66,.8)}
   .custom-color .palette-icon{font-size:26px;line-height:1}
+  /* v52: Dealer's Choice is a per-set flag; DC mark by the set name */
+  .dc-mark{display:inline-block;margin-left:7px;padding:1px 7px;border:1px solid rgba(201,162,79,.85);
+    border-radius:999px;color:#e8c877;font-size:.72em;font-weight:800;letter-spacing:.12em;vertical-align:2px}
+  body[data-theme="classic"] .dc-mark{color:#7d5f22;border-color:rgba(125,95,34,.8)}
   #vetoBtn{display:none}#vetoBtn.show{display:inline-flex}
   .time-left{margin-left:10px;opacity:.85;font-variant-numeric:tabular-nums}
 
@@ -1394,7 +1398,6 @@ body.display-locked #counterMinus:active{transform:none}
     <button class="tb-btn is-disabled" id="undoBtn" type="button" aria-label="元に戻す" title="元に戻す" data-i18n-aria="undoLabel" data-i18n-title="undoLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
     <button class="tb-btn" id="shuffleBtn" type="button" aria-pressed="false" aria-label="シャッフル" title="シャッフル" data-i18n-aria="shuffleLabel" data-i18n-title="shuffleLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4"/><path d="M3 17h4l2.5-2.5"/><path d="M13.5 9.5 17 6h4"/><path d="m18 3.5 3 2.5-3 2.5"/><path d="m18 14.5 3 2.5-3 2.5"/></svg></button>
     <button class="tb-btn" id="vetoBtn" type="button" data-i18n="vetoLabel">拒否</button>
-    <button class="tb-btn" id="dealerBtn" type="button" aria-pressed="false" data-i18n="dealerShort">DC</button>
     <button class="tb-btn" id="toolsBtn" type="button" data-i18n="toolsShort">道具</button>
     <div class="spacer"></div>
     <span id="wakeStatus"><span class="dot"></span><span id="wakeText">常時点灯</span></span>
@@ -1644,7 +1647,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 51;
+const APP_VERSION = 52;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1923,7 +1926,12 @@ function normalizeState(s){
     !isRemovedPresetSetId(set.id) &&
     !seenCustomIds.has(set.id) && seenCustomIds.add(set.id));
   customSets.forEach(set => { set.preset = false; });
-  state.sets = presetSets().concat(customSets).slice(0, MAX_SETS);
+  /* Per-set Dealer's Choice flag (v52) survives the preset rebuild:
+     name/order/contents stay canonical, the flag is user setting. */
+  const savedPresetDC = {};
+  state.sets.forEach(set => { if (isPresetSetId(set.id)) savedPresetDC[set.id] = set.dealerChoice === true; });
+  state.sets = presetSets().map(set => { set.dealerChoice = !!savedPresetDC[set.id]; return set; })
+    .concat(customSets).slice(0, MAX_SETS);
   /* Preset games must exist for the fixed presets to display: backfill
      any free default card that was deleted. */
   DEFAULT_CARDS.forEach(dc => {
@@ -1950,7 +1958,7 @@ function normalizeState(s){
      genuinely fresh state (defaultState, never normalised) shows it. */
   if (typeof s.guideSeen !== "boolean") state.guideSeen = true;
   state.sets.forEach(set => {
-    keepOnly(set, ["id","name","preset","items","createdPaid","off","fav","weights"]);
+    keepOnly(set, ["id","name","preset","items","createdPaid","off","fav","weights","dealerChoice"]);
     if (typeof set.name !== "string" || !set.name)
       set.name = {ja:"セット",en:"Set",es:"Conjunto",pt:"Conjunto",ko:"세트",zh:"组合"}[state.language] || "セット";
     set.items = set.items.filter(id => typeof id === "string").slice(0, MAX_SET_ITEMS);
@@ -1997,6 +2005,7 @@ function normalizeState(s){
   }
   state.sets.forEach(set => {
     set.fav = set.fav === true;
+    set.dealerChoice = set.dealerChoice === true;
     const w = {};
     if (set.weights && typeof set.weights === "object")
       Object.keys(set.weights).forEach(id => { const v = Math.round(set.weights[id]); if (v >= 2 && v <= 3) w[id] = v; });
@@ -2878,7 +2887,7 @@ Object.assign(I18N.zh,{infoHeading:"游戏说明（可为此卡片编辑）", in
 Object.assign(I18N.zh,{guideCards:"点按卡片左下角的\u24d8可查看游戏说明。"});
 
 /* v49 added-feature wording (6 languages) */
-Object.assign(I18N.ja, {"vetoLabel": "拒否", "dealerShort": "DC", "toolsShort": "道具", "dealerNote": "次のゲームを選んでください", "toolsNote": "卓上ツールと記録", "featMore": "ディーラーズチョイス・拒否権・お気に入り・重み付け・時間切替", "featCreate": "セット自動作成・バランス診断・特殊色", "featShare": "プレイ記録／セットボード画像・サイコロ／コイン", "timeTitle": "時間ベース切替（分、0で無効）", "timeNote": "設定した時間が過ぎると次のゲームへ自動で切り替えます。", "dealerTitle": "ディーラーズチョイス", "dealerDesc": "Next Gameのときに画面から次のゲームを選べます", "dealerOn": "ディーラーズチョイスをオンにしました", "dealerOff": "ディーラーズチョイスをオフにしました", "vetoDesc": "シャッフル結果を1回だけ引き直せます", "vetoUsed": "拒否権を使いました", "favLabel": "お気に入り", "weightLabel": "重み", "finishLabel": "特殊色／仕上げ", "finishNone": "なし", "finishRed": "赤", "finishGold": "金", "finishSilver": "銀", "finishBlack": "黒", "diceTitle": "サイコロ／コイン", "diceDesc": "席決め・ボタン決めに", "roll": "サイコロを振る", "flip": "コインを投げる", "heads": "表", "tails": "裏", "recordTitle": "プレイ記録", "recordDesc": "セッション開始／終了で区切り、画像で共有", "recordStart": "セッション開始", "recordEnd": "セッション終了", "recordActive": "記録中：{n}ゲーム", "recordNone": "記録はまだありません", "recordStarted": "プレイ記録を開始しました", "recordEnded": "プレイ記録を終了しました", "shareImage": "画像を共有", "downloadImage": "画像を保存", "boardTitle": "セットボード画像", "boardDesc": "現在のセット構成を画像で共有", "balanceTitle": "バランス診断", "balanceDesc": "種類・スプリット・リミットの偏りを見る", "autoTitle": "セット自動作成", "autoDesc": "種類数を指定して自動で組む", "autoCount": "種類数", "autoTendency": "傾向", "autoGenerate": "生成する", "autoReroll": "引き直す", "autoSave": "このセットを保存", "autoMust": "必ず入れる", "autoExclude": "入れない", "autoSaved": "自動作成セットを保存しました", "tendBalanced": "バランス型", "tendHilo": "ハイロー多め", "tendDraw": "ドロー多め", "tendBeginner": "初心者向け", "tendChaos": "カオス", "demoNote": "デモ表示です。{price}買い切りで全機能が使えます。保存・共有はできません。", "sampleLabel": "サンプル", "balanceStyle": "種類", "balanceSplit": "スプリット", "balanceLimit": "リミット", "balanceWarnStyle": "種類が偏っています", "balanceWarnSplit": "スプリット比率を確認してください", "balanceOk": "大きな偏りはありません", "balanceSuggest": "入替候補", "timeSet": "{n}分ごとに自動切替します", "timeOff": "時間ベース切替をオフにしました", "toolsBack": "道具一覧へ", "currentSetLabel": "現在のセット", "handsUnit": "{n}ハンド", "sessionLabel": "セッション", "gamesUnit": "{n}ゲーム"});
+Object.assign(I18N.ja, {"vetoLabel": "拒否", "dealerShort": "DC", "toolsShort": "道具", "dealerNote": "次のゲームを選んでください", "toolsNote": "卓上ツールと記録", "featMore": "ディーラーズチョイス・拒否権・お気に入り・重み付け・時間切替", "featCreate": "セット自動作成・バランス診断・特殊プレート", "featShare": "プレイ記録／セットボード画像・サイコロ／コイン", "timeTitle": "時間ベース切替（分、0で無効）", "timeNote": "設定した時間が過ぎると次のゲームへ自動で切り替えます。", "dealerTitle": "ディーラーズチョイス", "dealerDesc": "Next Gameのときに画面から次のゲームを選べます", "dealerOn": "ディーラーズチョイスをオンにしました", "dealerOff": "ディーラーズチョイスをオフにしました", "vetoDesc": "シャッフル結果を1回だけ引き直せます", "vetoUsed": "拒否権を使いました", "favLabel": "お気に入り", "weightLabel": "重み", "finishLabel": "特殊色／仕上げ", "finishNone": "なし", "finishRed": "赤", "finishGold": "金", "finishSilver": "銀", "finishBlack": "黒", "diceTitle": "サイコロ／コイン", "diceDesc": "席決め・ボタン決めに", "roll": "サイコロを振る", "flip": "コインを投げる", "heads": "表", "tails": "裏", "recordTitle": "プレイ記録", "recordDesc": "セッション開始／終了で区切り、画像で共有", "recordStart": "セッション開始", "recordEnd": "セッション終了", "recordActive": "記録中：{n}ゲーム", "recordNone": "記録はまだありません", "recordStarted": "プレイ記録を開始しました", "recordEnded": "プレイ記録を終了しました", "shareImage": "画像を共有", "downloadImage": "画像を保存", "boardTitle": "セットボード画像", "boardDesc": "現在のセット構成を画像で共有", "balanceTitle": "バランス診断", "balanceDesc": "種類・スプリット・リミットの偏りを見る", "autoTitle": "セット自動作成", "autoDesc": "種類数を指定して自動で組む", "autoCount": "種類数", "autoTendency": "傾向", "autoGenerate": "生成する", "autoReroll": "引き直す", "autoSave": "このセットを保存", "autoMust": "必ず入れる", "autoExclude": "入れない", "autoSaved": "自動作成セットを保存しました", "tendBalanced": "バランス型", "tendHilo": "ハイロー多め", "tendDraw": "ドロー多め", "tendBeginner": "初心者向け", "tendChaos": "カオス", "demoNote": "デモ表示です。{price}買い切りで全機能が使えます。保存・共有はできません。", "sampleLabel": "サンプル", "balanceStyle": "種類", "balanceSplit": "スプリット", "balanceLimit": "リミット", "balanceWarnStyle": "種類が偏っています", "balanceWarnSplit": "スプリット比率を確認してください", "balanceOk": "大きな偏りはありません", "balanceSuggest": "入替候補", "timeSet": "{n}分ごとに自動切替します", "timeOff": "時間ベース切替をオフにしました", "toolsBack": "道具一覧へ", "currentSetLabel": "現在のセット", "handsUnit": "{n}ハンド", "sessionLabel": "セッション", "gamesUnit": "{n}ゲーム"});
 Object.assign(I18N.en, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Tools", "dealerNote": "Choose the next game", "toolsNote": "Table tools and records", "featMore": "Dealer's Choice, veto, favorites, weights, timed switching", "featCreate": "Auto set builder, balance check, special plate", "featShare": "Play record / set board images, dice / coin", "timeTitle": "Timed switching (minutes, 0 = off)", "timeNote": "Automatically moves to the next game after the set time.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Pick the next game on screen at Next Game", "dealerOn": "Dealer's Choice on", "dealerOff": "Dealer's Choice off", "vetoDesc": "Redraw a shuffle result once", "vetoUsed": "Veto used", "favLabel": "Favorite", "weightLabel": "Weight", "finishLabel": "Special color / finish", "finishNone": "None", "finishRed": "Red", "finishGold": "Gold", "finishSilver": "Silver", "finishBlack": "Black", "diceTitle": "Dice / Coin", "diceDesc": "For seats and the button", "roll": "Roll dice", "flip": "Flip coin", "heads": "Heads", "tails": "Tails", "recordTitle": "Play record", "recordDesc": "Start/end a session and share an image", "recordStart": "Start session", "recordEnd": "End session", "recordActive": "Recording: {n} games", "recordNone": "No record yet", "recordStarted": "Play record started", "recordEnded": "Play record ended", "shareImage": "Share image", "downloadImage": "Save image", "boardTitle": "Set board image", "boardDesc": "Share the current set as an image", "balanceTitle": "Balance check", "balanceDesc": "See style, split and limit balance", "autoTitle": "Auto set builder", "autoDesc": "Build a set by number of games", "autoCount": "Games", "autoTendency": "Tendency", "autoGenerate": "Generate", "autoReroll": "Reroll", "autoSave": "Save this set", "autoMust": "Must include", "autoExclude": "Exclude", "autoSaved": "Auto-built set saved", "tendBalanced": "Balanced", "tendHilo": "More hi-lo", "tendDraw": "More draw", "tendBeginner": "Beginner", "tendChaos": "Chaos", "demoNote": "Demo. One purchase ({price}) unlocks everything. Saving/sharing is disabled.", "sampleLabel": "Sample", "balanceStyle": "Style", "balanceSplit": "Split", "balanceLimit": "Limit", "balanceWarnStyle": "Styles are skewed", "balanceWarnSplit": "Check the split-pot ratio", "balanceOk": "No major imbalance", "balanceSuggest": "Swap candidate", "timeSet": "Switch every {n} minutes", "timeOff": "Timed switching off", "toolsBack": "Back to tools", "currentSetLabel": "Current set", "handsUnit": "{n} hands", "sessionLabel": "Session", "gamesUnit": "{n} games"});
 Object.assign(I18N.es, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Útiles", "dealerNote": "Elige el siguiente juego", "toolsNote": "Útiles y registros", "featMore": "Dealer's Choice, veto, favoritos, pesos y cambio por tiempo", "featCreate": "Creador automático, equilibrio y placa especial", "featShare": "Registro / imagen del conjunto, dados / moneda", "timeTitle": "Cambio por tiempo (min, 0 = no)", "timeNote": "Cambia al siguiente juego tras el tiempo fijado.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Elige el siguiente juego en pantalla", "dealerOn": "Dealer's Choice activado", "dealerOff": "Dealer's Choice desactivado", "vetoDesc": "Repite una vez el resultado", "vetoUsed": "Veto usado", "favLabel": "Favorito", "weightLabel": "Peso", "finishLabel": "Color especial", "finishNone": "Ninguno", "finishRed": "Rojo", "finishGold": "Oro", "finishSilver": "Plata", "finishBlack": "Negro", "diceTitle": "Dados / Moneda", "diceDesc": "Para asientos y botón", "roll": "Tirar dados", "flip": "Lanzar moneda", "heads": "Cara", "tails": "Cruz", "recordTitle": "Registro", "recordDesc": "Sesión e imagen para compartir", "recordStart": "Iniciar sesión", "recordEnd": "Terminar sesión", "recordActive": "Grabando: {n} juegos", "recordNone": "Sin registro", "recordStarted": "Registro iniciado", "recordEnded": "Registro terminado", "shareImage": "Compartir imagen", "downloadImage": "Guardar imagen", "boardTitle": "Imagen del conjunto", "boardDesc": "Comparte el conjunto actual", "balanceTitle": "Equilibrio", "balanceDesc": "Tipos, split y límites", "autoTitle": "Creador automático", "autoDesc": "Crea por número de juegos", "autoCount": "Juegos", "autoTendency": "Tendencia", "autoGenerate": "Generar", "autoReroll": "Repetir", "autoSave": "Guardar conjunto", "autoMust": "Incluir", "autoExclude": "Excluir", "autoSaved": "Conjunto guardado", "tendBalanced": "Equilibrado", "tendHilo": "Más hi-lo", "tendDraw": "Más draw", "tendBeginner": "Principiante", "tendChaos": "Caos", "demoNote": "Demo. Una compra ({price}) lo desbloquea todo. Sin guardar/compartir.", "sampleLabel": "Ejemplo", "balanceStyle": "Tipo", "balanceSplit": "Split", "balanceLimit": "Límite", "balanceWarnStyle": "Tipos desequilibrados", "balanceWarnSplit": "Revisa el split", "balanceOk": "Sin gran desequilibrio", "balanceSuggest": "Cambio sugerido", "timeSet": "Cambio cada {n} min", "timeOff": "Cambio por tiempo desactivado", "toolsBack": "Volver", "currentSetLabel": "Conjunto actual", "handsUnit": "{n} manos", "sessionLabel": "Sesión", "gamesUnit": "{n} juegos"});
 Object.assign(I18N.pt, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Ferram.", "dealerNote": "Escolha o próximo jogo", "toolsNote": "Ferramentas e registros", "featMore": "Dealer's Choice, veto, favoritos, pesos e troca por tempo", "featCreate": "Criador automático, equilíbrio e placa especial", "featShare": "Registro / imagem do conjunto, dados / moeda", "timeTitle": "Troca por tempo (min, 0 = não)", "timeNote": "Troca para o próximo jogo após o tempo.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Escolha o próximo jogo na tela", "dealerOn": "Dealer's Choice ligado", "dealerOff": "Dealer's Choice desligado", "vetoDesc": "Refaz o sorteio uma vez", "vetoUsed": "Veto usado", "favLabel": "Favorito", "weightLabel": "Peso", "finishLabel": "Cor especial", "finishNone": "Nenhuma", "finishRed": "Vermelho", "finishGold": "Ouro", "finishSilver": "Prata", "finishBlack": "Preto", "diceTitle": "Dados / Moeda", "diceDesc": "Para lugares e botão", "roll": "Rolar dados", "flip": "Jogar moeda", "heads": "Cara", "tails": "Coroa", "recordTitle": "Registro", "recordDesc": "Sessão e imagem para compartilhar", "recordStart": "Iniciar sessão", "recordEnd": "Encerrar sessão", "recordActive": "Gravando: {n} jogos", "recordNone": "Sem registro", "recordStarted": "Registro iniciado", "recordEnded": "Registro encerrado", "shareImage": "Compartilhar imagem", "downloadImage": "Salvar imagem", "boardTitle": "Imagem do conjunto", "boardDesc": "Compartilhe o conjunto atual", "balanceTitle": "Equilíbrio", "balanceDesc": "Tipos, split e limites", "autoTitle": "Criador automático", "autoDesc": "Crie pelo número de jogos", "autoCount": "Jogos", "autoTendency": "Tendência", "autoGenerate": "Gerar", "autoReroll": "Refazer", "autoSave": "Salvar conjunto", "autoMust": "Incluir", "autoExclude": "Excluir", "autoSaved": "Conjunto salvo", "tendBalanced": "Equilibrado", "tendHilo": "Mais hi-lo", "tendDraw": "Mais draw", "tendBeginner": "Iniciante", "tendChaos": "Caos", "demoNote": "Demo. Uma compra ({price}) libera tudo. Sem salvar/compartilhar.", "sampleLabel": "Exemplo", "balanceStyle": "Tipo", "balanceSplit": "Split", "balanceLimit": "Limite", "balanceWarnStyle": "Tipos desequilibrados", "balanceWarnSplit": "Confira o split", "balanceOk": "Sem grande desequilíbrio", "balanceSuggest": "Troca sugerida", "timeSet": "Troca a cada {n} min", "timeOff": "Troca por tempo desligada", "toolsBack": "Voltar", "currentSetLabel": "Conjunto atual", "handsUnit": "{n} mãos", "sessionLabel": "Sessão", "gamesUnit": "{n} jogos"});
@@ -2897,6 +2906,12 @@ Object.assign(I18N.es,{splitLabel:"Bote dividido",splitNone:"Ninguno",splitSplit
 Object.assign(I18N.pt,{splitLabel:"Pote dividido",splitNone:"Nenhum",splitSplit:"Split",split3way:"Split em 3 vias",split3wayNote:"Este jogo divide em três (3-WAY SPLIT): julgue os três lados e divida o pote em terços.",specialPlateLabel:"Placa especial"});
 Object.assign(I18N.ko,{splitLabel:"스플릿 팟",splitNone:"없음",splitSplit:"스플릿",split3way:"3Way 스플릿",split3wayNote:"이 게임은 3분할(3-WAY SPLIT)입니다. 세 방향을 모두 판정해 팟을 3등분합니다.",specialPlateLabel:"특수 플레이트"});
 Object.assign(I18N.zh,{splitLabel:"分池",splitNone:"无",splitSplit:"分池",split3way:"三方分池",split3wayNote:"此游戏为三方分池（3-WAY SPLIT）：判定三个方向，底池三等分。",specialPlateLabel:"特殊牌面"});
+Object.assign(I18N.ja,{dealerSetNote:"セット編集の中でセットごとにON/OFFします。ONのセットはセット名にDCマークが付きます。"});
+Object.assign(I18N.en,{dealerSetNote:"Turn it on per set in Set Edit. Sets with it on show a DC mark by the set name."});
+Object.assign(I18N.es,{dealerSetNote:"Actívalo por conjunto en Editar conjunto. Los conjuntos activos muestran la marca DC junto al nombre."});
+Object.assign(I18N.pt,{dealerSetNote:"Ative por conjunto em Editar conjunto. Conjuntos ativos mostram a marca DC junto ao nome."});
+Object.assign(I18N.ko,{dealerSetNote:"세트 편집에서 세트별로 켜고 끕니다. 켜진 세트는 세트 이름에 DC 마크가 붙습니다."});
+Object.assign(I18N.zh,{dealerSetNote:"在组合编辑中按组合开关。开启的组合会在名称旁显示DC标记。"});
 const LANGS = ["ja","en","es","pt","ko","zh"];
 function lang(){ return LANGS.indexOf(S.language) >= 0 ? S.language : "ja"; }
 function t(key, vars){
@@ -3192,7 +3207,10 @@ function renderMeta(){
   const set = currentSet();
   const items = setItems();
   clampIndex();
-  setText($("setNameLabel"), set.name);
+  const setLabel = $("setNameLabel");
+  const dcMark = dealerActive() ? '<span class="dc-mark">DC</span>' : "";
+  const labelHTML = esc(set.name) + dcMark;
+  if (setLabel.innerHTML !== labelHTML) setLabel.innerHTML = labelHTML;
   const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
   setText($("nextName"), shuffleOn && items.length > 1 ? "Next: ?"
     : next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
@@ -3814,7 +3832,7 @@ function commitDeltaAndSpring(delta, velocity){
 }
 function moveBy(delta){
   if (displayLocked || rouletteActive) return;
-  if (delta > 0 && dealerOn && isPaid()) { openDealerChoice(); return; }
+  if (delta > 0 && dealerActive()) { openDealerChoice(); return; }
   const items = setItems();
   if (items.length < 2) { springTo(0, 0); return; }
   announceGameChange(); // index always changes (wraps) with 2+ games
@@ -3827,7 +3845,7 @@ function moveBy(delta){
    set just restarts its own count. */
 function advanceToNextGame(){
   if (displayLocked || rouletteActive) return;
-  if (dealerOn && isPaid() && setItems().length > 1) { openDealerChoice(); return; }
+  if (dealerActive() && setItems().length > 1) { openDealerChoice(); return; }
   announceGameChange();
   if (setItems().length < 2) { resetHandCount(); renderAll(); saveSoon(); return; }
   commitDeltaAndSpring(1, -step * 3.2);
@@ -3913,7 +3931,7 @@ function endDrag(e){
     /* Announce at the release decision; the AudioContext was
        resumed on pointerdown/touchstart, so this plays even though
        it is the first swipe after launch. */
-    if (delta > 0 && dealerOn && isPaid()) { springTo(0, v); openDealerChoice(); return; }
+    if (delta > 0 && dealerActive()) { springTo(0, v); openDealerChoice(); return; }
     announceSwipeGameChange(finished);
     commitDeltaAndSpring(delta, v);
   }
@@ -4274,7 +4292,8 @@ function renderSetList(){
     row.className = "row" + (set.id === currentSet().id ? " current" : "");
     row.dataset.setRow = set.id;
     const names = setVisibleItems(set).map(c => displayCard(c).abbr).join(" · ");
-    row.innerHTML = '<div class="grow"><div class="title">' + esc(set.name) + (set.preset ? t("presetMark") : t("customMark")) +
+    row.innerHTML = '<div class="grow"><div class="title">' + esc(set.name) +
+      (set.dealerChoice && isPaid() ? '<span class="dc-mark">DC</span>' : "") + (set.preset ? t("presetMark") : t("customMark")) +
       '</div><div class="desc">' + esc(names || t("noGames")) + "</div></div>";
     const use = document.createElement("button");
     const isCurrent = set.id === currentSet().id;
@@ -4289,10 +4308,10 @@ function renderSetList(){
       /* No voice here: set selection in the sheet is a settings
          operation, not a table game change (owner, 2026-12-14). */
     });
-    /* Presets are fixed: no edit button at all (paid or free).
-       Duplicate-to-custom is the way to change one. */
+    /* Presets are fixed in name/order/contents; their editor only
+       carries the per-set Dealer's Choice flag (v52). */
     let edit = null;
-    if (!set.preset) {
+    {
       edit = document.createElement("button");
       edit.className = "mini-btn"; edit.innerHTML = isPaid() ? esc(t("edit")) : paidSuffix(t("edit"));
       edit.addEventListener("click", async () => {
@@ -4306,7 +4325,7 @@ function renderSetList(){
     dup.addEventListener("click", () => {
       if (!isPaid()) { showPaywall(); return; }
       if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
-      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice(), off: (set.off || []).slice(), fav: !!set.fav, weights: Object.assign({}, set.weights || {}) };
+      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice(), off: (set.off || []).slice(), fav: !!set.fav, weights: Object.assign({}, set.weights || {}), dealerChoice: !!set.dealerChoice };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
       scrollEditorIntoView($("setEditor")); toast(t("duplicatedSet"));
     });
@@ -4332,7 +4351,7 @@ function renderSetList(){
 $("newSetBtn").addEventListener("click", () => {
   if (!isPaid()) { showPaywall(); return; }
   if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
-  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [], off: [], fav:false, weights:{} };
+  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [], off: [], fav:false, weights:{}, dealerChoice:false };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
   toast(t("createdSet"));
@@ -4346,17 +4365,38 @@ function orderStripHTML(set){
     ? items.map((c,i) => '<span class="order-chip"><b>' + (i+1) + '</b>' + esc(displayCard(c).abbr) + '</span>').join('<span class="order-sep">›</span>')
     : '<span class="sub">' + esc(t("noGamesYet")) + '</span>') + '</div>';
 }
+function bindSetDealerChoice(set){
+  document.querySelectorAll("#setEditor #setDealerChoice [data-chip]").forEach(b =>
+    b.addEventListener("click", () => {
+      if (!isPaid()) { showPaywall(); return; }
+      set.dealerChoice = b.getAttribute("data-chip") === "on";
+      if (set.dealerChoice && set.id === currentSet().id) stopShuffle();
+      save(); renderAll(); renderSetList(); renderSetEditor();
+      toast(t(set.dealerChoice ? "dealerOn" : "dealerOff"));
+    }));
+}
 function renderSetEditor(){
   setNameDirty = false;
   const box = $("setEditor");
   placeSetEditor();
   if (!isPaid()) { renderSetEditorPreview(box); return; }
   const set = S.sets.find(x => x.id === editingSetId);
-  if (!set || set.preset || !setVisible(set)) { box.innerHTML = ""; return; }
+  if (!set || !setVisible(set)) { box.innerHTML = ""; return; }
+  const dcField = '<div class="editor-field"><label>' + esc(t("dealerTitle")) + " (DC)</label>" +
+    chipRow("setDealerChoice", [["off",t("playOff")],["on",t("playOn")]],
+      [set.dealerChoice ? "on" : "off"], false) +
+    '<p class="io-note">' + esc(t("dealerDesc")) + "</p></div>";
+  if (set.preset) {
+    box.innerHTML = "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
+      '<p class="sub">' + esc(set.name) + esc(t("presetMark")) + "</p>" + dcField;
+    bindSetDealerChoice(set);
+    return;
+  }
   const count = setVisibleItems(set).length;
   box.innerHTML = "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
     '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
     '<input type="text" id="setNameInput" maxlength="32" value="' + esc(set.name) + '">' +
+    dcField +
     orderStripHTML(set) +
     '<div class="editor-tabs" role="tablist">' +
     '<button type="button" role="tab" aria-selected="' + (setEditorTab==="order") + '" data-settab="order" class="' + (setEditorTab==="order"?"sel":"") + '">' +
@@ -4369,6 +4409,7 @@ function renderSetEditor(){
     setNameDirty = e.target.value.trim() !== set.name;
   });
   $("setNameInput").addEventListener("change", () => saveSetName());
+  bindSetDealerChoice(set);
   box.querySelectorAll("[data-settab]").forEach(b =>
     b.addEventListener("click", () => { setEditorTab = b.getAttribute("data-settab"); renderSetEditor(); }));
   if (setEditorTab === "order") {
@@ -4448,6 +4489,11 @@ function renderSetEditorPreview(box){
     "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
     '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
     '<input type="text" maxlength="32" disabled value="' + esc(t("mySet")) + '">' +
+    '<div class="editor-field"><label>' + esc(t("dealerTitle")) + ' (DC)</label><div class="style-chips limit-chips">' +
+    [["off",t("playOff")],["on",t("playOn")]].map(([k,label]) =>
+      '<button type="button" class="style-chip' + (k === "off" ? " sel" : "") + '" disabled>' + esc(label) + "</button>").join("") +
+    '</div><div class="actions"><button type="button" class="mini-btn" id="dealerDemoBtn">' +
+    esc(t("dealerTitle")) + " DEMO</button></div></div>" +
     orderStripHTML(set) +
     '<div class="editor-tabs"><button type="button" class="sel" disabled>' + esc(t("tabOrder")) +
     " (" + setVisibleItems(set).length + ')</button><button type="button" disabled>' + esc(t("tabAdd")) + "</button></div>" +
@@ -4460,6 +4506,8 @@ function renderSetEditorPreview(box){
     }).join("") +
     '</div>' + lockChipHTML() + '</div>';
   bindLockOverlays(box);
+  const demoBtn = box.querySelector("#dealerDemoBtn");
+  if (demoBtn) demoBtn.addEventListener("click", e => { e.stopPropagation(); openDealerChoice(true); });
 }
 function visibleItemPositions(set){
   /* Editor positions include OFF items; play lists skip them. */
@@ -4834,7 +4882,8 @@ function renderCardEditorPreview(box){
 }
 
 /* ===== v49 added features ===== */
-let dealerOn = false, vetoAvailable = false, timeDeadline = 0, autoDraft = null;
+let vetoAvailable = false, timeDeadline = 0, autoDraft = null;
+function dealerActive(){ const set = currentSet(); return isPaid() && !!(set && set.dealerChoice); }
 let autoMust = new Set(), autoExclude = new Set(), autoCount = 8, autoTendency = "balanced";
 function favButton(obj, rerender){
   const b = document.createElement("button");
@@ -4850,15 +4899,7 @@ function favButton(obj, rerender){
   return b;
 }
 function renderFeatureBtns(){
-  const d = $("dealerBtn"), v = $("vetoBtn"), tb = $("toolsBtn");
-  if (d) {
-    d.classList.toggle("on", dealerOn && isPaid());
-    d.setAttribute("aria-pressed", dealerOn && isPaid() ? "true" : "false");
-    d.setAttribute("aria-label", t("dealerTitle")); d.title = t("dealerTitle");
-    const lock = d.querySelector(".paid-ico");
-    if (!isPaid() && !lock) d.insertAdjacentHTML("beforeend", PAID_SVG);
-    if (isPaid() && lock) lock.remove();
-  }
+  const v = $("vetoBtn"), tb = $("toolsBtn");
   if (tb) { tb.setAttribute("aria-label", t("toolsShort")); }
   if (v) {
     v.classList.toggle("show", !!(shuffleOn && vetoAvailable && isPaid() && !displayLocked));
@@ -4882,13 +4923,6 @@ function openDealerChoice(demo){
     }));
   openSheet("dealerSheet");
 }
-$("dealerBtn").addEventListener("click", () => {
-  if (displayLocked) return;
-  if (!isPaid()) { openDealerChoice(true); return; }
-  dealerOn = !dealerOn;
-  if (dealerOn) stopShuffle();
-  renderAll(); toast(t(dealerOn ? "dealerOn" : "dealerOff"));
-});
 $("vetoBtn").addEventListener("click", () => {
   if (displayLocked || rouletteActive || !shuffleOn || !vetoAvailable || !isPaid()) return;
   const n = setItems().length; if (n < 2) return;
@@ -5109,7 +5143,7 @@ function bindAuto(){
     if (!isPaid()) { showPaywall(); return; }
     if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
     const set = { id: uid("set"), name: t("autoTitle"), preset:false, createdPaid:true,
-      items: autoDraft.slice(), off: [], fav:false, weights:{} };
+      items: autoDraft.slice(), off: [], fav:false, weights:{}, dealerChoice:false };
     S.sets.push(set); save(); autoDraft = null;
     requestCloseSheet("toolsSheet"); editingSetId = set.id;
     renderSetList(); renderSetEditor(); openSheet("setsSheet"); toast(t("autoSaved"));
@@ -5152,13 +5186,11 @@ function renderTools(view){
     esc(t("toolsBack")) + "</button></div>";
   if (view === "dealer") {
     body.innerHTML = back + demoNoteHTML() + "<h3>" + esc(t("dealerTitle")) + "</h3><p class=\"sub\">" +
-      esc(t("dealerDesc")) + '</p><div class="actions"><button class="mini-btn primary" id="dealerToggleBtn">' +
-      esc(dealerOn ? t("dealerOff") : t("dealerOn")) + "</button></div>";
-    $("dealerToggleBtn").addEventListener("click", () => {
-      if (!isPaid()) { openDealerChoice(true); return; }
-      dealerOn = !dealerOn; if (dealerOn) stopShuffle();
-      renderAll(); renderTools("dealer"); toast(t(dealerOn ? "dealerOn" : "dealerOff"));
-    });
+      esc(t("dealerDesc")) + " " + esc(t("dealerSetNote")) + '</p><div class="actions">' +
+      (isPaid() ? "" : '<button class="mini-btn primary" id="dealerDemoBtn2">' +
+        esc(t("dealerTitle")) + " DEMO</button>") + "</div>";
+    const db = $("dealerDemoBtn2");
+    if (db) db.addEventListener("click", () => openDealerChoice(true));
   } else if (view === "dice") {
     body.innerHTML = back + demoNoteHTML() + "<h3>" + esc(t("diceTitle")) + "</h3>" +
       '<div class="dice-face" id="diceFace">⚄</div><div class="coin-face" id="coinFace">' + esc(t("heads")) + "</div>" +
@@ -5276,7 +5308,7 @@ document.querySelectorAll("[data-tier]").forEach(b =>
     if (next === tier()) return;
     const prevGame = currentGameKey();
     S.tier = next; S.paid = next !== "free";
-    if (!isPaid()) { stopShuffle(); dealerOn = false; }
+    if (!isPaid()) { stopShuffle(); }
     editingCardId = null;
     editingSetId = null;
     clampIndex();
