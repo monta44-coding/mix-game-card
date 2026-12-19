@@ -1106,11 +1106,9 @@ body.display-locked #counterMinus{cursor:default;
 body.display-locked #counterMinus:active{transform:none}
 
   /* ===== v47 Phase A ===== */
-  #undoBtn,#shuffleBtn{min-width:44px;padding:6px 9px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
-  #undoBtn svg,#shuffleBtn svg{width:19px;height:19px;display:block}
+  #undoBtn{min-width:44px;padding:6px 9px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  #undoBtn svg{width:19px;height:19px;display:block}
   #undoBtn.is-disabled{opacity:.38}
-  #shuffleBtn.on{background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);color:#3d2c0d;border-color:#7d5f22;font-weight:700}
-  #shuffleBtn .paid-ico{margin-left:1px}
   body.lefty #counter{right:auto;left:calc(18px + var(--safeX))}
   body.lefty #counterMinus{left:auto;right:-58px}
   body.large-ui.lefty #counterMinus{right:calc(-64px*var(--ui))}
@@ -1510,6 +1508,58 @@ body.display-locked #counterMinus:active{transform:none}
     text-shadow:0 2px 6px rgba(0,0,0,.8);transition:opacity .25s ease}
   #rouletteOverlay.landed .roulette-skip{opacity:0}
   .demo-abbr.landed{color:#a37c2e;text-shadow:0 1px 0 rgba(255,246,214,.8),0 0 20px rgba(201,162,79,.45)}
+
+  /* ===== v58: per-set play style (order / DC / shuffle) =====
+     The shuffle start button is gone; the style lives in Set Edit
+     and the main screen only carries a small mark by the set name
+     (DC text, shuffle arrows; order = no mark). */
+  .mode-mark{display:inline-flex;align-items:center;justify-content:center;margin-left:7px;
+    padding:1px 7px;border:1px solid rgba(201,162,79,.85);border-radius:999px;color:#e8c877;
+    font-size:.72em;font-weight:800;letter-spacing:.12em;vertical-align:2px;line-height:1.5}
+  .mode-mark svg{width:15px;height:15px;display:block}
+  body[data-theme="classic"] .mode-mark{color:#7d5f22;border-color:rgba(125,95,34,.85)}
+  .dc-mark{margin-left:0}
+  /* v58: selected state must read at a glance in every theme.
+     Classic bug: body[data-theme="classic"] .style-chip (cream)
+     outranked .style-chip.sel (gold), so OFF/ON both looked cream
+     and the selection was invisible. Every selected rule below
+     carries body[data-theme] so it outranks the theme base rules.
+     Classic selected = deep green fill + ivory text (the felt
+     colour against the cream panel); modern/felt = gold fill +
+     dark text. Covers segments, chips, tabs, toggles, theme /
+     language / handedness choices and shape buttons. */
+  body[data-theme] .style-chip.sel,
+  body[data-theme] .filter-chip.sel,
+  body[data-theme] .pick-chip.sel,
+  body[data-theme] .editor-tabs button.sel,
+  body[data-theme] .mini-btn.sel,
+  body[data-theme] .shape-btn.sel{
+    background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);color:#3d2c0d;
+    border-color:#7d5f22;font-weight:800;opacity:1;
+    box-shadow:inset 0 1px 0 rgba(255,246,214,.9),inset 0 0 0 1px rgba(61,44,13,.35),
+      0 2px 6px rgba(0,0,0,.3)}
+  body[data-theme="classic"] .style-chip.sel,
+  body[data-theme="classic"] .filter-chip.sel,
+  body[data-theme="classic"] .pick-chip.sel,
+  body[data-theme="classic"] .editor-tabs button.sel,
+  body[data-theme="classic"] .mini-btn.sel,
+  body[data-theme="classic"] .shape-btn.sel{
+    background:linear-gradient(180deg,#1d6a4c,#124c36 60%,#0d3a29);color:#f7efdb;
+    border-color:#0a2e20;
+    box-shadow:inset 0 1px 0 rgba(255,246,214,.35),inset 0 0 0 1px rgba(217,185,106,.55),
+      0 2px 6px rgba(60,47,22,.35)}
+  body[data-theme] .tab.active{
+    background:linear-gradient(180deg,#e9cf8f,#c9a24f 55%,#a37c2e);color:#3d2c0d;
+    border-color:#7d5f22;font-weight:800;opacity:1}
+  body[data-theme="classic"] .tab.active{
+    background:linear-gradient(180deg,#1d6a4c,#124c36 60%,#0d3a29);color:#f7efdb;
+    border-color:#0a2e20}
+  body[data-theme] .play-switch input:checked + .track{
+    background:linear-gradient(180deg,#1d6a4c,#0d3a29);border-color:#0a2e20}
+  body[data-theme="classic"] .swatch.sel{
+    border-color:#0d3a29;box-shadow:0 0 0 2px #f8f0dc,0 0 0 5px #124c36}
+  body[data-theme] .row.current{border-color:#c9a24f;box-shadow:inset 0 0 0 1.5px #c9a24f}
+  body[data-theme="classic"] .row.current{border-color:#124c36;box-shadow:inset 0 0 0 1.5px #124c36}
 </style>
 </head>
 <body>
@@ -1521,7 +1571,6 @@ body.display-locked #counterMinus:active{transform:none}
     <button class="tb-btn" id="setsBtn" data-i18n="setsEdit">セット編集</button>
     <button class="tb-btn" id="cardsBtn" data-i18n="cards">カード編集</button>
     <button class="tb-btn is-disabled" id="undoBtn" type="button" aria-label="元に戻す" title="元に戻す" data-i18n-aria="undoLabel" data-i18n-title="undoLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5 4.5 9.5l4 4"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
-    <button class="tb-btn" id="shuffleBtn" type="button" aria-pressed="false" aria-label="シャッフル" title="シャッフル" data-i18n-aria="shuffleLabel" data-i18n-title="shuffleLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4"/><path d="M3 17h4l2.5-2.5"/><path d="M13.5 9.5 17 6h4"/><path d="m18 3.5 3 2.5-3 2.5"/><path d="m18 14.5 3 2.5-3 2.5"/></svg></button>
     <button class="tb-btn" id="vetoBtn" type="button" data-i18n="vetoLabel">拒否</button>
     <button class="tb-btn" id="toolsBtn" type="button" data-i18n="toolsShort">道具</button>
     <div class="spacer"></div>
@@ -1774,7 +1823,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 57;
+const APP_VERSION = 58;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1872,9 +1921,9 @@ const DEFAULT_CARDS = [
 ];
 function presetSets(){
   return [
-    {id:"set-horse", name:"HORSE", preset:true, items:["lhe","o8","razz","stud","stud8"]},
-    {id:"set-27badugi", name:"2-7TD / Badugi", preset:true, items:["td27","badugi"]},
-    {id:"set-10game", name:"10-Game", preset:true, items:["nlhe","razz","lhe","badugi","stud","sd27","o8","plo","td27","stud8"]}
+    {id:"set-horse", name:"HORSE", preset:true, playMode:"order", dealerChoice:false, items:["lhe","o8","razz","stud","stud8"]},
+    {id:"set-27badugi", name:"2-7TD / Badugi", preset:true, playMode:"order", dealerChoice:false, items:["td27","badugi"]},
+    {id:"set-10game", name:"10-Game", preset:true, playMode:"order", dealerChoice:false, items:["nlhe","razz","lhe","badugi","stud","sd27","o8","plo","td27","stud8"]}
   ];
 }
 /* ===== Entitlement (prototype paywall) =====
@@ -2053,11 +2102,13 @@ function normalizeState(s){
     !isRemovedPresetSetId(set.id) &&
     !seenCustomIds.has(set.id) && seenCustomIds.add(set.id));
   customSets.forEach(set => { set.preset = false; });
-  /* Per-set Dealer's Choice flag (v52) survives the preset rebuild:
-     name/order/contents stay canonical, the flag is user setting. */
-  const savedPresetDC = {};
-  state.sets.forEach(set => { if (isPresetSetId(set.id)) savedPresetDC[set.id] = set.dealerChoice === true; });
-  state.sets = presetSets().map(set => { set.dealerChoice = !!savedPresetDC[set.id]; return set; })
+  /* Per-set play style (v58: order / DC / shuffle; v52 was a DC
+     flag) survives the preset rebuild: name/order/contents stay
+     canonical, the style is a user setting. Legacy data with only
+     dealerChoice migrates: true -> DC, false/absent -> order. */
+  const savedPresetMode = {};
+  state.sets.forEach(set => { if (isPresetSetId(set.id)) savedPresetMode[set.id] = playModeOf(set); });
+  state.sets = presetSets().map(set => { setPlayMode(set, savedPresetMode[set.id] || "order"); return set; })
     .concat(customSets).slice(0, MAX_SETS);
   /* Preset games must exist for the fixed presets to display: backfill
      any free default card that was deleted. */
@@ -2085,7 +2136,7 @@ function normalizeState(s){
      genuinely fresh state (defaultState, never normalised) shows it. */
   if (typeof s.guideSeen !== "boolean") state.guideSeen = true;
   state.sets.forEach(set => {
-    keepOnly(set, ["id","name","preset","items","createdPaid","off","fav","weights","dealerChoice"]);
+    keepOnly(set, ["id","name","preset","items","createdPaid","off","fav","weights","dealerChoice","playMode"]);
     if (typeof set.name !== "string" || !set.name)
       set.name = {ja:"セット",en:"Set",es:"Conjunto",pt:"Conjunto",ko:"세트",zh:"组合"}[state.language] || "セット";
     set.items = set.items.filter(id => typeof id === "string").slice(0, MAX_SET_ITEMS);
@@ -2132,7 +2183,7 @@ function normalizeState(s){
   }
   state.sets.forEach(set => {
     set.fav = set.fav === true;
-    set.dealerChoice = set.dealerChoice === true;
+    setPlayMode(set, playModeOf(set)); /* v58 migration + legacy sync */
     const w = {};
     if (set.weights && typeof set.weights === "object")
       Object.keys(set.weights).forEach(id => { const v = Math.round(set.weights[id]); if (v >= 2 && v <= 3) w[id] = v; });
@@ -2521,6 +2572,34 @@ function currentSet(){
 }
 function setItems(){
   return setVisibleItems(currentSet()).map(displayCard);
+}
+/* Play style per set (v58): "order" (free, sequential), "dc"
+   (Dealer's Choice, paid) or "shuffle" (roulette draw, paid).
+   dealerChoice is kept in sync as the legacy field so older
+   backups/readers still see DC on/off; playMode is canonical. */
+function playModeOf(set){
+  if (set && ["order","dc","shuffle"].indexOf(set.playMode) >= 0) return set.playMode;
+  return set && set.dealerChoice === true ? "dc" : "order";
+}
+function setPlayMode(set, mode){
+  set.playMode = ["order","dc","shuffle"].indexOf(mode) >= 0 ? mode : "order";
+  set.dealerChoice = set.playMode === "dc";
+  return set.playMode;
+}
+function currentPlayMode(){ return playModeOf(currentSet()); }
+function modeMarkHTML(set){
+  if (!isPaid()) return "";
+  const mode = playModeOf(set);
+  if (mode === "dc")
+    return '<span class="mode-mark dc-mark" title="' + esc(t("dealerTitle")) + '">DC</span>';
+  if (mode === "shuffle")
+    return '<span class="mode-mark shuffle-mark" title="' + esc(t("shuffleLabel")) +
+      '" aria-label="' + esc(t("shuffleLabel")) + '"><svg viewBox="0 0 24 24" fill="none" ' +
+      'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ' +
+      'aria-hidden="true"><path d="M3 7h4l10 10h4"/><path d="M3 17h4l2.5-2.5"/>' +
+      '<path d="M13.5 9.5 17 6h4"/><path d="m18 3.5 3 2.5-3 2.5"/>' +
+      '<path d="m18 14.5 3 2.5-3 2.5"/></svg></span>';
+  return "";
 }
 /* One hand count for the game on display only. Any game change
    (swipe / tab / arrow / set switch) resets it to 1 — nothing is
@@ -3039,6 +3118,44 @@ Object.assign(I18N.es,{dealerSetNote:"Actívalo por conjunto en Editar conjunto.
 Object.assign(I18N.pt,{dealerSetNote:"Ative por conjunto em Editar conjunto. Conjuntos ativos mostram a marca DC junto ao nome."});
 Object.assign(I18N.ko,{dealerSetNote:"세트 편집에서 세트별로 켜고 끕니다. 켜진 세트는 세트 이름에 DC 마크가 붙습니다."});
 Object.assign(I18N.zh,{dealerSetNote:"在组合编辑中按组合开关。开启的组合会在名称旁显示DC标记。"});
+
+/* v58: per-set play style (order / DC / shuffle) */
+Object.assign(I18N.ja,{playMode:"プレイ方式",modeOrder:"順番",modeDC:"DC",modeShuffle:"シャッフル",
+  playModeDescOrder:"セットの順番どおりに進みます。",
+  playModeDescDC:"ディーラーズチョイス：Next Gameのときに画面から次のゲームを選べます。",
+  playModeDescShuffle:"シャッフル：Next Gameのたびにルーレットで抽選します（次は伏せられます）。",
+  playModeSet:"プレイ方式：{mode}",
+  dealerSetNote:"セット編集のプレイ方式でセットごとに選びます。DC・シャッフルのセットはセット名にマークが付きます。"});
+Object.assign(I18N.en,{playMode:"Play style",modeOrder:"In order",modeDC:"DC",modeShuffle:"Shuffle",
+  playModeDescOrder:"Games advance in set order.",
+  playModeDescDC:"Dealer's Choice: pick the next game on screen at Next Game.",
+  playModeDescShuffle:"Shuffle: each Next Game is drawn by roulette (Next stays hidden).",
+  playModeSet:"Play style: {mode}",
+  dealerSetNote:"Choose it per set under Play style in Set Edit. DC and Shuffle sets show a mark by the set name."});
+Object.assign(I18N.es,{playMode:"Estilo de juego",modeOrder:"En orden",modeDC:"DC",modeShuffle:"Aleatorio",
+  playModeDescOrder:"Los juegos avanzan en el orden del conjunto.",
+  playModeDescDC:"Dealer's Choice: elige el siguiente juego en pantalla.",
+  playModeDescShuffle:"Aleatorio: cada siguiente juego se sortea con ruleta (siguiente oculto).",
+  playModeSet:"Estilo de juego: {mode}",
+  dealerSetNote:"Elígelo por conjunto en Estilo de juego, en Editar conjunto. DC y Aleatorio muestran una marca junto al nombre."});
+Object.assign(I18N.pt,{playMode:"Estilo de jogo",modeOrder:"Em ordem",modeDC:"DC",modeShuffle:"Aleatório",
+  playModeDescOrder:"Os jogos avançam na ordem do conjunto.",
+  playModeDescDC:"Dealer's Choice: escolha o próximo jogo na tela.",
+  playModeDescShuffle:"Aleatório: cada próximo jogo é sorteado na roleta (próximo oculto).",
+  playModeSet:"Estilo de jogo: {mode}",
+  dealerSetNote:"Escolha por conjunto em Estilo de jogo, em Editar conjunto. DC e Aleatório mostram uma marca junto ao nome."});
+Object.assign(I18N.ko,{playMode:"플레이 방식",modeOrder:"순서대로",modeDC:"DC",modeShuffle:"셔플",
+  playModeDescOrder:"세트 순서대로 진행합니다.",
+  playModeDescDC:"딜러즈 초이스: Next Game 때 화면에서 다음 게임을 고릅니다.",
+  playModeDescShuffle:"셔플: Next Game마다 룰렛으로 추첨합니다 (다음 게임은 숨겨집니다).",
+  playModeSet:"플레이 방식: {mode}",
+  dealerSetNote:"세트 편집의 플레이 방식에서 세트별로 고릅니다. DC·셔플 세트는 세트 이름에 마크가 붙습니다."});
+Object.assign(I18N.zh,{playMode:"游戏方式",modeOrder:"按顺序",modeDC:"DC",modeShuffle:"随机",
+  playModeDescOrder:"按组合顺序依次进行。",
+  playModeDescDC:"庄家选择：Next Game时在画面上选择下一局游戏。",
+  playModeDescShuffle:"随机：每次Next Game都用轮盘抽选（下一局隐藏）。",
+  playModeSet:"游戏方式：{mode}",
+  dealerSetNote:"在组合编辑的游戏方式中按组合选择。DC和随机组合会在名称旁显示标记。"});
 const LANGS = ["ja","en","es","pt","ko","zh"];
 function lang(){ return LANGS.indexOf(S.language) >= 0 ? S.language : "ja"; }
 function t(key, vars){
@@ -3335,13 +3452,12 @@ function renderMeta(){
   const items = setItems();
   clampIndex();
   const setLabel = $("setNameLabel");
-  const dcMark = dealerActive() ? '<span class="dc-mark">DC</span>' : "";
-  const labelHTML = esc(set.name) + dcMark;
+  const labelHTML = esc(set.name) + modeMarkHTML(set);
   if (setLabel.innerHTML !== labelHTML) setLabel.innerHTML = labelHTML;
   const next = items.length > 1 ? items[(S.index + 1) % items.length] : null;
   setText($("nextName"), shuffleOn && items.length > 1 ? "Next: ?"
     : next ? "Next: " + next.abbr + " \u2014 " + next.name : "");
-  renderUndoBtn(); renderShuffleBtn(); renderFeatureBtns();
+  renderUndoBtn(); renderFeatureBtns();
   setText($("handNum"), String(S.handCount));
   const minusBtn = $("counterMinus");
   minusBtn.classList.toggle("is-disabled", S.handCount <= 1);
@@ -3653,6 +3769,8 @@ function doUndo(){
   shuffleOn = !!snap.shuffleOn && isPaid();
   shuffleBag = (snap.bag || []).slice();
   shuffleSeq = (snap.seq || []).slice();
+  if (!shuffleModeActive()) stopShuffle();
+  else if (!shuffleOn) syncShuffleRuntime(true);
   S.index = snap.index;
   S.handCount = Math.max(1, snap.handCount || 1);
   clampIndex();
@@ -3698,6 +3816,36 @@ function startShuffle(){
   vetoAvailable = true;
 }
 function stopShuffle(){ shuffleOn = false; shuffleBag = []; shuffleSeq = []; vetoAvailable = false; }
+/* v58: shuffle is a per-set play style, not a top-bar toggle.
+   shuffleOn is the runtime cache of "current set is a paid
+   shuffle set with a live bag"; sync it whenever the current
+   set, its style, its contents or the entitlement changes.
+   reset=true rebuilds the bag around the current game (contents
+   changed under it); otherwise a live bag is kept. */
+function shuffleModeActive(){ return isPaid() && currentPlayMode() === "shuffle"; }
+function syncShuffleRuntime(reset){
+  if (!shuffleModeActive() || setItems().length < 2) { stopShuffle(); return; }
+  if (reset || !shuffleOn) { startShuffle(); vetoAvailable = false; }
+}
+/* Entering a shuffle set (selected it, or switched its style to
+   shuffle while it is current) starts with a draw. The draw is
+   deferred until the Sets sheet closes, so the roulette is not
+   spun underneath the editor. */
+let pendingEntryDraw = false; /* false | "switch" | "mode" */
+function maybeEntryDraw(){
+  if (!pendingEntryDraw) return;
+  const kind = pendingEntryDraw;
+  pendingEntryDraw = false;
+  if (displayLocked || rouletteActive || !shuffleModeActive()) return;
+  const items = setItems();
+  if (items.length < 2) { syncShuffleRuntime(true); renderAll(); return; }
+  if (kind === "mode") pushUndo(); /* set switch already pushed one */
+  shuffleOn = true; shuffleSeq = []; shuffleBag = weightedBag(items.length, -1);
+  const result = shuffleNextIndex(); /* sets vetoAvailable */
+  S.index = result; resetHandCount(); resetTimeSwitch();
+  offset = 0; renderAll(); saveSoon();
+  playRoulette(items, result);
+}
 function shuffleNextIndex(){
   const n = setItems().length;
   if (n < 2) return S.index;
@@ -3722,25 +3870,6 @@ function shuffleManualJump(i){
   shuffleBag = shuffleBag.filter(x => x !== i);
   shuffleSeq.push(i);
 }
-function renderShuffleBtn(){
-  const b = $("shuffleBtn"); if (!b) return;
-  b.classList.toggle("on", shuffleOn);
-  b.setAttribute("aria-pressed", shuffleOn ? "true" : "false");
-  const lock = b.querySelector(".paid-ico");
-  if (!isPaid() && !lock) b.insertAdjacentHTML("beforeend", PAID_SVG);
-  if (isPaid() && lock) lock.remove();
-}
-$("shuffleBtn").addEventListener("click", () => {
-  if (displayLocked || rouletteActive) return;
-  if (!isPaid()) { openShuffleDemo(); return; }
-  if (setItems().length < 2) return;
-  pushUndo();
-  const starting = !shuffleOn;
-  if (shuffleOn) { stopShuffle(); toast(t("shuffleOffToast")); }
-  else { startShuffle(); toast(t("shuffleOnToast")); }
-  offset = 0; renderAll(); saveSoon();
-  if (starting) playRoulette(setItems(), S.index);
-});
 
 
 /* ===== Shuffle roulette presentation (v50) =====
@@ -4411,7 +4540,8 @@ function scrollEditorIntoView(box){
     panel.scrollTop = Math.max(0, box.offsetTop - 12);
   });
 }
-function closeSheet(id){ $(id).classList.remove("open"); if (id === "demoSheet") clearTimeout(demoTimer); ensurePeekPainted(); }
+function closeSheet(id){ $(id).classList.remove("open"); if (id === "demoSheet") clearTimeout(demoTimer); ensurePeekPainted();
+  if (id === "setsSheet") maybeEntryDraw(); }
 document.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => requestCloseSheet(b.getAttribute("data-close"))));
 document.querySelectorAll(".sheet").forEach(sh =>
@@ -4548,23 +4678,26 @@ function renderSetList(){
     row.dataset.setRow = set.id;
     const names = setVisibleItems(set).map(c => displayCard(c).abbr).join(" · ");
     row.innerHTML = '<div class="grow"><div class="title">' + esc(set.name) +
-      (set.dealerChoice && isPaid() ? '<span class="dc-mark">DC</span>' : "") + (set.preset ? t("presetMark") : t("customMark")) +
+      modeMarkHTML(set) + (set.preset ? t("presetMark") : t("customMark")) +
       '</div><div class="desc">' + esc(names || t("noGames")) + "</div></div>";
     const use = document.createElement("button");
     const isCurrent = set.id === currentSet().id;
     use.className = "mini-btn" + (isCurrent ? " primary" : "");
     use.textContent = isCurrent ? t("inUse") : t("useSet");
     use.addEventListener("click", () => {
-      if (set.id !== currentSet().id) pushUndo();
-      stopShuffle();
-      S.currentSetId = set.id; S.index = 0; resetHandCount(); save();
+      const switching = set.id !== currentSet().id;
+      if (switching) pushUndo();
+      S.currentSetId = set.id; S.index = 0; resetHandCount();
+      syncShuffleRuntime(true);
+      pendingEntryDraw = switching && shuffleModeActive() ? "switch" : false;
+      save();
       offset = 0; renderAll(); renderSetList(); ensurePeekPainted();
       toast(t("switchedSet", {name:set.name}));
       /* No voice here: set selection in the sheet is a settings
          operation, not a table game change (owner, 2026-12-14). */
     });
     /* Presets are fixed in name/order/contents; their editor only
-       carries the per-set Dealer's Choice flag (v52). */
+       carries the per-set play style (v58). */
     let edit = null;
     {
       edit = document.createElement("button");
@@ -4580,7 +4713,7 @@ function renderSetList(){
     dup.addEventListener("click", () => {
       if (!isPaid()) { showPaywall(); return; }
       if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
-      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice(), off: (set.off || []).slice(), fav: !!set.fav, weights: Object.assign({}, set.weights || {}), dealerChoice: !!set.dealerChoice };
+      const copy = { id: uid("set"), name: set.name + t("copySuffix"), preset:false, createdPaid: isPaid(), items: set.items.slice(), off: (set.off || []).slice(), fav: !!set.fav, weights: Object.assign({}, set.weights || {}), playMode: playModeOf(set), dealerChoice: playModeOf(set) === "dc" };
       S.sets.push(copy); save(); editingSetId = copy.id; renderSetList(); renderSetEditor();
       scrollEditorIntoView($("setEditor")); toast(t("duplicatedSet"));
     });
@@ -4591,8 +4724,9 @@ function renderSetList(){
       del.addEventListener("click", async () => {
         if (!isPaid()) { showPaywall(); return; }
         if (!(await confirmDialog(t("confirmDeleteSet", {name:set.name}), t("delete")))) return;
+        pendingEntryDraw = false;
         S.sets = S.sets.filter(s => s.id !== set.id);
-        if (S.currentSetId === set.id) { S.currentSetId = visibleSets()[0].id; S.index = 0; resetHandCount(); }
+        if (S.currentSetId === set.id) { S.currentSetId = visibleSets()[0].id; S.index = 0; resetHandCount(); syncShuffleRuntime(true); }
         if (editingSetId === set.id) editingSetId = null;
         save(); offset = 0; renderAll(); renderSetList(); renderSetEditor();
         toast(t("deletedSet"));
@@ -4606,7 +4740,7 @@ function renderSetList(){
 $("newSetBtn").addEventListener("click", () => {
   if (!isPaid()) { showPaywall(); return; }
   if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
-  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [], off: [], fav:false, weights:{}, dealerChoice:false };
+  const set = { id: uid("set"), name: t("mySet"), preset:false, createdPaid: isPaid(), items: [], off: [], fav:false, weights:{}, playMode:"order", dealerChoice:false };
   S.sets.push(set); save(); editingSetId = set.id;
   renderSetList(); renderSetEditor(); scrollEditorIntoView($("setEditor"));
   toast(t("createdSet"));
@@ -4620,14 +4754,29 @@ function orderStripHTML(set){
     ? items.map((c,i) => '<span class="order-chip"><b>' + (i+1) + '</b>' + esc(displayCard(c).abbr) + '</span>').join('<span class="order-sep">›</span>')
     : '<span class="sub">' + esc(t("noGamesYet")) + '</span>') + '</div>';
 }
-function bindSetDealerChoice(set){
-  document.querySelectorAll("#setEditor #setDealerChoice [data-chip]").forEach(b =>
+function playModeFieldHTML(set){
+  const mode = playModeOf(set);
+  const descKey = mode === "dc" ? "playModeDescDC"
+    : mode === "shuffle" ? "playModeDescShuffle" : "playModeDescOrder";
+  return '<div class="editor-field"><label>' + esc(t("playMode")) + "</label>" +
+    chipRow("setPlayMode", [["order",t("modeOrder")],["dc",t("modeDC")],["shuffle",t("modeShuffle")]],
+      [mode], false) +
+    '<p class="io-note">' + esc(t(descKey)) + "</p></div>";
+}
+function bindSetPlayMode(set){
+  document.querySelectorAll("#setEditor #setPlayMode [data-chip]").forEach(b =>
     b.addEventListener("click", () => {
       if (!isPaid()) { showPaywall(); return; }
-      set.dealerChoice = b.getAttribute("data-chip") === "on";
-      if (set.dealerChoice && set.id === currentSet().id) stopShuffle();
+      const mode = b.getAttribute("data-chip");
+      if (mode === playModeOf(set)) return;
+      setPlayMode(set, mode);
+      if (set.id === currentSet().id) {
+        syncShuffleRuntime(true);
+        pendingEntryDraw = mode === "shuffle" && shuffleModeActive() ? "mode" : false;
+      }
       save(); renderAll(); renderSetList(); renderSetEditor();
-      toast(t(set.dealerChoice ? "dealerOn" : "dealerOff"));
+      toast(t("playModeSet", {mode: t(mode === "dc" ? "modeDC"
+        : mode === "shuffle" ? "modeShuffle" : "modeOrder")}));
     }));
 }
 function renderSetEditor(){
@@ -4637,14 +4786,11 @@ function renderSetEditor(){
   if (!isPaid()) { renderSetEditorPreview(box); return; }
   const set = S.sets.find(x => x.id === editingSetId);
   if (!set || !setVisible(set)) { box.innerHTML = ""; return; }
-  const dcField = '<div class="editor-field"><label>' + esc(t("dealerTitle")) + " (DC)</label>" +
-    chipRow("setDealerChoice", [["off",t("playOff")],["on",t("playOn")]],
-      [set.dealerChoice ? "on" : "off"], false) +
-    '<p class="io-note">' + esc(t("dealerDesc")) + "</p></div>";
+  const dcField = playModeFieldHTML(set);
   if (set.preset) {
     box.innerHTML = "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
       '<p class="sub">' + esc(set.name) + esc(t("presetMark")) + "</p>" + dcField;
-    bindSetDealerChoice(set);
+    bindSetPlayMode(set);
     return;
   }
   const count = setVisibleItems(set).length;
@@ -4664,7 +4810,7 @@ function renderSetEditor(){
     setNameDirty = e.target.value.trim() !== set.name;
   });
   $("setNameInput").addEventListener("change", () => saveSetName());
-  bindSetDealerChoice(set);
+  bindSetPlayMode(set);
   box.querySelectorAll("[data-settab]").forEach(b =>
     b.addEventListener("click", () => { setEditorTab = b.getAttribute("data-settab"); renderSetEditor(); }));
   if (setEditorTab === "order") {
@@ -4725,7 +4871,7 @@ function renderSetAddTab(set){
     b.addEventListener("click", () => {
       if (set.items.indexOf(b.getAttribute("data-add")) >= 0) { toast(t("alreadyInSet")); return; }
       if (set.items.length >= MAX_SET_ITEMS) { toast(t("setItemsLimitReached", {n:MAX_SET_ITEMS})); return; }
-      stopShuffle();
+      syncShuffleRuntime(true);
       set.items.push(b.getAttribute("data-add"));
       save(); renderAll(); renderSetList();
       const strip = document.querySelector("#setEditor .order-strip");
@@ -4744,11 +4890,13 @@ function renderSetEditorPreview(box){
     "<h3>" + esc(t("setEditorHeading")) + "</h3>" +
     '<label style="font-size:13px;opacity:.8">' + esc(t("setName")) + '</label>' +
     '<input type="text" maxlength="32" disabled value="' + esc(t("mySet")) + '">' +
-    '<div class="editor-field"><label>' + esc(t("dealerTitle")) + ' (DC)</label><div class="style-chips limit-chips">' +
-    [["off",t("playOff")],["on",t("playOn")]].map(([k,label]) =>
-      '<button type="button" class="style-chip' + (k === "off" ? " sel" : "") + '" disabled>' + esc(label) + "</button>").join("") +
-    '</div><div class="actions"><button type="button" class="mini-btn" id="dealerDemoBtn">' +
-    esc(t("dealerTitle")) + " DEMO</button></div></div>" +
+    '<div class="editor-field"><label>' + esc(t("playMode")) + '</label><div class="style-chips limit-chips">' +
+    [["order",t("modeOrder")],["dc",t("modeDC")],["shuffle",t("modeShuffle")]].map(([k,label]) =>
+      '<button type="button" class="style-chip' + (k === "order" ? " sel" : "") + '" disabled>' + esc(label) + "</button>").join("") +
+    '</div><p class="io-note">' + esc(t("playModeDescDC")) + " " + esc(t("playModeDescShuffle")) + "</p>" +
+    '<div class="actions"><button type="button" class="mini-btn" id="dealerDemoBtn">' +
+    esc(t("dealerTitle")) + ' DEMO</button><button type="button" class="mini-btn" id="shuffleDemoBtn">' +
+    esc(t("shuffleLabel")) + " DEMO</button></div></div>" +
     orderStripHTML(set) +
     '<div class="editor-tabs"><button type="button" class="sel" disabled>' + esc(t("tabOrder")) +
     " (" + setVisibleItems(set).length + ')</button><button type="button" disabled>' + esc(t("tabAdd")) + "</button></div>" +
@@ -4763,6 +4911,8 @@ function renderSetEditorPreview(box){
   bindLockOverlays(box);
   const demoBtn = box.querySelector("#dealerDemoBtn");
   if (demoBtn) demoBtn.addEventListener("click", e => { e.stopPropagation(); openDealerChoice(true); });
+  const shDemoBtn = box.querySelector("#shuffleDemoBtn");
+  if (shDemoBtn) shDemoBtn.addEventListener("click", e => { e.stopPropagation(); openShuffleDemo(); });
 }
 function visibleItemPositions(set){
   /* Editor positions include OFF items; play lists skip them. */
@@ -4797,7 +4947,7 @@ function renderSetItems(set){
       ' aria-label="ON/OFF"><span class="track"></span><span>' +
       esc(t(isOff ? "playOff" : "playOn")) + "</span>";
     sw.querySelector("input").addEventListener("change", e => {
-      stopShuffle();
+      syncShuffleRuntime(true);
       set.off = set.off || [];
       const id = set.items[i];
       if (e.target.checked) set.off = set.off.filter(x => x !== id);
@@ -4814,7 +4964,7 @@ function renderSetItems(set){
       set.weights = set.weights || {};
       const nextW = wNow >= 3 ? 1 : wNow + 1;
       if (nextW === 1) delete set.weights[set.items[i]]; else set.weights[set.items[i]] = nextW;
-      stopShuffle(); save(); renderSetEditor();
+      syncShuffleRuntime(true); save(); renderSetEditor();
     });
     row.append(info, wb, up, down, sw);
     box.appendChild(row);
@@ -4830,6 +4980,7 @@ function moveItem(set, vi, dir){
   const tmp = set.items[pos[vi]];
   set.items[pos[vi]] = set.items[pos[vj]];
   set.items[pos[vj]] = tmp;
+  if (set.id === currentSet().id) syncShuffleRuntime(true);
   save(); renderAll(); renderSetList(); renderSetEditor();
 }
 function attachRowDrag(row, set, index){
@@ -5138,7 +5289,7 @@ function renderCardEditorPreview(box){
 
 /* ===== v49 added features ===== */
 let vetoAvailable = false, timeDeadline = 0, autoDraft = null;
-function dealerActive(){ const set = currentSet(); return isPaid() && !!(set && set.dealerChoice); }
+function dealerActive(){ return isPaid() && currentPlayMode() === "dc"; }
 let autoMust = new Set(), autoExclude = new Set(), autoCount = 8, autoTendency = "balanced";
 function favButton(obj, rerender){
   const b = document.createElement("button");
@@ -5398,7 +5549,7 @@ function bindAuto(){
     if (!isPaid()) { showPaywall(); return; }
     if (S.sets.length >= MAX_SETS) { toast(t("setLimitReached", {n:MAX_SETS})); return; }
     const set = { id: uid("set"), name: t("autoTitle"), preset:false, createdPaid:true,
-      items: autoDraft.slice(), off: [], fav:false, weights:{}, dealerChoice:false };
+      items: autoDraft.slice(), off: [], fav:false, weights:{}, playMode:"order", dealerChoice:false };
     S.sets.push(set); save(); autoDraft = null;
     requestCloseSheet("toolsSheet"); editingSetId = set.id;
     renderSetList(); renderSetEditor(); openSheet("setsSheet"); toast(t("autoSaved"));
@@ -5563,7 +5714,7 @@ document.querySelectorAll("[data-tier]").forEach(b =>
     if (next === tier()) return;
     const prevGame = currentGameKey();
     S.tier = next; S.paid = next !== "free";
-    if (!isPaid()) { stopShuffle(); }
+    syncShuffleRuntime(true); pendingEntryDraw = false;
     editingCardId = null;
     editingSetId = null;
     clampIndex();
@@ -5772,7 +5923,7 @@ $("backupOverwriteBtn").addEventListener("click", () => {
   clearPendingBackup();
   hideBackupError();
   S = state;
-  clampIndex(); resetHandCount();
+  clampIndex(); resetHandCount(); syncShuffleRuntime(true); pendingEntryDraw = false;
   editingSetId = null; editingCardId = null;
   clampIndex(); save(); applyLanguage(); applyTheme(); applyDisplayMode(); applyLayout(); renderAll();
   renderSetList(); renderSetEditor(); renderCardList(); renderCardEditor(); renderSettings();
@@ -6188,6 +6339,7 @@ $("guideShowBtn").addEventListener("click", () => {
   closeSheet("settingsSheet"); showGuide("settingsSheet");
 });
 clampIndex();
+syncShuffleRuntime(true);
 applyPrefs();
 applyLanguage();
 applyTheme();
