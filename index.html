@@ -1311,11 +1311,38 @@ body.display-locked #counterMinus:active{transform:none}
   .pick-chip.sel{background:linear-gradient(180deg,#e9cf8f,#c9a24f);color:#3d2c0d}
   .pick-chip.excl{background:#6d1f1a;color:#fff}
   .share-preview{width:100%;border-radius:12px;border:1px solid rgba(201,162,79,.6);margin:12px 0}
-  .plate[data-finish="red"]{--ink:#8f1d22}.plate[data-finish="gold"]{--ink:#a37c2e}
-  .plate[data-finish="silver"]{--ink:#7d8791}.plate[data-finish="black"]{--ink:#151515}
-  .plate[data-finish="red"] .abbr{color:#a51f26}.plate[data-finish="gold"] .abbr{color:#b78a35;text-shadow:0 1px 0 rgba(255,246,214,.8),0 2px 5px rgba(0,0,0,.25)}
-  .plate[data-finish="silver"] .abbr{color:#8b96a1;text-shadow:0 1px 0 rgba(255,255,255,.85),0 2px 5px rgba(0,0,0,.22)}
-  .plate[data-finish="black"] .abbr{color:#171717}
+  /* v51 special plate: the plate surface itself is special, not the
+     ink. Red on modern/felt, silver on the luxury classic theme.
+     Text stays ivory on red / charcoal on silver for table reading;
+     gold frame and foil accents are kept. */
+  .plate[data-special="1"]{background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255,226,180,.16), rgba(0,0,0,0) 55%),
+    linear-gradient(165deg,#7e1a20 0%,#5d1218 55%,#420c11 100%);
+    border-color:rgba(217,185,106,.8);color:#f7efdb;
+    box-shadow:0 28px 52px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,240,205,.28)}
+  .plate[data-special="1"] .frame{border-color:rgba(217,185,106,.75)}
+  .plate[data-special="1"] .frame::after{border-color:rgba(217,185,106,.45)}
+  .plate[data-special="1"] .abbr{color:#fbf3dd;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .plate[data-special="1"] .fullname{color:rgba(247,239,219,.92)}
+  .plate[data-special="1"] .styleline,.plate[data-special="1"] .rule,
+  .plate[data-special="1"] .corner{color:#e8c877}
+  .plate[data-special="1"] .splitmark{color:#e8c877;border-color:rgba(232,200,119,.9)}
+  body[data-theme="classic"] .plate[data-special="1"]{background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255,255,255,.75), rgba(255,255,255,0) 50%),
+    linear-gradient(160deg,#e8ebee 0%,#c9ced4 55%,#aab1ba 100%);
+    color:#23272c;
+    box-shadow:0 24px 44px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(70,80,95,.35)}
+  body[data-theme="classic"] .plate[data-special="1"] .frame{border-color:rgba(60,68,78,.65)}
+  body[data-theme="classic"] .plate[data-special="1"] .frame::after{border-color:rgba(60,68,78,.45)}
+  body[data-theme="classic"] .plate[data-special="1"] .abbr{color:#1d2126;
+    text-shadow:0 1px 0 rgba(255,255,255,.75)}
+  body[data-theme="classic"] .plate[data-special="1"] .fullname{color:rgba(35,39,44,.92)}
+  body[data-theme="classic"] .plate[data-special="1"] .styleline,
+  body[data-theme="classic"] .plate[data-special="1"] .rule,
+  body[data-theme="classic"] .plate[data-special="1"] .corner{color:#4a525c}
+  body[data-theme="classic"] .plate[data-special="1"] .splitmark{color:#333a42;border-color:rgba(51,58,66,.8)}
+  .custom-color .palette-icon{font-size:26px;line-height:1}
   #vetoBtn{display:none}#vetoBtn.show{display:inline-flex}
   .time-left{margin-left:10px;opacity:.85;font-variant-numeric:tabular-nums}
 
@@ -1447,7 +1474,7 @@ body.display-locked #counterMinus:active{transform:none}
         <li data-i18n="featIo">設定バックアップ（ファイルで端末間移行・ロゴ含む）</li>
         <li data-i18n="featShuffle">シャッフルプレイ（デモは無料で試せます）</li>
         <li data-i18n="featMore">ディーラーズチョイス・拒否権・お気に入り・重み付け・時間切替</li>
-        <li data-i18n="featCreate">セット自動作成・バランス診断・特殊色</li>
+        <li data-i18n="featCreate">セット自動作成・バランス診断・特殊プレート</li>
         <li data-i18n="featShare">プレイ記録／セットボード画像・サイコロ／コイン</li>
       </ul>
       <div class="paywall-actions">
@@ -1617,7 +1644,7 @@ body.display-locked #counterMinus:active{transform:none}
    home-screen app's stale cache), it reloads once with a version
    query so the fresh copy is loaded. Any failure (offline, fetch
    error) leaves the current copy running as-is. */
-const APP_VERSION = 50;
+const APP_VERSION = 51;
 (function checkForUpdate(){
   try {
     if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
@@ -1677,13 +1704,15 @@ const GAME_STYLES = { flop:"Flop Game", draw:"Draw Game", stud:"Stud Game" };
 const LIMIT_STYLES = { nolimit:"No Limit", potlimit:"Pot Limit", halfpotlimit:"Half Pot Limit", fixedlimit:"Fixed Limit" };
 function C(id,abbr,name,gameStyle,limitStyle,ink,holeCards,split){
   const styles = Array.isArray(gameStyle) ? gameStyle.slice() : (gameStyle ? [gameStyle] : []);
-  return {id,abbr,name,gameStyle:styles[0]||"",gameStyles:styles,limitStyle,ink,holeCards:holeCards||0,split:!!split};
+  return {id,abbr,name,gameStyle:styles[0]||"",gameStyles:styles,limitStyle,ink,holeCards:holeCards||0,split:split==="3way"?"3way":split?"split":false};
 }
 function cardStyles(card){
   if (card && Array.isArray(card.gameStyles) && card.gameStyles.length)
     return card.gameStyles.filter(k => GAME_STYLES[k]);
   return card && GAME_STYLES[card.gameStyle] ? [card.gameStyle] : [];
 }
+function splitMode(card){ return card && card.split==="3way" ? "3way" : card && card.split ? "split" : ""; }
+function splitBadge(card){ return splitMode(card)==="3way" ? "3-WAY SPLIT" : splitMode(card) ? "SPLIT POT" : ""; }
 function styleLineText(card){
   const names = cardStyles(card).map(k => k.toUpperCase());
   const style = names.length ? names.join(" / ") + " GAME" : "";
@@ -1990,7 +2019,7 @@ function normalizeState(s){
      known games take their correct defaults, custom cards start blank. */
   state.cards.forEach(card => {
     keepOnly(card, ["id","abbr","name","gameStyle","gameStyles","limitStyle",
-      "ink","holeCards","split","customized","structure","info","infoText","fav","finish"]);
+      "ink","holeCards","split","customized","structure","info","infoText","fav","finish","specialPlate"]);
     const dc = DEFAULT_CARDS.find(d => d.id === card.id);
     ["abbr","name","ink"].forEach(k => {
       if (typeof card[k] !== "string") card[k] = dc ? dc[k] : "";
@@ -2039,9 +2068,15 @@ function normalizeState(s){
     /* Stud family counts starting (down) cards = 2; 7 was the old default. */
     if (dc && (card.id === "razz" || card.id === "stud" || card.id === "stud8") && card.holeCards === 7)
       card.holeCards = 2;
-    if (typeof card.split !== "boolean") card.split = dc ? dc.split : false;
+    /* v51: split is false | "split" | "3way"; old true -> "split". */
+    if (card.split === true) card.split = "split";
+    else if (card.split !== "split" && card.split !== "3way")
+      card.split = dc ? dc.split : false;
     card.fav = card.fav === true;
-    if (["red","gold","silver","black"].indexOf(card.finish) < 0) delete card.finish;
+    /* v51: special-colour choices collapse to a special-plate flag. */
+    card.specialPlate = card.specialPlate === true ||
+      ["red","gold","silver","black"].indexOf(card.finish) >= 0;
+    delete card.finish;
     if (typeof card.infoText !== "string") {
       /* migrate the short-lived structured fields to free text */
       if (card.info && typeof card.info === "object")
@@ -2092,7 +2127,7 @@ function normalizeState(s){
     if (typeof card.customized !== "boolean") {
       if (dc)
         card.customized = ["abbr","name","limitStyle","ink","holeCards","split"]
-          .some(k => card[k] !== dc[k]) ||
+          .some(k => card[k] !== dc[k]) || card.specialPlate === true ||
           JSON.stringify(card.gameStyles) !== JSON.stringify(dc.gameStyles) ||
           typeof card.infoText === "string";
       else
@@ -2245,13 +2280,13 @@ document.addEventListener("keydown", e => {
    being edited) with unsaved changes asks save / discard / cancel
    instead of silently dropping the edits. */
 let cardEditorDirty = false, cardEditorInitial = "", cardEditorInk = null;
-let ceLimit = "", ceInfoInitial = null, ceFinish = "";
+let ceLimit = "", ceInfoInitial = null, ceSplitMode = "", ceSpecialPlate = false;
 let setNameDirty = false;
 function cardEditorValues(){
   if (!$("ceAbbr")) return null;
   return { abbr:$("ceAbbr").value, name:$("ceName").value,
     gameStyles:(window.__ceStyles||[]).slice().sort().join(","), limitStyle:ceLimit,
-    split:$("ceSplit").checked, ink:cardEditorInk, finish:ceFinish,
+    split:ceSplitMode, ink:cardEditorInk, specialPlate:ceSpecialPlate,
     infoText:$("ceInfoText").value };
 }
 function refreshCardDirty(){
@@ -2266,7 +2301,7 @@ function saveCardEditor(){
   card.gameStyles = (window.__ceStyles||[]).slice();
   card.gameStyle = card.gameStyles[0] || "";
   card.limitStyle = ceLimit;
-  card.split = $("ceSplit").checked;
+  card.split = ceSplitMode ? ceSplitMode : false;
   /* Free-text explanation: stored only when changed from the
      prefilled default, so untouched default cards keep following
      the UI language. Clearing the field stores "" and hides the
@@ -2275,7 +2310,7 @@ function saveCardEditor(){
   if (ceInfoInitial == null || infoNow.trim() !== ceInfoInitial.trim())
     card.infoText = infoNow.slice(0, 2000);
   card.ink = cardEditorInk;
-  if (ceFinish) card.finish = ceFinish; else delete card.finish;
+  card.specialPlate = ceSpecialPlate === true; delete card.finish;
   card.customized = true;
   cardEditorDirty = false;
   save(); editingCardId = null;
@@ -2844,17 +2879,24 @@ Object.assign(I18N.zh,{guideCards:"点按卡片左下角的\u24d8可查看游戏
 
 /* v49 added-feature wording (6 languages) */
 Object.assign(I18N.ja, {"vetoLabel": "拒否", "dealerShort": "DC", "toolsShort": "道具", "dealerNote": "次のゲームを選んでください", "toolsNote": "卓上ツールと記録", "featMore": "ディーラーズチョイス・拒否権・お気に入り・重み付け・時間切替", "featCreate": "セット自動作成・バランス診断・特殊色", "featShare": "プレイ記録／セットボード画像・サイコロ／コイン", "timeTitle": "時間ベース切替（分、0で無効）", "timeNote": "設定した時間が過ぎると次のゲームへ自動で切り替えます。", "dealerTitle": "ディーラーズチョイス", "dealerDesc": "Next Gameのときに画面から次のゲームを選べます", "dealerOn": "ディーラーズチョイスをオンにしました", "dealerOff": "ディーラーズチョイスをオフにしました", "vetoDesc": "シャッフル結果を1回だけ引き直せます", "vetoUsed": "拒否権を使いました", "favLabel": "お気に入り", "weightLabel": "重み", "finishLabel": "特殊色／仕上げ", "finishNone": "なし", "finishRed": "赤", "finishGold": "金", "finishSilver": "銀", "finishBlack": "黒", "diceTitle": "サイコロ／コイン", "diceDesc": "席決め・ボタン決めに", "roll": "サイコロを振る", "flip": "コインを投げる", "heads": "表", "tails": "裏", "recordTitle": "プレイ記録", "recordDesc": "セッション開始／終了で区切り、画像で共有", "recordStart": "セッション開始", "recordEnd": "セッション終了", "recordActive": "記録中：{n}ゲーム", "recordNone": "記録はまだありません", "recordStarted": "プレイ記録を開始しました", "recordEnded": "プレイ記録を終了しました", "shareImage": "画像を共有", "downloadImage": "画像を保存", "boardTitle": "セットボード画像", "boardDesc": "現在のセット構成を画像で共有", "balanceTitle": "バランス診断", "balanceDesc": "種類・スプリット・リミットの偏りを見る", "autoTitle": "セット自動作成", "autoDesc": "種類数を指定して自動で組む", "autoCount": "種類数", "autoTendency": "傾向", "autoGenerate": "生成する", "autoReroll": "引き直す", "autoSave": "このセットを保存", "autoMust": "必ず入れる", "autoExclude": "入れない", "autoSaved": "自動作成セットを保存しました", "tendBalanced": "バランス型", "tendHilo": "ハイロー多め", "tendDraw": "ドロー多め", "tendBeginner": "初心者向け", "tendChaos": "カオス", "demoNote": "デモ表示です。{price}買い切りで全機能が使えます。保存・共有はできません。", "sampleLabel": "サンプル", "balanceStyle": "種類", "balanceSplit": "スプリット", "balanceLimit": "リミット", "balanceWarnStyle": "種類が偏っています", "balanceWarnSplit": "スプリット比率を確認してください", "balanceOk": "大きな偏りはありません", "balanceSuggest": "入替候補", "timeSet": "{n}分ごとに自動切替します", "timeOff": "時間ベース切替をオフにしました", "toolsBack": "道具一覧へ", "currentSetLabel": "現在のセット", "handsUnit": "{n}ハンド", "sessionLabel": "セッション", "gamesUnit": "{n}ゲーム"});
-Object.assign(I18N.en, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Tools", "dealerNote": "Choose the next game", "toolsNote": "Table tools and records", "featMore": "Dealer's Choice, veto, favorites, weights, timed switching", "featCreate": "Auto set builder, balance check, special finishes", "featShare": "Play record / set board images, dice / coin", "timeTitle": "Timed switching (minutes, 0 = off)", "timeNote": "Automatically moves to the next game after the set time.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Pick the next game on screen at Next Game", "dealerOn": "Dealer's Choice on", "dealerOff": "Dealer's Choice off", "vetoDesc": "Redraw a shuffle result once", "vetoUsed": "Veto used", "favLabel": "Favorite", "weightLabel": "Weight", "finishLabel": "Special color / finish", "finishNone": "None", "finishRed": "Red", "finishGold": "Gold", "finishSilver": "Silver", "finishBlack": "Black", "diceTitle": "Dice / Coin", "diceDesc": "For seats and the button", "roll": "Roll dice", "flip": "Flip coin", "heads": "Heads", "tails": "Tails", "recordTitle": "Play record", "recordDesc": "Start/end a session and share an image", "recordStart": "Start session", "recordEnd": "End session", "recordActive": "Recording: {n} games", "recordNone": "No record yet", "recordStarted": "Play record started", "recordEnded": "Play record ended", "shareImage": "Share image", "downloadImage": "Save image", "boardTitle": "Set board image", "boardDesc": "Share the current set as an image", "balanceTitle": "Balance check", "balanceDesc": "See style, split and limit balance", "autoTitle": "Auto set builder", "autoDesc": "Build a set by number of games", "autoCount": "Games", "autoTendency": "Tendency", "autoGenerate": "Generate", "autoReroll": "Reroll", "autoSave": "Save this set", "autoMust": "Must include", "autoExclude": "Exclude", "autoSaved": "Auto-built set saved", "tendBalanced": "Balanced", "tendHilo": "More hi-lo", "tendDraw": "More draw", "tendBeginner": "Beginner", "tendChaos": "Chaos", "demoNote": "Demo. One purchase ({price}) unlocks everything. Saving/sharing is disabled.", "sampleLabel": "Sample", "balanceStyle": "Style", "balanceSplit": "Split", "balanceLimit": "Limit", "balanceWarnStyle": "Styles are skewed", "balanceWarnSplit": "Check the split-pot ratio", "balanceOk": "No major imbalance", "balanceSuggest": "Swap candidate", "timeSet": "Switch every {n} minutes", "timeOff": "Timed switching off", "toolsBack": "Back to tools", "currentSetLabel": "Current set", "handsUnit": "{n} hands", "sessionLabel": "Session", "gamesUnit": "{n} games"});
-Object.assign(I18N.es, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Útiles", "dealerNote": "Elige el siguiente juego", "toolsNote": "Útiles y registros", "featMore": "Dealer's Choice, veto, favoritos, pesos y cambio por tiempo", "featCreate": "Creador automático, equilibrio y acabados especiales", "featShare": "Registro / imagen del conjunto, dados / moneda", "timeTitle": "Cambio por tiempo (min, 0 = no)", "timeNote": "Cambia al siguiente juego tras el tiempo fijado.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Elige el siguiente juego en pantalla", "dealerOn": "Dealer's Choice activado", "dealerOff": "Dealer's Choice desactivado", "vetoDesc": "Repite una vez el resultado", "vetoUsed": "Veto usado", "favLabel": "Favorito", "weightLabel": "Peso", "finishLabel": "Color especial", "finishNone": "Ninguno", "finishRed": "Rojo", "finishGold": "Oro", "finishSilver": "Plata", "finishBlack": "Negro", "diceTitle": "Dados / Moneda", "diceDesc": "Para asientos y botón", "roll": "Tirar dados", "flip": "Lanzar moneda", "heads": "Cara", "tails": "Cruz", "recordTitle": "Registro", "recordDesc": "Sesión e imagen para compartir", "recordStart": "Iniciar sesión", "recordEnd": "Terminar sesión", "recordActive": "Grabando: {n} juegos", "recordNone": "Sin registro", "recordStarted": "Registro iniciado", "recordEnded": "Registro terminado", "shareImage": "Compartir imagen", "downloadImage": "Guardar imagen", "boardTitle": "Imagen del conjunto", "boardDesc": "Comparte el conjunto actual", "balanceTitle": "Equilibrio", "balanceDesc": "Tipos, split y límites", "autoTitle": "Creador automático", "autoDesc": "Crea por número de juegos", "autoCount": "Juegos", "autoTendency": "Tendencia", "autoGenerate": "Generar", "autoReroll": "Repetir", "autoSave": "Guardar conjunto", "autoMust": "Incluir", "autoExclude": "Excluir", "autoSaved": "Conjunto guardado", "tendBalanced": "Equilibrado", "tendHilo": "Más hi-lo", "tendDraw": "Más draw", "tendBeginner": "Principiante", "tendChaos": "Caos", "demoNote": "Demo. Una compra ({price}) lo desbloquea todo. Sin guardar/compartir.", "sampleLabel": "Ejemplo", "balanceStyle": "Tipo", "balanceSplit": "Split", "balanceLimit": "Límite", "balanceWarnStyle": "Tipos desequilibrados", "balanceWarnSplit": "Revisa el split", "balanceOk": "Sin gran desequilibrio", "balanceSuggest": "Cambio sugerido", "timeSet": "Cambio cada {n} min", "timeOff": "Cambio por tiempo desactivado", "toolsBack": "Volver", "currentSetLabel": "Conjunto actual", "handsUnit": "{n} manos", "sessionLabel": "Sesión", "gamesUnit": "{n} juegos"});
-Object.assign(I18N.pt, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Ferram.", "dealerNote": "Escolha o próximo jogo", "toolsNote": "Ferramentas e registros", "featMore": "Dealer's Choice, veto, favoritos, pesos e troca por tempo", "featCreate": "Criador automático, equilíbrio e acabamentos", "featShare": "Registro / imagem do conjunto, dados / moeda", "timeTitle": "Troca por tempo (min, 0 = não)", "timeNote": "Troca para o próximo jogo após o tempo.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Escolha o próximo jogo na tela", "dealerOn": "Dealer's Choice ligado", "dealerOff": "Dealer's Choice desligado", "vetoDesc": "Refaz o sorteio uma vez", "vetoUsed": "Veto usado", "favLabel": "Favorito", "weightLabel": "Peso", "finishLabel": "Cor especial", "finishNone": "Nenhuma", "finishRed": "Vermelho", "finishGold": "Ouro", "finishSilver": "Prata", "finishBlack": "Preto", "diceTitle": "Dados / Moeda", "diceDesc": "Para lugares e botão", "roll": "Rolar dados", "flip": "Jogar moeda", "heads": "Cara", "tails": "Coroa", "recordTitle": "Registro", "recordDesc": "Sessão e imagem para compartilhar", "recordStart": "Iniciar sessão", "recordEnd": "Encerrar sessão", "recordActive": "Gravando: {n} jogos", "recordNone": "Sem registro", "recordStarted": "Registro iniciado", "recordEnded": "Registro encerrado", "shareImage": "Compartilhar imagem", "downloadImage": "Salvar imagem", "boardTitle": "Imagem do conjunto", "boardDesc": "Compartilhe o conjunto atual", "balanceTitle": "Equilíbrio", "balanceDesc": "Tipos, split e limites", "autoTitle": "Criador automático", "autoDesc": "Crie pelo número de jogos", "autoCount": "Jogos", "autoTendency": "Tendência", "autoGenerate": "Gerar", "autoReroll": "Refazer", "autoSave": "Salvar conjunto", "autoMust": "Incluir", "autoExclude": "Excluir", "autoSaved": "Conjunto salvo", "tendBalanced": "Equilibrado", "tendHilo": "Mais hi-lo", "tendDraw": "Mais draw", "tendBeginner": "Iniciante", "tendChaos": "Caos", "demoNote": "Demo. Uma compra ({price}) libera tudo. Sem salvar/compartilhar.", "sampleLabel": "Exemplo", "balanceStyle": "Tipo", "balanceSplit": "Split", "balanceLimit": "Limite", "balanceWarnStyle": "Tipos desequilibrados", "balanceWarnSplit": "Confira o split", "balanceOk": "Sem grande desequilíbrio", "balanceSuggest": "Troca sugerida", "timeSet": "Troca a cada {n} min", "timeOff": "Troca por tempo desligada", "toolsBack": "Voltar", "currentSetLabel": "Conjunto atual", "handsUnit": "{n} mãos", "sessionLabel": "Sessão", "gamesUnit": "{n} jogos"});
-Object.assign(I18N.ko, {"vetoLabel": "거부", "dealerShort": "DC", "toolsShort": "도구", "dealerNote": "다음 게임을 선택하세요", "toolsNote": "테이블 도구와 기록", "featMore": "딜러즈 초이스·거부권·즐겨찾기·가중치·시간 전환", "featCreate": "세트 자동 생성·밸런스 진단·특수 색상", "featShare": "플레이 기록/세트 보드 이미지·주사위/동전", "timeTitle": "시간 기반 전환(분, 0=끔)", "timeNote": "설정한 시간이 지나면 다음 게임으로 자동 전환합니다.", "dealerTitle": "딜러즈 초이스", "dealerDesc": "Next Game 때 화면에서 다음 게임 선택", "dealerOn": "딜러즈 초이스 켬", "dealerOff": "딜러즈 초이스 끔", "vetoDesc": "셔플 결과를 한 번 다시 뽑기", "vetoUsed": "거부권을 사용했습니다", "favLabel": "즐겨찾기", "weightLabel": "가중치", "finishLabel": "특수 색상/마감", "finishNone": "없음", "finishRed": "빨강", "finishGold": "금", "finishSilver": "은", "finishBlack": "검정", "diceTitle": "주사위/동전", "diceDesc": "자리·버튼 결정용", "roll": "주사위 굴리기", "flip": "동전 던지기", "heads": "앞면", "tails": "뒷면", "recordTitle": "플레이 기록", "recordDesc": "세션 시작/종료와 이미지 공유", "recordStart": "세션 시작", "recordEnd": "세션 종료", "recordActive": "기록 중: {n}게임", "recordNone": "기록이 없습니다", "recordStarted": "플레이 기록 시작", "recordEnded": "플레이 기록 종료", "shareImage": "이미지 공유", "downloadImage": "이미지 저장", "boardTitle": "세트 보드 이미지", "boardDesc": "현재 세트 구성을 이미지로 공유", "balanceTitle": "밸런스 진단", "balanceDesc": "종류·스플릿·리밋 균형", "autoTitle": "세트 자동 생성", "autoDesc": "종류 수를 지정해 자동 구성", "autoCount": "종류 수", "autoTendency": "경향", "autoGenerate": "생성", "autoReroll": "다시 뽑기", "autoSave": "이 세트 저장", "autoMust": "반드시 포함", "autoExclude": "제외", "autoSaved": "자동 생성 세트 저장됨", "tendBalanced": "밸런스형", "tendHilo": "하이로 많음", "tendDraw": "드로우 많음", "tendBeginner": "초보자용", "tendChaos": "카오스", "demoNote": "데모입니다. {price} 1회 구매로 전부 해제됩니다. 저장·공유 불가.", "sampleLabel": "샘플", "balanceStyle": "종류", "balanceSplit": "스플릿", "balanceLimit": "리밋", "balanceWarnStyle": "종류가 치우쳤습니다", "balanceWarnSplit": "스플릿 비율을 확인하세요", "balanceOk": "큰 치우침이 없습니다", "balanceSuggest": "교체 후보", "timeSet": "{n}분마다 자동 전환", "timeOff": "시간 기반 전환 끔", "toolsBack": "도구 목록으로", "currentSetLabel": "현재 세트", "handsUnit": "{n}핸드", "sessionLabel": "세션", "gamesUnit": "{n}게임"});
-Object.assign(I18N.zh, {"vetoLabel": "否决", "dealerShort": "DC", "toolsShort": "工具", "dealerNote": "请选择下一局游戏", "toolsNote": "牌桌工具与记录", "featMore": "庄家选择、否决权、收藏、权重、定时切换", "featCreate": "自动组套、平衡诊断、特殊颜色", "featShare": "游戏记录/组合图、骰子/硬币", "timeTitle": "定时切换（分钟，0为关闭）", "timeNote": "到达设定时间后自动切换到下一局。", "dealerTitle": "庄家选择", "dealerDesc": "Next Game时在屏幕上选择下一局", "dealerOn": "庄家选择已开启", "dealerOff": "庄家选择已关闭", "vetoDesc": "可重抽一次洗牌结果", "vetoUsed": "已使用否决权", "favLabel": "收藏", "weightLabel": "权重", "finishLabel": "特殊颜色", "finishNone": "无", "finishRed": "红", "finishGold": "金", "finishSilver": "银", "finishBlack": "黑", "diceTitle": "骰子/硬币", "diceDesc": "用于选座与按钮", "roll": "掷骰子", "flip": "抛硬币", "heads": "正面", "tails": "反面", "recordTitle": "游戏记录", "recordDesc": "以会话开始/结束划分并分享图片", "recordStart": "开始会话", "recordEnd": "结束会话", "recordActive": "记录中：{n}局", "recordNone": "暂无记录", "recordStarted": "游戏记录已开始", "recordEnded": "游戏记录已结束", "shareImage": "分享图片", "downloadImage": "保存图片", "boardTitle": "组合图", "boardDesc": "以图片分享当前组合", "balanceTitle": "平衡诊断", "balanceDesc": "查看类型、分池与限注平衡", "autoTitle": "自动组套", "autoDesc": "指定种类数自动组套", "autoCount": "种类数", "autoTendency": "倾向", "autoGenerate": "生成", "autoReroll": "重抽", "autoSave": "保存此组合", "autoMust": "必须包含", "autoExclude": "排除", "autoSaved": "自动组合已保存", "tendBalanced": "平衡型", "tendHilo": "高低牌较多", "tendDraw": "换牌较多", "tendBeginner": "新手向", "tendChaos": "混乱", "demoNote": "演示。一次购买（{price}）解锁全部功能，不能保存/分享。", "sampleLabel": "示例", "balanceStyle": "类型", "balanceSplit": "分池", "balanceLimit": "限注", "balanceWarnStyle": "类型偏斜", "balanceWarnSplit": "请检查分池比例", "balanceOk": "无明显偏斜", "balanceSuggest": "替换候选", "timeSet": "每{n}分钟自动切换", "timeOff": "定时切换已关闭", "toolsBack": "返回工具", "currentSetLabel": "当前组合", "handsUnit": "{n}手", "sessionLabel": "会话", "gamesUnit": "{n}局"});
+Object.assign(I18N.en, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Tools", "dealerNote": "Choose the next game", "toolsNote": "Table tools and records", "featMore": "Dealer's Choice, veto, favorites, weights, timed switching", "featCreate": "Auto set builder, balance check, special plate", "featShare": "Play record / set board images, dice / coin", "timeTitle": "Timed switching (minutes, 0 = off)", "timeNote": "Automatically moves to the next game after the set time.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Pick the next game on screen at Next Game", "dealerOn": "Dealer's Choice on", "dealerOff": "Dealer's Choice off", "vetoDesc": "Redraw a shuffle result once", "vetoUsed": "Veto used", "favLabel": "Favorite", "weightLabel": "Weight", "finishLabel": "Special color / finish", "finishNone": "None", "finishRed": "Red", "finishGold": "Gold", "finishSilver": "Silver", "finishBlack": "Black", "diceTitle": "Dice / Coin", "diceDesc": "For seats and the button", "roll": "Roll dice", "flip": "Flip coin", "heads": "Heads", "tails": "Tails", "recordTitle": "Play record", "recordDesc": "Start/end a session and share an image", "recordStart": "Start session", "recordEnd": "End session", "recordActive": "Recording: {n} games", "recordNone": "No record yet", "recordStarted": "Play record started", "recordEnded": "Play record ended", "shareImage": "Share image", "downloadImage": "Save image", "boardTitle": "Set board image", "boardDesc": "Share the current set as an image", "balanceTitle": "Balance check", "balanceDesc": "See style, split and limit balance", "autoTitle": "Auto set builder", "autoDesc": "Build a set by number of games", "autoCount": "Games", "autoTendency": "Tendency", "autoGenerate": "Generate", "autoReroll": "Reroll", "autoSave": "Save this set", "autoMust": "Must include", "autoExclude": "Exclude", "autoSaved": "Auto-built set saved", "tendBalanced": "Balanced", "tendHilo": "More hi-lo", "tendDraw": "More draw", "tendBeginner": "Beginner", "tendChaos": "Chaos", "demoNote": "Demo. One purchase ({price}) unlocks everything. Saving/sharing is disabled.", "sampleLabel": "Sample", "balanceStyle": "Style", "balanceSplit": "Split", "balanceLimit": "Limit", "balanceWarnStyle": "Styles are skewed", "balanceWarnSplit": "Check the split-pot ratio", "balanceOk": "No major imbalance", "balanceSuggest": "Swap candidate", "timeSet": "Switch every {n} minutes", "timeOff": "Timed switching off", "toolsBack": "Back to tools", "currentSetLabel": "Current set", "handsUnit": "{n} hands", "sessionLabel": "Session", "gamesUnit": "{n} games"});
+Object.assign(I18N.es, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Útiles", "dealerNote": "Elige el siguiente juego", "toolsNote": "Útiles y registros", "featMore": "Dealer's Choice, veto, favoritos, pesos y cambio por tiempo", "featCreate": "Creador automático, equilibrio y placa especial", "featShare": "Registro / imagen del conjunto, dados / moneda", "timeTitle": "Cambio por tiempo (min, 0 = no)", "timeNote": "Cambia al siguiente juego tras el tiempo fijado.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Elige el siguiente juego en pantalla", "dealerOn": "Dealer's Choice activado", "dealerOff": "Dealer's Choice desactivado", "vetoDesc": "Repite una vez el resultado", "vetoUsed": "Veto usado", "favLabel": "Favorito", "weightLabel": "Peso", "finishLabel": "Color especial", "finishNone": "Ninguno", "finishRed": "Rojo", "finishGold": "Oro", "finishSilver": "Plata", "finishBlack": "Negro", "diceTitle": "Dados / Moneda", "diceDesc": "Para asientos y botón", "roll": "Tirar dados", "flip": "Lanzar moneda", "heads": "Cara", "tails": "Cruz", "recordTitle": "Registro", "recordDesc": "Sesión e imagen para compartir", "recordStart": "Iniciar sesión", "recordEnd": "Terminar sesión", "recordActive": "Grabando: {n} juegos", "recordNone": "Sin registro", "recordStarted": "Registro iniciado", "recordEnded": "Registro terminado", "shareImage": "Compartir imagen", "downloadImage": "Guardar imagen", "boardTitle": "Imagen del conjunto", "boardDesc": "Comparte el conjunto actual", "balanceTitle": "Equilibrio", "balanceDesc": "Tipos, split y límites", "autoTitle": "Creador automático", "autoDesc": "Crea por número de juegos", "autoCount": "Juegos", "autoTendency": "Tendencia", "autoGenerate": "Generar", "autoReroll": "Repetir", "autoSave": "Guardar conjunto", "autoMust": "Incluir", "autoExclude": "Excluir", "autoSaved": "Conjunto guardado", "tendBalanced": "Equilibrado", "tendHilo": "Más hi-lo", "tendDraw": "Más draw", "tendBeginner": "Principiante", "tendChaos": "Caos", "demoNote": "Demo. Una compra ({price}) lo desbloquea todo. Sin guardar/compartir.", "sampleLabel": "Ejemplo", "balanceStyle": "Tipo", "balanceSplit": "Split", "balanceLimit": "Límite", "balanceWarnStyle": "Tipos desequilibrados", "balanceWarnSplit": "Revisa el split", "balanceOk": "Sin gran desequilibrio", "balanceSuggest": "Cambio sugerido", "timeSet": "Cambio cada {n} min", "timeOff": "Cambio por tiempo desactivado", "toolsBack": "Volver", "currentSetLabel": "Conjunto actual", "handsUnit": "{n} manos", "sessionLabel": "Sesión", "gamesUnit": "{n} juegos"});
+Object.assign(I18N.pt, {"vetoLabel": "Veto", "dealerShort": "DC", "toolsShort": "Ferram.", "dealerNote": "Escolha o próximo jogo", "toolsNote": "Ferramentas e registros", "featMore": "Dealer's Choice, veto, favoritos, pesos e troca por tempo", "featCreate": "Criador automático, equilíbrio e placa especial", "featShare": "Registro / imagem do conjunto, dados / moeda", "timeTitle": "Troca por tempo (min, 0 = não)", "timeNote": "Troca para o próximo jogo após o tempo.", "dealerTitle": "Dealer's Choice", "dealerDesc": "Escolha o próximo jogo na tela", "dealerOn": "Dealer's Choice ligado", "dealerOff": "Dealer's Choice desligado", "vetoDesc": "Refaz o sorteio uma vez", "vetoUsed": "Veto usado", "favLabel": "Favorito", "weightLabel": "Peso", "finishLabel": "Cor especial", "finishNone": "Nenhuma", "finishRed": "Vermelho", "finishGold": "Ouro", "finishSilver": "Prata", "finishBlack": "Preto", "diceTitle": "Dados / Moeda", "diceDesc": "Para lugares e botão", "roll": "Rolar dados", "flip": "Jogar moeda", "heads": "Cara", "tails": "Coroa", "recordTitle": "Registro", "recordDesc": "Sessão e imagem para compartilhar", "recordStart": "Iniciar sessão", "recordEnd": "Encerrar sessão", "recordActive": "Gravando: {n} jogos", "recordNone": "Sem registro", "recordStarted": "Registro iniciado", "recordEnded": "Registro encerrado", "shareImage": "Compartilhar imagem", "downloadImage": "Salvar imagem", "boardTitle": "Imagem do conjunto", "boardDesc": "Compartilhe o conjunto atual", "balanceTitle": "Equilíbrio", "balanceDesc": "Tipos, split e limites", "autoTitle": "Criador automático", "autoDesc": "Crie pelo número de jogos", "autoCount": "Jogos", "autoTendency": "Tendência", "autoGenerate": "Gerar", "autoReroll": "Refazer", "autoSave": "Salvar conjunto", "autoMust": "Incluir", "autoExclude": "Excluir", "autoSaved": "Conjunto salvo", "tendBalanced": "Equilibrado", "tendHilo": "Mais hi-lo", "tendDraw": "Mais draw", "tendBeginner": "Iniciante", "tendChaos": "Caos", "demoNote": "Demo. Uma compra ({price}) libera tudo. Sem salvar/compartilhar.", "sampleLabel": "Exemplo", "balanceStyle": "Tipo", "balanceSplit": "Split", "balanceLimit": "Limite", "balanceWarnStyle": "Tipos desequilibrados", "balanceWarnSplit": "Confira o split", "balanceOk": "Sem grande desequilíbrio", "balanceSuggest": "Troca sugerida", "timeSet": "Troca a cada {n} min", "timeOff": "Troca por tempo desligada", "toolsBack": "Voltar", "currentSetLabel": "Conjunto atual", "handsUnit": "{n} mãos", "sessionLabel": "Sessão", "gamesUnit": "{n} jogos"});
+Object.assign(I18N.ko, {"vetoLabel": "거부", "dealerShort": "DC", "toolsShort": "도구", "dealerNote": "다음 게임을 선택하세요", "toolsNote": "테이블 도구와 기록", "featMore": "딜러즈 초이스·거부권·즐겨찾기·가중치·시간 전환", "featCreate": "세트 자동 생성·밸런스 진단·특수 플레이트", "featShare": "플레이 기록/세트 보드 이미지·주사위/동전", "timeTitle": "시간 기반 전환(분, 0=끔)", "timeNote": "설정한 시간이 지나면 다음 게임으로 자동 전환합니다.", "dealerTitle": "딜러즈 초이스", "dealerDesc": "Next Game 때 화면에서 다음 게임 선택", "dealerOn": "딜러즈 초이스 켬", "dealerOff": "딜러즈 초이스 끔", "vetoDesc": "셔플 결과를 한 번 다시 뽑기", "vetoUsed": "거부권을 사용했습니다", "favLabel": "즐겨찾기", "weightLabel": "가중치", "finishLabel": "특수 색상/마감", "finishNone": "없음", "finishRed": "빨강", "finishGold": "금", "finishSilver": "은", "finishBlack": "검정", "diceTitle": "주사위/동전", "diceDesc": "자리·버튼 결정용", "roll": "주사위 굴리기", "flip": "동전 던지기", "heads": "앞면", "tails": "뒷면", "recordTitle": "플레이 기록", "recordDesc": "세션 시작/종료와 이미지 공유", "recordStart": "세션 시작", "recordEnd": "세션 종료", "recordActive": "기록 중: {n}게임", "recordNone": "기록이 없습니다", "recordStarted": "플레이 기록 시작", "recordEnded": "플레이 기록 종료", "shareImage": "이미지 공유", "downloadImage": "이미지 저장", "boardTitle": "세트 보드 이미지", "boardDesc": "현재 세트 구성을 이미지로 공유", "balanceTitle": "밸런스 진단", "balanceDesc": "종류·스플릿·리밋 균형", "autoTitle": "세트 자동 생성", "autoDesc": "종류 수를 지정해 자동 구성", "autoCount": "종류 수", "autoTendency": "경향", "autoGenerate": "생성", "autoReroll": "다시 뽑기", "autoSave": "이 세트 저장", "autoMust": "반드시 포함", "autoExclude": "제외", "autoSaved": "자동 생성 세트 저장됨", "tendBalanced": "밸런스형", "tendHilo": "하이로 많음", "tendDraw": "드로우 많음", "tendBeginner": "초보자용", "tendChaos": "카오스", "demoNote": "데모입니다. {price} 1회 구매로 전부 해제됩니다. 저장·공유 불가.", "sampleLabel": "샘플", "balanceStyle": "종류", "balanceSplit": "스플릿", "balanceLimit": "리밋", "balanceWarnStyle": "종류가 치우쳤습니다", "balanceWarnSplit": "스플릿 비율을 확인하세요", "balanceOk": "큰 치우침이 없습니다", "balanceSuggest": "교체 후보", "timeSet": "{n}분마다 자동 전환", "timeOff": "시간 기반 전환 끔", "toolsBack": "도구 목록으로", "currentSetLabel": "현재 세트", "handsUnit": "{n}핸드", "sessionLabel": "세션", "gamesUnit": "{n}게임"});
+Object.assign(I18N.zh, {"vetoLabel": "否决", "dealerShort": "DC", "toolsShort": "工具", "dealerNote": "请选择下一局游戏", "toolsNote": "牌桌工具与记录", "featMore": "庄家选择、否决权、收藏、权重、定时切换", "featCreate": "自动组套、平衡诊断、特殊牌面", "featShare": "游戏记录/组合图、骰子/硬币", "timeTitle": "定时切换（分钟，0为关闭）", "timeNote": "到达设定时间后自动切换到下一局。", "dealerTitle": "庄家选择", "dealerDesc": "Next Game时在屏幕上选择下一局", "dealerOn": "庄家选择已开启", "dealerOff": "庄家选择已关闭", "vetoDesc": "可重抽一次洗牌结果", "vetoUsed": "已使用否决权", "favLabel": "收藏", "weightLabel": "权重", "finishLabel": "特殊颜色", "finishNone": "无", "finishRed": "红", "finishGold": "金", "finishSilver": "银", "finishBlack": "黑", "diceTitle": "骰子/硬币", "diceDesc": "用于选座与按钮", "roll": "掷骰子", "flip": "抛硬币", "heads": "正面", "tails": "反面", "recordTitle": "游戏记录", "recordDesc": "以会话开始/结束划分并分享图片", "recordStart": "开始会话", "recordEnd": "结束会话", "recordActive": "记录中：{n}局", "recordNone": "暂无记录", "recordStarted": "游戏记录已开始", "recordEnded": "游戏记录已结束", "shareImage": "分享图片", "downloadImage": "保存图片", "boardTitle": "组合图", "boardDesc": "以图片分享当前组合", "balanceTitle": "平衡诊断", "balanceDesc": "查看类型、分池与限注平衡", "autoTitle": "自动组套", "autoDesc": "指定种类数自动组套", "autoCount": "种类数", "autoTendency": "倾向", "autoGenerate": "生成", "autoReroll": "重抽", "autoSave": "保存此组合", "autoMust": "必须包含", "autoExclude": "排除", "autoSaved": "自动组合已保存", "tendBalanced": "平衡型", "tendHilo": "高低牌较多", "tendDraw": "换牌较多", "tendBeginner": "新手向", "tendChaos": "混乱", "demoNote": "演示。一次购买（{price}）解锁全部功能，不能保存/分享。", "sampleLabel": "示例", "balanceStyle": "类型", "balanceSplit": "分池", "balanceLimit": "限注", "balanceWarnStyle": "类型偏斜", "balanceWarnSplit": "请检查分池比例", "balanceOk": "无明显偏斜", "balanceSuggest": "替换候选", "timeSet": "每{n}分钟自动切换", "timeOff": "定时切换已关闭", "toolsBack": "返回工具", "currentSetLabel": "当前组合", "handsUnit": "{n}手", "sessionLabel": "会话", "gamesUnit": "{n}局"});
 Object.assign(I18N.ja,{backupSummaryText:"セット{sets}件・カード{cards}件（{date}）"});
 Object.assign(I18N.en,{backupSummaryText:"{sets} sets, {cards} cards ({date})"});
 Object.assign(I18N.es,{backupSummaryText:"{sets} conjuntos, {cards} cartas ({date})"});
 Object.assign(I18N.pt,{backupSummaryText:"{sets} conjuntos, {cards} cartas ({date})"});
 Object.assign(I18N.ko,{backupSummaryText:"세트 {sets}개, 카드 {cards}장 ({date})"});
 Object.assign(I18N.zh,{backupSummaryText:"{sets}个组合、{cards}张卡片（{date}）"});
+/* v51: split choice (none / split / 3-way) + special plate flag */
+Object.assign(I18N.ja,{splitLabel:"スプリットポット",splitNone:"なし",splitSplit:"スプリット",split3way:"3Wayスプリット",split3wayNote:"このゲームは3分割（3-WAY SPLIT）です。3方向それぞれを判定し、ポットを3等分します。",specialPlateLabel:"特殊プレート"});
+Object.assign(I18N.en,{splitLabel:"Split pot",splitNone:"None",splitSplit:"Split",split3way:"3-Way Split",split3wayNote:"This game splits three ways (3-WAY SPLIT): judge all three sides and divide the pot into thirds.",specialPlateLabel:"Special plate"});
+Object.assign(I18N.es,{splitLabel:"Bote dividido",splitNone:"Ninguno",splitSplit:"Split",split3way:"Split a 3 vías",split3wayNote:"Este juego divide en tres (3-WAY SPLIT): juzga los tres lados y reparte el bote en tercios.",specialPlateLabel:"Placa especial"});
+Object.assign(I18N.pt,{splitLabel:"Pote dividido",splitNone:"Nenhum",splitSplit:"Split",split3way:"Split em 3 vias",split3wayNote:"Este jogo divide em três (3-WAY SPLIT): julgue os três lados e divida o pote em terços.",specialPlateLabel:"Placa especial"});
+Object.assign(I18N.ko,{splitLabel:"스플릿 팟",splitNone:"없음",splitSplit:"스플릿",split3way:"3Way 스플릿",split3wayNote:"이 게임은 3분할(3-WAY SPLIT)입니다. 세 방향을 모두 판정해 팟을 3등분합니다.",specialPlateLabel:"특수 플레이트"});
+Object.assign(I18N.zh,{splitLabel:"分池",splitNone:"无",splitSplit:"分池",split3way:"三方分池",split3wayNote:"此游戏为三方分池（3-WAY SPLIT）：判定三个方向，底池三等分。",specialPlateLabel:"特殊牌面"});
 const LANGS = ["ja","en","es","pt","ko","zh"];
 function lang(){ return LANGS.indexOf(S.language) >= 0 ? S.language : "ja"; }
 function t(key, vars){
@@ -3047,8 +3089,8 @@ function updateSlot(wrap, card, isCurrent){
   const hole0 = Math.max(0, Math.min(10, Math.round(card.holeCards || 0)));
   const showStamp0 = isCurrent && S.targetHands > 0 && S.handCount >= S.targetHands;
   const key0 = [card.id, card.abbr, card.name, cardStyles(card).join(","), card.limitStyle, lang(), S.theme,
-               card.ink, card.finish || "", hole0, (cardById(card.id) || {}).infoText || "",
-               card.split ? 1 : 0,
+               card.ink, card.specialPlate ? 1 : 0, hole0, (cardById(card.id) || {}).infoText || "",
+               splitMode(card),
                Math.round(cardW), Math.round(cardH), showStamp0 ? 1 : 0].join("|");
   if (wrap._key === key0) return;
   /* Fixed row grid (see CSS): font sizes fit by width only. No
@@ -3064,7 +3106,7 @@ function updateSlot(wrap, card, isCurrent){
   const hole = hole0;
   const showStamp = showStamp0;
   wrap._key = key0;
-  wrap._plate.dataset.finish = card.finish || "";
+  wrap._plate.dataset.special = card.specialPlate ? "1" : "";
   wrap._plate.style.color = card.ink;
   wrap._plate.style.setProperty("--ink", card.ink);
   setText(wrap._abbr, card.abbr);
@@ -3077,7 +3119,10 @@ function updateSlot(wrap, card, isCurrent){
   /* split-pot mark: small engraved SPLIT POT badge, fixed in the
      bottom-right corner, clear of the style row above it. */
   wrap._split.style.display = card.split ? "" : "none";
-  if (card.split) wrap._split.style.fontSize = Math.max(12, cardH * 0.058) + "px";
+  if (card.split) {
+    setText(wrap._split, splitBadge(card));
+    wrap._split.style.fontSize = Math.max(12, cardH * (splitMode(card)==="3way" ? 0.05 : 0.058)) + "px";
+  }
   /* Explanation button (replaces the old starting-hand mini cards):
      only the centre plate is tappable; peeks are inert. */
   wrap._cardId = card.id;
@@ -4026,6 +4071,7 @@ function defaultInfoText(card){
       LOW_TABLES[info.low].map(r => r[0] + " … #" + r[1]).join("\n");
   if (card.split)
     text += "\n\n" + t("infoSplit") + "\n" +
+      (splitMode(card) === "3way" ? t("split3wayNote") + "\n" : "") +
       [1,2,3,4,5].map(i => i + ". " + t("splitStep" + i)).join("\n");
   return text;
 }
@@ -4554,7 +4600,7 @@ function renderCardList(){
       esc(card.ink) + '"></span><div class="grow"><div class="title">' + esc(card.abbr) +
       '</div><div class="desc">' + esc(card.name) +
       (styleLineText(card) ? " · " + esc(styleLineText(card)) : "") +
-      (card.holeCards ? " · " + t("holeCardsCount", {n:card.holeCards}) : "") + (card.split ? " · SPLIT POT" : "") + "</div></div>";
+      (card.holeCards ? " · " + t("holeCardsCount", {n:card.holeCards}) : "") + (card.split ? " · " + splitBadge(card) : "") + "</div></div>";
     const edit = document.createElement("button");
     edit.className = "mini-btn"; edit.innerHTML = isPaid() ? esc(t("edit")) : paidSuffix(t("edit"));
     edit.addEventListener("click", async () => {
@@ -4613,7 +4659,8 @@ function renderCardEditor(){
   const prefill = cardInfoText(card);
   ceInfoInitial = prefill;
   ceLimit = card.limitStyle || "";
-  ceFinish = card.finish || "";
+  ceSplitMode = splitMode(card);
+  ceSpecialPlate = card.specialPlate === true;
   box.innerHTML = "<h3>" + esc(t("cardEditorHeading")) + "</h3>" +
     '<div class="form-grid">' +
     '<div><label>' + esc(t("abbrLabel")) + '</label><input type="text" id="ceAbbr" maxlength="16" value="' + esc(card.abbr) + '"></div>' +
@@ -4624,13 +4671,13 @@ function renderCardEditor(){
     '<div class="editor-field"><label>Limit Style</label>' +
     chipRow("ceLimits", [["", t("noneOption")]].concat(
       Object.keys(LIMIT_STYLES).map(k => [k, LIMIT_STYLES[k]])), [ceLimit], false) + "</div>" +
-    '<label class="check-row"><input type="checkbox" id="ceSplit"' + (card.split ? " checked" : "") +
-    '>' + esc(t("splitCheck")) + '</label>' +
+    '<div class="editor-field"><label>' + esc(t("splitLabel")) + '</label>' +
+    chipRow("ceSplits", [["","splitNone"],["split","splitSplit"],["3way","split3way"]].map(([k,l]) => [k, t(l)]), [ceSplitMode], false) + "</div>" +
     '<div class="editor-field"><label>' + esc(t("inkLabel")) + '</label>' +
     '<div class="swatches" id="ceSwatches"></div>' +
     '<p class="io-note">' + esc(t("inkHint")) + "</p></div>" +
-    '<div class="editor-field"><label>' + esc(t("finishLabel")) + '</label>' +
-    chipRow("ceFinishes", [["","finishNone"],["red","finishRed"],["gold","finishGold"],["silver","finishSilver"],["black","finishBlack"]].map(([k,l]) => [k, t(l)]), [ceFinish], false) + "</div>" +
+    '<div class="editor-field"><label>' + esc(t("specialPlateLabel")) + '</label>' +
+    chipRow("ceSpecialPlate", [["off",t("playOff")],["on",t("playOn")]], [ceSpecialPlate ? "on" : "off"], false) + "</div>" +
     '<div class="editor-field"><label>' + esc(t("infoFreeLabel")) + "</label>" +
     '<div class="glyph-row">' +
     [["down","glyphDown"],["up","glyphUp"],["joker","glyphJoker"]].map(([k,label]) =>
@@ -4663,13 +4710,24 @@ function renderCardEditor(){
       });
       refreshCardDirty();
     }));
-  box.querySelectorAll("#ceFinishes [data-chip]").forEach(b =>
+  box.querySelectorAll("#ceSplits [data-chip]").forEach(b =>
     b.addEventListener("click", () => {
-      ceFinish = b.getAttribute("data-chip");
-      const inkByFinish = {red:"#8f1d22", gold:"#a37c2e", silver:"#7d8791", black:"#151515"};
-      if (inkByFinish[ceFinish]) { ink = inkByFinish[ceFinish]; cardEditorInk = ink; }
-      box.querySelectorAll("#ceFinishes [data-chip]").forEach(x =>
-        x.classList.toggle("sel", x.getAttribute("data-chip") === ceFinish));
+      ceSplitMode = b.getAttribute("data-chip");
+      box.querySelectorAll("#ceSplits [data-chip]").forEach(x => {
+        const on = x.getAttribute("data-chip") === ceSplitMode;
+        x.classList.toggle("sel", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      refreshCardDirty();
+    }));
+  box.querySelectorAll("#ceSpecialPlate [data-chip]").forEach(b =>
+    b.addEventListener("click", () => {
+      ceSpecialPlate = b.getAttribute("data-chip") === "on";
+      box.querySelectorAll("#ceSpecialPlate [data-chip]").forEach(x => {
+        const on = (x.getAttribute("data-chip") === "on") === ceSpecialPlate;
+        x.classList.toggle("sel", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
       refreshCardDirty();
     }));
   box.querySelectorAll("[data-glyph]").forEach(b =>
@@ -4707,7 +4765,10 @@ function renderCardEditor(){
     sw.querySelectorAll(".swatch").forEach(x => x.classList.remove("sel"));
   });
   custom.appendChild(colorInput);
-  custom.appendChild(document.createTextNode(t("customColor")));
+  const paletteIcon = document.createElement("span");
+  paletteIcon.className = "palette-icon"; paletteIcon.textContent = "\u{1F3A8}";
+  paletteIcon.setAttribute("aria-hidden", "true");
+  custom.appendChild(paletteIcon);
   sw.appendChild(custom);
   box.oninput = refreshCardDirty;
   box.onchange = refreshCardDirty;
@@ -4747,10 +4808,18 @@ function renderCardEditorPreview(box){
       .map(([k,label]) => '<button type="button" class="style-chip' +
         (card.limitStyle === k ? " sel" : "") + '" disabled>' + esc(label) + "</button>").join("") +
     "</div></div>" +
-    '<label class="check-row"><input type="checkbox" disabled' + (card.split ? " checked" : "") + '>' + esc(t("splitCheck")) + '</label>' +
+    '<div class="editor-field"><label>' + esc(t("splitLabel")) + '</label><div class="style-chips limit-chips">' +
+    [["","splitNone"],["split","splitSplit"],["3way","split3way"]].map(([k,l]) =>
+      '<button type="button" class="style-chip' + (splitMode(card) === k ? " sel" : "") + '" disabled>' + esc(t(l)) + "</button>").join("") +
+    "</div></div>" +
     '<div class="editor-field"><label>' + esc(t("inkLabel")) + '</label>' +
     '<div class="swatches">' + INKS.map(color =>
-      '<button class="swatch' + (color === card.ink ? " sel" : "") + '" disabled style="background:' + esc(color) + '"></button>').join("") + '</div></div>' +
+      '<button class="swatch' + (color === card.ink ? " sel" : "") + '" disabled style="background:' + esc(color) + '"></button>').join("") +
+    '<span class="custom-color"><span class="palette-icon" aria-hidden="true">\u{1F3A8}</span></span></div></div>' +
+    '<div class="editor-field"><label>' + esc(t("specialPlateLabel")) + '</label><div class="style-chips limit-chips">' +
+    [["off",t("playOff")],["on",t("playOn")]].map(([k,label]) =>
+      '<button type="button" class="style-chip' + ((k === "on") === (card.specialPlate === true) ? " sel" : "") + '" disabled>' + esc(label) + "</button>").join("") +
+    "</div></div>" +
     '<div class="editor-field"><label>' + esc(t("infoFreeLabel")) + "</label>" +
     '<div class="glyph-row">' +
     [["down","glyphDown"],["up","glyphUp"],["joker","glyphJoker"]].map(([k,label]) =>
